@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -175,6 +175,15 @@ app.get("/api/providers/comfyui/jobs/:promptId", async (req, res) => {
 app.post("/api/providers/comfyui/assemble", async (req, res) => {
   const checked = validateComfyVideoOutputs(req.body?.outputs);
   if (!checked.ok) return res.status(400).json({ error: checked.error });
+  const narrationText = typeof req.body?.voiceoverText === "string" ? req.body.voiceoverText.trim() : "";
+  let narrationRequest = null;
+  if (narrationText) {
+    narrationRequest = validatePiperRequest({ text: narrationText, language: req.body?.voiceoverLanguage || "es" });
+    if (!narrationRequest.ok) return res.status(400).json({ error: narrationRequest.error });
+    if (!resolvePiperModel(narrationRequest.language)) {
+      return res.status(503).json({ error: narrationRequest.language === "en" ? "No hay una voz inglesa configurada. Define PIPER_MODEL_EN_PATH para activar la narración." : "No hay una voz española configurada. Define PIPER_MODEL_ES_PATH para activar la narración." });
+    }
+  }
   const tempDir = await mkdtemp(path.join(tmpdir(), "ai-shorts-assemble-"));
   const localFiles = [];
   try {
@@ -213,11 +222,36 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     });
     const metadata = [];
     for (const file of localFiles) metadata.push(await probe(file));
-    const filters = buildConcatFilter(metadata.map(item => item.hasAudio), metadata.map(item => item.duration), width, height);
+    let filters = buildConcatFilter(metadata.map(item => item.hasAudio), metadata.map(item => item.duration), width, height);
+    const totalDuration = metadata.reduce((sum, item) => sum + item.duration, 0);
+    let narrationPath = null;
+    if (narrationRequest) {
+      const modelPath = resolvePiperModel(narrationRequest.language);
+      narrationPath = path.join(tempDir, "narration.wav");
+      await access(modelPath);
+      await new Promise((resolve, reject) => {
+        const child = spawn(process.env.PIPER_BIN || "piper", buildPiperArgs(modelPath, narrationPath), {
+          windowsHide: true, shell: false, stdio: ["pipe", "ignore", "pipe"]
+        });
+        let stderr = "";
+        const timer = setTimeout(() => child.kill(), 90000);
+        child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2500); });
+        child.on("error", error => { clearTimeout(timer); reject(new Error(error.code === "ENOENT" ? "No se encontró Piper. Configura PIPER_BIN o instala Piper y agrégalo a PATH." : error.message)); });
+        child.on("close", code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(stderr || "Piper no pudo generar la narración.")); });
+        child.stdin.end(narrationRequest.text, "utf8");
+      });
+      const voiceInfo = await stat(narrationPath);
+      if (!voiceInfo.size || voiceInfo.size > 30 * 1024 * 1024 || !isValidWav(await readFile(narrationPath))) {
+        throw new Error("Piper no produjo una narración WAV válida o el archivo supera 30 MB.");
+      }
+      filters += ";" + buildVoiceoverMixFilter(localFiles.length, totalDuration);
+    }
     const output = path.join(tempDir, "ai-shorts-final.mp4");
     await new Promise((resolve, reject) => {
-      const args = ["-y", ...localFiles.flatMap(file => ["-i", file]), "-filter_complex", filters,
-        "-map", "[outv]", "-map", "[outa]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+      const inputArgs = localFiles.flatMap(file => ["-i", file]);
+      if (narrationPath) inputArgs.push("-i", narrationPath);
+      const args = ["-y", ...inputArgs, "-filter_complex", filters,
+        "-map", "[outv]", "-map", narrationPath ? "[mixed]" : "[outa]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", output];
       const child = spawn("ffmpeg", args, { windowsHide: true });
       let stderr = "";
@@ -243,6 +277,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     if (!quality.ok) throw new Error(quality.error);
     res.setHeader("X-AI-Shorts-Quality-Check", "passed");
     res.setHeader("X-AI-Shorts-Duration", quality.duration.toFixed(2));
+    res.setHeader("X-AI-Shorts-Voiceover", narrationRequest ? narrationRequest.language : "none");
     res.download(output, "ai-shorts-studio-final.mp4", () => rm(tempDir, { recursive: true, force: true }).catch(() => {}));
   } catch (error) {
     await rm(tempDir, { recursive: true, force: true }).catch(() => {});
