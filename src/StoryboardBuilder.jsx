@@ -98,7 +98,7 @@ export default function StoryboardBuilder() {
         .map(line => line.trim())
         .filter(Boolean);
       if (!lines.length) return;
-      const weights = lines.map(line => Math.max(1, line.split(/\\s+/).filter(Boolean).length));
+      const weights = lines.map(line => Math.max(1, line.split(/\s+/).filter(Boolean).length));
       const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
       let elapsedWeight = 0;
       lines.forEach((line, index) => {
