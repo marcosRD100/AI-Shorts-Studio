@@ -3,6 +3,7 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
 import AIProviders from "./AIProviders.jsx";
 import DeveloperTools from "./DeveloperTools.jsx";
+import StoryboardBuilder from "./StoryboardBuilder.jsx";
 import AnimatedScenes from "./AnimatedScenes.jsx";
 
 const CORE_VERSION = "0.12.10";
@@ -267,6 +268,7 @@ export default function App() {
       <AnimatedScenes />
       <AIProviders />
       <DeveloperTools />
+      <StoryboardBuilder />
       <footer><span>AI Shorts Studio <b>v0.7.0</b></span><span>Edición y renderizado local en tu navegador. No se suben tus videos.</span></footer>
     </main>
   );
