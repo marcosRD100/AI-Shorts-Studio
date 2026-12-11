@@ -288,3 +288,15 @@ El ensamblado con ComfyUI ahora inspecciona el MP4 final mediante ffprobe antes 
 ## Exportación Full HD 1080p a 30 FPS (v0.17)
 
 El montaje final normaliza el formato elegido a 1080×1920 vertical (9:16), 1920×1080 horizontal (16:9) o 1080×1080 cuadrado (1:1), a 30 FPS, H.264 y audio AAC estéreo de 48 kHz. El archivo se verifica antes de entregarse. La resolución de exportación no añade detalle real a clips generados o importados con baja resolución.
+
+
+## Voces locales con Piper (v0.18)
+
+El centro de integraciones incluye un adaptador opcional de texto a voz con Piper:
+- Convierte hasta 1500 caracteres por solicitud en un archivo WAV.
+- El texto se envía al proceso local Piper, no a un proveedor externo.
+- El servidor valida el archivo WAV, limita el tamaño y elimina los temporales.
+- No se descarga ningún modelo automáticamente. Debes instalar Piper y configurar `PIPER_BIN` y `PIPER_MODEL_PATH`.
+- El WAV se descarga por separado; la mezcla automática de narración con el MP4 final queda pendiente.
+
+Consulta [docs/PIPER_VOICE_SETUP.md](docs/PIPER_VOICE_SETUP.md). La disponibilidad de voces en español depende del modelo que instales.
