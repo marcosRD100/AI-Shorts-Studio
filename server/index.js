@@ -87,8 +87,9 @@ app.post("/api/providers/comfyui/queue", async (req, res) => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || data.error || !data.prompt_id) {
+      const detail = data.node_errors || data.error?.message || data.error;
       return res.status(response.status === 404 ? 503 : 422).json({
-        error: clean(data.error?.message || data.error || data.node_errors ? JSON.stringify(data.node_errors || data.error) : "ComfyUI no aceptó el workflow. Revisa que el workflow esté en formato API y que sus nodos/modelos estén instalados.", 1200)
+        error: clean(typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : "ComfyUI no aceptó el workflow. Revisa que el workflow esté en formato API y que sus nodos/modelos estén instalados.", 1200)
       });
     }
     res.status(202).json({
