@@ -11,7 +11,11 @@ const tools = [
   { name: "Cline", kind: "Agente para VS Code", detail: "Agente extensible que puede ayudar a modificar y probar proyectos.", url: "https://github.com/cline/cline", tag: "Extensión" },
   { name: "Roo Code", kind: "Agente para VS Code", detail: "Asistente configurable para tareas de programación dentro del editor.", url: "https://roocode.com/", tag: "Extensión" },
   { name: "Continue", kind: "Asistente open source", detail: "Asistencia de código y chat integrada en editores compatibles.", url: "https://www.continue.dev/", tag: "Open source" },
-  { name: "Aider", kind: "Agente de terminal", detail: "Asistente de programación que trabaja con repositorios Git.", url: "https://aider.chat/", tag: "Terminal" }
+  { name: "Aider", kind: "Agente de terminal", detail: "Asistente de programación que trabaja con repositorios Git.", url: "https://aider.chat/", tag: "Terminal" },
+  { name: "OpenHands", kind: "Agente autónomo", detail: "Agente abierto para tareas de ingeniería de software en un entorno controlado.", url: "https://www.all-hands.dev/", tag: "Open source" },
+  { name: "Goose", kind: "Agente autónomo", detail: "Agente local y extensible que puede usar herramientas y modelos configurados.", url: "https://block.github.io/goose/", tag: "Open source" },
+  { name: "Plandex", kind: "Agente de terminal", detail: "Agente para planificar e implementar cambios amplios en proyectos.", url: "https://plandex.ai/", tag: "Terminal" },
+  { name: "Mentat", kind: "Agente de terminal", detail: "Agente de código abierto para colaborar con cambios en repositorios.", url: "https://github.com/AbanteAI/mentat", tag: "Open source" }
 ];
 
 const starterPrompt = "Actúa como ingeniero senior de software y trabaja dentro del repositorio AI-Shorts-Studio. Primero inspecciona la estructura, explica el plan y revisa las pruebas existentes. Implementa cambios pequeños y funcionales, no solo documentación. Objetivo: convertir el proyecto en un estudio de creación audiovisual con editor multipista, storyboard, escenas 2D/3D, personajes consistentes, diálogos, voces, subtítulos, audio y exportación. No afirmes que una API está conectada si no lo está. Nunca expongas claves API en el frontend ni las guardes en Git. Usa variables de entorno en un backend seguro, valida entradas, controla costos y añade pruebas. No rompas las funciones actuales. Ejecuta npm run build y las pruebas disponibles; informa exactamente qué funciona, qué falta y qué archivos cambiaste.";
