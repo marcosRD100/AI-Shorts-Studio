@@ -4,6 +4,8 @@ const formatTime = seconds => `${String(Math.floor(seconds / 60)).padStart(2, "0
 
 export default function AnimatedScenes() {
   const [files, setFiles] = useState([]);
+  const [audioFile, setAudioFile] = useState(null);
+  const [audioVolume, setAudioVolume] = useState(70);
   const [seconds, setSeconds] = useState(4);
   const [format, setFormat] = useState("9:16");
   const [motion, setMotion] = useState("kenburns");
@@ -136,7 +138,26 @@ export default function AnimatedScenes() {
       ? "video/webm;codecs=vp9" : "video/webm";
     let recorder;
     let raf = 0;
+    let audioContext;
+    let musicElement;
+    let musicUrl;
     try {
+      if (audioFile) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        await audioContext.resume();
+        musicUrl = URL.createObjectURL(audioFile);
+        musicElement = new Audio(musicUrl);
+        musicElement.loop = true;
+        musicElement.preload = "auto";
+        const source = audioContext.createMediaElementSource(musicElement);
+        const gain = audioContext.createGain();
+        gain.gain.value = audioVolume / 100;
+        const destination = audioContext.createMediaStreamDestination();
+        source.connect(gain);
+        gain.connect(destination);
+        destination.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+        await musicElement.play();
+      }
       recorder = new MediaRecorder(stream, { mimeType: mime });
       const chunks = [];
       const finished = new Promise((resolve, reject) => {
@@ -173,6 +194,9 @@ export default function AnimatedScenes() {
       setStatus(`No se pudo exportar: ${error.message}`);
     } finally {
       cancelAnimationFrame(raf);
+      if (musicElement) musicElement.pause();
+      if (audioContext && audioContext.state !== "closed") await audioContext.close();
+      if (musicUrl) URL.revokeObjectURL(musicUrl);
       stream.getTracks().forEach(track => track.stop());
       setBusy(false);
     }
@@ -193,6 +217,7 @@ export default function AnimatedScenes() {
         <div className="scene-controls">
           <label className="scene-label">TÍTULO PRINCIPAL</label><input className="text-field" value={title} onChange={event => setTitle(event.target.value)} maxLength={70} />
           <label className="scene-label">SUBTÍTULO</label><input className="text-field" value={caption} onChange={event => setCaption(event.target.value)} maxLength={100} />
+          <div className="scene-audio-box"><label className="scene-label">MÚSICA DE FONDO</label><input type="file" accept="audio/*" onChange={event => { const next = event.target.files?.[0]; if (next) { setAudioFile(next); setStatus("Música lista. Se mezclará en el video exportado."); } }} /><div className="scene-audio-row"><span>{audioFile ? audioFile.name : "Sin pista de audio"}</span><button type="button" className="remove-audio" disabled={!audioFile || busy} onClick={() => setAudioFile(null)}>Quitar</button></div>{audioFile && <><label className="scene-label">VOLUMEN · {audioVolume}%</label><input type="range" min="0" max="100" value={audioVolume} onChange={event => setAudioVolume(Number(event.target.value))} /></>}</div>
           <div className="scene-control-grid">
             <div><label className="scene-label">MOVIMIENTO</label><select value={motion} onChange={event => setMotion(event.target.value)}><option value="kenburns">Zoom cinematográfico</option><option value="pan">Paneo lateral</option><option value="pulse">Zoom suave</option><option value="none">Imagen fija</option></select></div>
             <div><label className="scene-label">TRANSICIÓN</label><select value={transition} onChange={event => setTransition(event.target.value)}><option value="crossfade">Fundido cruzado</option><option value="slide">Deslizamiento</option><option value="cut">Corte directo</option></select></div>
