@@ -1,0 +1,20 @@
+.social-panel { margin-top: 24px; padding: 26px; }
+.social-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.social-heading > div { display:flex; align-items:center; gap:12px; }
+.social-heading .eyebrow { margin:0 0 4px; }
+.social-heading h2 { margin:0; }
+.social-status { border:1px solid rgba(255,190,90,.28); color:#e9bd75; background:rgba(255,190,90,.08); border-radius:999px; padding:7px 11px; font-size:12px; }
+.social-intro { color:var(--muted, #a5a9b8); line-height:1.6; max-width:760px; margin:16px 0 20px; }
+.social-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.social-card { min-width:0; border:1px solid rgba(255,255,255,.09); border-radius:15px; padding:18px; background:rgba(255,255,255,.025); }
+.social-card-top { display:flex; align-items:center; gap:12px; }
+.social-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,.07); font-size:24px; font-weight:800; }
+.social-card h3 { margin:0 0 4px; font-size:16px; }
+.social-disconnected { color:#d9ad6a; font-size:11px; }
+.social-card p { min-height:42px; color:var(--muted, #a5a9b8); font-size:13px; line-height:1.5; }
+.social-card a { display:inline-flex; gap:8px; align-items:center; color:#c6b6ff; text-decoration:none; font-size:13px; font-weight:700; }
+.social-card a:hover { text-decoration:underline; }
+.social-notice { display:grid; gap:7px; margin-top:18px; padding:15px 16px; border:1px solid rgba(255,190,90,.2); border-radius:12px; background:rgba(255,190,90,.055); font-size:12px; line-height:1.6; }
+.social-notice strong { color:#f0c77f; }
+.social-notice span { color:var(--muted, #a5a9b8); }
+@media (max-width:640px) { .social-grid { grid-template-columns:1fr; } .social-panel { padding:18px; } }
