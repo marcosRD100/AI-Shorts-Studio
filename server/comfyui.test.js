@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -55,4 +55,26 @@ test("construye montaje con audio y silencio cuando un clip no tiene pista", () 
 
 test("rechaza duraciones no válidas en el montaje", () => {
   assert.throws(() => buildConcatFilter([true], [0], 1080, 1920), /Duración/);
+});
+
+
+test("aprueba un MP4 final con resolución, fps, H.264 y audio AAC esperados", () => {
+  const result = validateFinalVideo({
+    format: { duration: "12.5" },
+    streams: [
+      { codec_type: "video", codec_name: "h264", width: 1080, height: 1920, avg_frame_rate: "30/1" },
+      { codec_type: "audio", codec_name: "aac", sample_rate: "48000", channels: 2 }
+    ]
+  }, 1080, 1920);
+  assert.equal(result.ok, true);
+  assert.equal(result.duration, 12.5);
+});
+
+test("rechaza un MP4 que no cumple resolución o códecs finales", () => {
+  const result = validateFinalVideo({
+    format: { duration: "8" },
+    streams: [{ codec_type: "video", codec_name: "vp9", width: 720, height: 1280, avg_frame_rate: "24/1" }]
+  }, 1080, 1920);
+  assert.equal(result.ok, false);
+  assert.match(result.error, /control de calidad/);
 });
