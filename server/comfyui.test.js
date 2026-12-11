@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -43,4 +43,16 @@ test("valida una lista de clips de video para ensamblar", () => {
 test("rechaza rutas inseguras y archivos que no son video", () => {
   assert.equal(validateComfyVideoOutputs([{ kind: "videos", filename: "../secret.mp4", subfolder: "", type: "output" }]).ok, false);
   assert.equal(validateComfyVideoOutputs([{ kind: "images", filename: "frame.png", subfolder: "", type: "output" }]).ok, false);
+});
+
+
+test("construye montaje con audio y silencio cuando un clip no tiene pista", () => {
+  const filter = buildConcatFilter([true, false], [4.5, 3], 1080, 1920);
+  assert.match(filter, /\[0:a:0\]aresample=48000/);
+  assert.match(filter, /anullsrc=r=48000:cl=stereo,atrim=duration=3\.000/);
+  assert.match(filter, /concat=n=2:v=1:a=1\[outv\]\[outa\]/);
+});
+
+test("rechaza duraciones no válidas en el montaje", () => {
+  assert.throws(() => buildConcatFilter([true], [0], 1080, 1920), /Duración/);
 });
