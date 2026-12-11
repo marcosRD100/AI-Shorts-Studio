@@ -157,12 +157,16 @@ export default function App() {
       const dw = vw * scale, dh = vh * scale;
       ctx.drawImage(source, (w - dw) / 2, (h - dh) / 2, dw, dh);
       const elapsed = source.currentTime - start;
-      const fade = Math.min(1, Math.max(0, elapsed / 0.55), Math.max(0, (end - source.currentTime) / 0.45));
-      const movement = animation === "slide" ? (1 - fade) * 75 : 0;
+      const fade = Math.min(1, Math.max(0, elapsed / 0.65), Math.max(0, (end - source.currentTime) / 0.45));
+      const intro = Math.min(1, Math.max(0, elapsed / 0.65));
+      const movement = animation === "slide" ? (1 - intro) * 75 : animation === "bounce" ? (1 - intro) * 65 - Math.sin(intro * Math.PI) * 12 : 0;
+      const titleY = titlePosition === "upper" ? h * 0.16 : titlePosition === "center" ? h * 0.5 : h * 0.78;
       if (overlayText.trim()) {
         ctx.save();
         ctx.globalAlpha = animation === "none" ? 1 : fade;
-        ctx.translate(0, movement);
+        ctx.translate(w / 2, titleY + movement);
+        const scale = animation === "zoom" ? 0.55 + intro * 0.45 : 1;
+        if (animation === "zoom") ctx.scale(scale, scale);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = `800 ${Math.round(fontSize * (w / 1280))}px Arial`;
@@ -171,8 +175,9 @@ export default function App() {
         ctx.fillStyle = textColor;
         ctx.shadowColor = "rgba(0,0,0,.45)";
         ctx.shadowBlur = 12;
-        ctx.strokeText(overlayText, w / 2, h * 0.78, w * 0.88);
-        ctx.fillText(overlayText, w / 2, h * 0.78, w * 0.88);
+        const visibleText = animation === "typewriter" ? overlayText.slice(0, Math.ceil(overlayText.length * Math.min(1, elapsed / 1.8))) : overlayText;
+        if (outline) ctx.strokeText(visibleText, 0, 0, w * 0.88);
+        ctx.fillText(visibleText, 0, 0, w * 0.88);
         ctx.restore();
       }
       if (subtitleText.trim()) {
