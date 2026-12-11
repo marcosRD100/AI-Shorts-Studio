@@ -26,6 +26,7 @@ export default function StoryboardBuilder() {
   const [referenceFrames, setReferenceFrames] = useState([]);
   const [extractingFrames, setExtractingFrames] = useState(false);
   const [renderingHyperFrames, setRenderingHyperFrames] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const fileRef = useRef(null);
   const referenceInputRef = useRef(null);
   const referencePlayerRef = useRef(null);
@@ -150,6 +151,37 @@ export default function StoryboardBuilder() {
     }
   }
 
+  async function previewDialogue() {
+    if (!("speechSynthesis" in window)) {
+      setNotice("Este navegador no ofrece voces del sistema. Prueba Chrome o Edge actualizado.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const lines = scenes.filter(scene => scene.dialogue && scene.dialogue.trim());
+    if (!lines.length) {
+      setNotice("Añade diálogos a las escenas para escuchar una previsualización.");
+      return;
+    }
+    setSpeaking(true);
+    setNotice("Reproduciendo una previsualización con las voces disponibles en tu navegador. No se guarda ni se incluye en el MP4.");
+    for (const scene of lines) {
+      const utterance = new SpeechSynthesisUtterance((scene.speaker || "Narrador") + ". " + scene.dialogue);
+      utterance.lang = language.toLowerCase().includes("inglés") ? "en-US" : "es-DO";
+      utterance.rate = 0.96;
+      await new Promise(resolve => {
+        utterance.onend = resolve;
+        utterance.onerror = resolve;
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+    setSpeaking(false);
+    setNotice("Terminó la previsualización de diálogos. La voz depende de las voces instaladas en Windows/navegador.");
+  }
+  function stopDialoguePreview() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+    setNotice("Previsualización de voz detenida.");
+  }
   async function copyPrompt() {
     try { await navigator.clipboard.writeText(prompt); setNotice("Prompt copiado."); }
     catch { setNotice("No se pudo copiar automáticamente. Selecciona y copia el texto."); }
@@ -305,7 +337,7 @@ export default function StoryboardBuilder() {
           </div>
         </article>)}
       </div>
-      <div className="storyboard-actions"><button onClick={renderWithHyperFrames} disabled={renderingHyperFrames}>{renderingHyperFrames ? "Renderizando MP4..." : "✦ Renderizar MP4 con HyperFrames"}</button><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
+      <div className="storyboard-actions"><button onClick={renderWithHyperFrames} disabled={renderingHyperFrames}>{renderingHyperFrames ? "Renderizando MP4..." : "✦ Renderizar MP4 con HyperFrames"}</button><button onClick={speaking ? stopDialoguePreview : previewDialogue} className="storyboard-secondary">{speaking ? "Detener voces" : "Escuchar diálogos"}</button><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
       <details className="storyboard-preview"><summary>Ver prompt preparado</summary><pre>{prompt}</pre></details>
       <p className="storyboard-disclaimer">HyperFrames renderiza localmente una composición animada con los textos y escenas del storyboard. Este render por código no genera imágenes, personajes 3D, voces ni clips fotorrealistas con IA; para eso hace falta conectar modelos generativos externos.</p>
