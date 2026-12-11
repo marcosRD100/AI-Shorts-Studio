@@ -73,3 +73,8 @@ El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de
 ### Control automático de calidad del MP4 (v0.16)
 
 Después de unir los clips, el servidor vuelve a analizar el archivo final con ffprobe. Comprueba que el MP4 tenga la resolución seleccionada (1080×1920 vertical o 1920×1080 horizontal), video H.264 a 30 fps, audio AAC estéreo a 48 kHz y duración válida. Si alguna condición falla, no entrega el archivo como terminado y muestra el motivo. Es una comprobación técnica del archivo, no una evaluación artística de la calidad de la animación.
+
+
+### Resolución Full HD y 30 FPS (v0.17)
+
+El montaje final usa por defecto Full HD: 1080×1920 para vertical (9:16), 1920×1080 para horizontal (16:9) y 1080×1080 para cuadrado (1:1). FFmpeg normaliza todos los clips a 30 FPS, H.264 y píxeles compatibles con reproducción común. Después, ffprobe comprueba la resolución y la frecuencia de cuadros del archivo exportado. Para obtener detalle real, el workflow/modelo de generación también debe producir material de calidad suficiente; ampliar un clip pequeño no recupera detalles que no existen.
