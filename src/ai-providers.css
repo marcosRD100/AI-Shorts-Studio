@@ -32,3 +32,7 @@
 .comfyui-help summary{cursor:pointer;color:var(--text,#eee);font-weight:700}
 .comfyui-help code{color:#bdaaff}
 @media(max-width:620px){.comfyui-generator-heading{display:block}.comfyui-generator-heading>span{display:inline-block;margin-top:8px}.comfyui-workflow-row{align-items:flex-start;flex-direction:column}.comfyui-file{width:100%;justify-content:space-between}.comfyui-file input{max-width:60%}.comfyui-actions button{flex:1}}
+
+.comfyui-output-item{display:grid;gap:7px;max-width:420px;min-width:0}
+.comfyui-output-item video,.comfyui-output-item img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:9px;background:#080b15}
+.comfyui-output-item audio{width:100%;max-width:360px}
