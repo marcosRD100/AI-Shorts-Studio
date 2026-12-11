@@ -238,3 +238,16 @@ Se añade validación del storyboard en el backend y pruebas automatizadas para 
 - El render usa una cola ligera con un trabajo activo y hasta dos en espera.
 - El endpoint `/api/providers/comfyui/status` detecta una instalación local opcional de ComfyUI en `127.0.0.1:8188`. No descarga modelos ni inicia ComfyUI automáticamente.
 - En una laptop con 8 GB de RAM, la generación local de video con modelos grandes no está recomendada; HyperFrames y el editor local son las rutas de ejecución más ligeras.
+
+
+## Mejoras de producción local (v0.12)
+
+- Comprobación desde el centro de integraciones del servidor local y detección opcional de ComfyUI.
+- La comprobación distingue entre que ComfyUI esté respondiendo y que existan workflows/modelos listos: detectar el servicio no equivale a generar video.
+- Previsualización gratuita de los diálogos usando las voces instaladas en el navegador/Windows. Es una escucha de referencia; no crea un archivo de voz ni se mezcla automáticamente en el MP4.
+- Limpieza más segura de carpetas temporales cuando falla un render HyperFrames.
+- Cola de render local limitada a un trabajo activo y dos en espera; se reinicia al cerrar el servidor.
+
+## Estado honesto de generación IA
+
+El render HyperFrames produce una composición animada a partir de textos y escenas del storyboard. No genera por sí mismo imágenes nuevas, personajes 3D, clips fotorrealistas, doblaje profesional ni lip-sync. El centro de integraciones es un catálogo; ComfyUI solo tiene detección de disponibilidad, todavía no envío de workflows. Las generaciones con modelos externos requieren integrar adaptadores y configurar modelos o credenciales de forma segura.
