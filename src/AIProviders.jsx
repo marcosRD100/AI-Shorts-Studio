@@ -103,7 +103,21 @@ export default function AIProviders() {
       setChecking(false);
     }
   }
-  async function checkPiper() {\n    try { const response = await fetch("http://127.0.0.1:4174/api/providers/piper/status"); const data = await response.json(); setVoiceStatus(data); }\n    catch { setVoiceStatus({ available: false, note: "No se pudo consultar el servidor local." }); }\n  }\n  async function createVoice() {\n    if (!voiceText.trim()) { setVoiceMessage("Escribe un texto para generar la voz."); return; }\n    setVoiceBusy(true); setVoiceMessage("Generando voz local con Piper...");\n    try {\n      const response = await fetch("http://127.0.0.1:4174/api/providers/piper/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: voiceText }) });\n      if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || "No se pudo generar la voz."); }\n      const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "ai-shorts-voice.wav"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url); setVoiceMessage("Voz WAV generada y descargada.");\n    } catch (error) { setVoiceMessage(error.message || "Error al generar la voz."); }\n    finally { setVoiceBusy(false); }\n  }\n  async function importWorkflow(file) {
+  async function checkPiper() {
+    try { const response = await fetch("http://127.0.0.1:4174/api/providers/piper/status"); const data = await response.json(); setVoiceStatus(data); }
+    catch { setVoiceStatus({ available: false, note: "No se pudo consultar el servidor local." }); }
+  }
+  async function createVoice() {
+    if (!voiceText.trim()) { setVoiceMessage("Escribe un texto para generar la voz."); return; }
+    setVoiceBusy(true); setVoiceMessage("Generando voz local con Piper...");
+    try {
+      const response = await fetch("http://127.0.0.1:4174/api/providers/piper/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: voiceText }) });
+      if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || "No se pudo generar la voz."); }
+      const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "ai-shorts-voice.wav"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url); setVoiceMessage("Voz WAV generada y descargada.");
+    } catch (error) { setVoiceMessage(error.message || "Error al generar la voz."); }
+    finally { setVoiceBusy(false); }
+  }
+  async function importWorkflow(file) {
     if (!file) return;
     if (file.size > 4 * 1024 * 1024) { setJobMessage("El workflow supera 4 MB."); return; }
     try {
