@@ -1,0 +1,50 @@
+const PROMPT_MARKER = "{{PROMPT}}";
+
+export function prepareComfyWorkflow(workflow, prompt) {
+  if (!workflow || typeof workflow !== "object" || Array.isArray(workflow)) {
+    return { ok: false, error: "El workflow debe ser un objeto JSON exportado desde ComfyUI en formato API." };
+  }
+  if (typeof prompt !== "string" || !prompt.trim()) return { ok: false, error: "Escribe una descripción para generar el clip." };
+  if (prompt.length > 4000) return { ok: false, error: "La descripción no puede superar 4.000 caracteres." };
+  let serialized;
+  try { serialized = JSON.stringify(workflow); } catch { return { ok: false, error: "El workflow no es JSON válido." }; }
+  if (serialized.length > 4 * 1024 * 1024) return { ok: false, error: "El workflow supera el límite de 4 MB." };
+  const nodes = Object.keys(workflow);
+  if (!nodes.length || nodes.length > 2000 || !nodes.every(key => workflow[key] && typeof workflow[key] === "object" && !Array.isArray(workflow[key]))) {
+    return { ok: false, error: "El workflow API debe contener nodos válidos de ComfyUI." };
+  }
+  let replaced = 0;
+  const visit = value => {
+    if (Array.isArray(value)) return value.map(visit);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, visit(item)]));
+    if (typeof value === "string" && value.includes(PROMPT_MARKER)) {
+      replaced += 1;
+      return value.split(PROMPT_MARKER).join(prompt.trim());
+    }
+    return value;
+  };
+  const prepared = visit(workflow);
+  if (!replaced) {
+    return { ok: false, error: "No encontré {{PROMPT}} en el workflow. En ComfyUI, coloca ese marcador en el campo de texto positivo del nodo de prompt y vuelve a exportar en formato API." };
+  }
+  return { ok: true, workflow: prepared, replacements: replaced };
+}
+
+export function flattenComfyOutputs(historyEntry, baseUrl = "http://127.0.0.1:8188") {
+  const outputs = [];
+  const nodes = historyEntry?.outputs && typeof historyEntry.outputs === "object" ? historyEntry.outputs : {};
+  for (const [nodeId, node] of Object.entries(nodes)) {
+    for (const kind of ["images", "gifs", "videos", "audio"]) {
+      for (const item of Array.isArray(node?.[kind]) ? node[kind] : []) {
+        if (!item || typeof item.filename !== "string" || !/^[a-zA-Z0-9._ -]{1,180}$/.test(item.filename)) continue;
+        const params = new URLSearchParams({
+          filename: item.filename,
+          subfolder: typeof item.subfolder === "string" ? item.subfolder : "",
+          type: typeof item.type === "string" ? item.type : "output"
+        });
+        outputs.push({ nodeId, kind, filename: item.filename, url: baseUrl + "/view?" + params.toString() });
+      }
+    }
+  }
+  return outputs;
+}
