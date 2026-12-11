@@ -22,6 +22,7 @@ export default function App() {
   const [start, setStart] = useState(0);
   const [end, setEnd] = useState(0);
   const [format, setFormat] = useState("9:16");
+  const [exportQuality, setExportQuality] = useState("high");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("Importa un video para comenzar.");
@@ -92,20 +93,27 @@ export default function App() {
       const engine = await loadEngine();
       setStatus("Preparando tu video...");
       await engine.writeFile("input-video", await fetchFile(file));
-      setStatus(`Exportando MP4 en formato ${format} con reencuadre central...`);
-      const outputWidth = format === "9:16" ? 720 : 1280;
-      const outputHeight = format === "9:16" ? 1280 : 720;
+      setStatus(`Exportando MP4 ${exportQuality === "high" ? "1080p alta calidad" : exportQuality === "balanced" ? "720p equilibrado" : "720p rápido"} en formato ${format}...`);
+      const isHighQuality = exportQuality === "high";
+      const outputWidth = format === "9:16" ? (isHighQuality ? 1080 : 720) : (isHighQuality ? 1920 : 1280);
+      const outputHeight = format === "9:16" ? (isHighQuality ? 1920 : 1280) : (isHighQuality ? 1080 : 720);
       const cropFilter = `scale=${outputWidth}:${outputHeight}:force_original_aspect_ratio=increase,crop=${outputWidth}:${outputHeight},setsar=1`;
+      const quality = exportQuality === "high"
+        ? { crf: "18", preset: "medium" }
+        : exportQuality === "balanced"
+          ? { crf: "21", preset: "fast" }
+          : { crf: "25", preset: "ultrafast" };
       const result = await engine.exec([
         "-ss", String(start), "-i", "input-video", "-t", String(Math.max(0.1, end - start)),
         "-vf", cropFilter,
-        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", "short-export.mp4"
+        "-c:v", "libx264", "-preset", quality.preset, "-crf", quality.crf,
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+        "-movflags", "+faststart", "short-export.mp4"
       ]);
       if (result !== 0) throw new Error("FFmpeg no pudo procesar este archivo. Prueba con un MP4.");
       const data = await engine.readFile("short-export.mp4");
       downloadBlob(new Blob([data.buffer], { type: "video/mp4" }), `${file.name.replace(/\.[^.]+$/, "")}-short.mp4`);
-      setStatus(`¡MP4 exportado en ${outputWidth}×${outputHeight} (${format})!`);
+      setStatus(`¡MP4 exportado en ${outputWidth}×${outputHeight} (${format}), calidad ${exportQuality}!`);
       setProgress(100);
       await engine.deleteFile("input-video");
       await engine.deleteFile("short-export.mp4");
@@ -261,6 +269,7 @@ export default function App() {
             <div className="range-labels"><span>00:00</span><span>{timeLabel(duration)}</span></div>
           </div>
           <div className="setting-group"><label>TÍTULO ANIMADO</label><input className="text-field" value={overlayText} onChange={e => setOverlayText(e.target.value)} maxLength={90} placeholder="Escribe tu título..." /><input className="text-field" value={subtitleText} onChange={e => setSubtitleText(e.target.value)} maxLength={120} placeholder="Texto secundario o subtítulo..." /><div className="control-row"><select value={animation} onChange={e => setAnimation(e.target.value)}><option value="fade">Aparecer suavemente</option><option value="slide">Deslizar hacia arriba</option><option value="zoom">Zoom de entrada</option><option value="bounce">Rebote</option><option value="typewriter">Máquina de escribir</option><option value="none">Sin animación</option></select><input aria-label="Color del título" type="color" value={textColor} onChange={e => setTextColor(e.target.value)} /></div><div className="control-row"><select aria-label="Posición del título" value={titlePosition} onChange={e => setTitlePosition(e.target.value)}><option value="upper">Arriba</option><option value="center">Centro</option><option value="lower">Abajo</option></select><label className="outline-toggle"><input type="checkbox" checked={outline} onChange={e => setOutline(e.target.checked)} /> Contorno</label></div><label className="range-caption">TAMAÑO DEL TÍTULO · {fontSize}px</label><input className="size-range" type="range" min="28" max="100" value={fontSize} onChange={e => setFontSize(Number(e.target.value))} /></div>
+          <div className="setting-group"><label>CALIDAD DE EXPORTACIÓN MP4</label><select className="text-field" value={exportQuality} onChange={e => setExportQuality(e.target.value)}><option value="high">Máxima · 1080p · más lento</option><option value="balanced">Equilibrada · 720p</option><option value="fast">Rápida · 720p</option></select><small className="muted">La opción máxima usa más memoria y puede tardar más. No mejora la resolución original si el video fuente es de baja calidad.</small></div>
           <div className="setting-group"><label>FORMATO DE VIDEO</label><div className="format-card"><span className="format-icon">▯</span><div><strong>{format} · {format === "9:16" ? "Vertical" : "Horizontal"}</strong><small>El render animado adapta el encuadre.</small></div></div></div>
           <div className="setting-group"><label>MOTOR DE EXPORTACIÓN</label><div className="engine-card"><span className={engineReady ? "engine-dot ready" : "engine-dot"} /><div><strong>FFmpeg WebAssembly</strong><small>{engineReady ? "Motor cargado" : "Se carga al exportar MP4 · Gratis"}</small></div></div></div>
           <button className="export-button" disabled={!canExport} onClick={exportAnimated}>{busy ? "Renderizando..." : "✦ Exportar video animado (WebM)"}</button>
