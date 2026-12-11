@@ -147,3 +147,10 @@ Estas guías amplían el alcance y sirven como especificación de implementació
 La sección **Programa el estudio con IA** reúne enlaces oficiales a Claude Code, OpenCode, OpenAI Codex, Gemini CLI, Cursor, Windsurf, Cline, Roo Code, Continue y Aider. Incluye filtros y un prompt inicial copiable para pedir a un agente que trabaje en este repositorio.
 
 **Importante:** son herramientas externas de desarrollo. Esta sección no las ejecuta ni las conecta automáticamente. Cada una tiene sus propios requisitos, límites y posibles costos.
+
+
+## Constructor de guiones y storyboard
+
+La sección **Guiones y storyboard inteligente** permite crear un proyecto, elegir estilo 2D/3D, formato, idioma y tono; añadir escenas; definir escenario, acciones, cámara, personaje y diálogo; calcular duración aproximada; copiar un prompt completo y descargar el storyboard como JSON. Todo se prepara localmente en el navegador.
+
+**Límite actual:** prepara el material creativo, pero no llama a modelos de video ni genera voces. Las integraciones reales siguen siendo una fase aparte.
