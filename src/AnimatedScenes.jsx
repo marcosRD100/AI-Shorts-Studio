@@ -113,12 +113,19 @@ export default function AnimatedScenes() {
     setBusy(true);
     setProgress(0);
     setStatus("Preparando imágenes y creando escenas...");
-    const images = await Promise.all(urls.map(url => new Promise((resolve, reject) => {
-      const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error("No se pudo abrir una de las imágenes."));
-      image.src = url;
-    })));
+    let images;
+    try {
+      images = await Promise.all(urls.map(url => new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("No se pudo abrir una de las imágenes."));
+        image.src = url;
+      })));
+    } catch (error) {
+      setStatus(error.message);
+      setBusy(false);
+      return;
+    }
     const canvas = canvasRef.current || document.createElement("canvas");
     const portrait = format === "9:16";
     canvas.width = portrait ? 720 : 1280;
