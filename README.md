@@ -116,3 +116,10 @@ El creador de videos desde imágenes permite añadir una pista de música local:
 - El audio se procesa localmente en el navegador y no se envía a un servidor.
 
 La exportación de esta función sigue siendo WebM. Para generación real de video por IA desde texto o imagen todavía hace falta configurar un proveedor externo, un backend seguro y credenciales; el catálogo de proveedores no equivale a conexiones activas.
+
+
+## Ruta de generación real de video con IA
+
+Se identificaron proveedores con APIs para generar clips animados y voces, y se documentó el flujo de producción para videos de aproximadamente un minuto en [docs/VIDEO_AI_PIPELINE.md](docs/VIDEO_AI_PIPELINE.md).
+
+**Estado honesto:** esta versión todavía no genera videos desde prompts. El centro de IA muestra proveedores y capacidades, pero no ejecuta sus APIs. La siguiente fase técnica es implementar el backend seguro, los adaptadores, la cola de trabajos y el montaje automático de clips + narración + música + subtítulos. La generación puede tener costos por clip y no se garantiza un uso gratuito o ilimitado.
