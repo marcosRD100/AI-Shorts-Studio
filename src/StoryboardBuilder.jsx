@@ -87,9 +87,12 @@ export default function StoryboardBuilder() {
       const milli = String(ms % 1000).padStart(3, "0");
       return h + ":" + m + ":" + s + "," + milli;
     };
-    const entries = scenes.filter(scene => String(scene.dialogue || "").trim()).map((scene, index) => {
+    const entries = [];
+    scenes.forEach(scene => {
       const start = cursor; const end = cursor + Number(scene.seconds || 1); cursor = end;
-      return (index + 1) + "\\n" + stamp(start) + " --> " + stamp(end) + "\\n" + (scene.speaker ? scene.speaker + ": " : "") + scene.dialogue.trim();
+      if (String(scene.dialogue || "").trim()) {
+        entries.push((entries.length + 1) + "\\n" + stamp(start) + " --> " + stamp(end) + "\\n" + (scene.speaker ? scene.speaker + ": " : "") + scene.dialogue.trim());
+      }
     });
     const blob = new Blob([entries.join("\\n\\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
