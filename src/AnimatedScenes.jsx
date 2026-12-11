@@ -130,8 +130,8 @@ export default function AnimatedScenes() {
     }
     const canvas = canvasRef.current || document.createElement("canvas");
     const portrait = format === "9:16";
-    canvas.width = portrait ? 720 : 1280;
-    canvas.height = portrait ? 1280 : 720;
+    canvas.width = portrait ? 1080 : 1920;
+    canvas.height = portrait ? 1920 : 1080;
     const ctx = canvas.getContext("2d");
     const stream = canvas.captureStream(30);
     const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
@@ -158,7 +158,7 @@ export default function AnimatedScenes() {
         destination.stream.getAudioTracks().forEach(track => stream.addTrack(track));
         await musicElement.play();
       }
-      recorder = new MediaRecorder(stream, { mimeType: mime });
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 20000000, audioBitsPerSecond: 320000 });
       const chunks = [];
       const finished = new Promise((resolve, reject) => {
         recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
@@ -188,7 +188,7 @@ export default function AnimatedScenes() {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
       setProgress(100);
-      setStatus(`¡Video animado creado! ${files.length} escenas · ${formatTime(total)} · WebM.`);
+      setStatus(`¡Video animado creado en ${canvas.width}×${canvas.height}, 30 fps y hasta 20 Mbps! ${files.length} escenas · ${formatTime(total)} · WebM.`);
     } catch (error) {
       if (recorder && recorder.state !== "inactive") recorder.stop();
       setStatus(`No se pudo exportar: ${error.message}`);
