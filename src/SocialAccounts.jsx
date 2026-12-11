@@ -1,3 +1,5 @@
+import "./social-accounts.css";
+
 const networks = [
   {
     name: "YouTube",
