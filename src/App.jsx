@@ -146,8 +146,8 @@ export default function App() {
     setStatus("Renderizando video con texto animado...");
     const canvas = document.createElement("canvas");
     const portrait = format === "9:16";
-    canvas.width = portrait ? 720 : 1280;
-    canvas.height = portrait ? 1280 : 720;
+    canvas.width = portrait ? 1080 : 1920;
+    canvas.height = portrait ? 1920 : 1080;
     const ctx = canvas.getContext("2d");
     const canvasStream = canvas.captureStream(30);
     let sourceStream;
@@ -155,7 +155,7 @@ export default function App() {
     if (sourceStream) sourceStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
     const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
       ? "video/webm;codecs=vp9,opus" : "video/webm";
-    const recorder = new MediaRecorder(canvasStream, { mimeType });
+    const recorder = new MediaRecorder(canvasStream, { mimeType, videoBitsPerSecond: 20000000, audioBitsPerSecond: 320000 });
     const chunks = [];
     recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
     const finished = new Promise((resolve, reject) => {
@@ -231,7 +231,7 @@ export default function App() {
       cancelAnimationFrame(frame);
       downloadBlob(new Blob(chunks, { type: "video/webm" }), `${file.name.replace(/\.[^.]+$/, "")}-animated.webm`);
       setProgress(100);
-      setStatus("¡Video animado exportado en WebM! El audio se incluye si el navegador permite capturarlo.");
+      setStatus(`¡Video animado exportado en ${canvas.width}×${canvas.height}, 30 fps y hasta 20 Mbps! El audio se incluye si el navegador permite capturarlo.`);
     } catch (error) {
       if (recorder.state !== "inactive") recorder.stop();
       setStatus(`No se pudo crear el video animado: ${error.message}`);
