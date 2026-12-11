@@ -56,7 +56,12 @@ const groups = [
     ["fal.ai", "API de modelos generativos", "https://fal.ai/"],
     ["Together AI", "Inferencia de modelos", "https://www.together.ai/"],
     ["Fireworks AI", "Inferencia de modelos", "https://fireworks.ai/"],
-    ["Cloudflare Workers AI", "Ejecución de modelos", "https://developers.cloudflare.com/workers-ai/"]
+    ["Cloudflare Workers AI", "Ejecución de modelos", "https://developers.cloudflare.com/workers-ai/"],
+    ["LiteLLM", "Gateway unificado para enrutar y observar llamadas a muchos proveedores", "https://www.litellm.ai/"],
+    ["Ollama", "Ejecutar modelos abiertos localmente", "https://ollama.com/"],
+    ["LM Studio", "Descargar y ejecutar modelos locales con servidor compatible", "https://lmstudio.ai/"],
+    ["vLLM", "Servidor de inferencia de alto rendimiento para modelos abiertos", "https://docs.vllm.ai/"],
+    ["Portkey", "Gateway y observabilidad para APIs de modelos", "https://portkey.ai/" ]
   ]}
 ];
 
