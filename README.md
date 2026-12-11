@@ -204,3 +204,22 @@ Comandos desde la raíz del proyecto:
 - `npm run video:skills`: instala las instrucciones de HyperFrames para agentes compatibles.
 
 Requiere Node.js 22.19 o superior y FFmpeg. La integración actual incluye el motor y una composición de prueba; no conecta todavía automáticamente los prompts/storyboards del editor React ni instala modelos generativos como ComfyUI, LTX o Wan. Consulta [docs/HYPERFRAMES_INTEGRATION.md](docs/HYPERFRAMES_INTEGRATION.md).
+
+
+## Renderizador local conectado al storyboard (v0.9)
+
+El botón **Renderizar MP4 con HyperFrames** del constructor de storyboard envía el proyecto al servidor local de este repositorio. El servidor construye una composición HTML/CSS a partir de las escenas, los textos, los diálogos y sus duraciones, y solicita a HyperFrames que la renderice a MP4.
+
+### Arranque en Windows
+
+1. Instala Node.js 22.19 o superior y FFmpeg.
+2. En la carpeta del proyecto ejecuta `npm install`.
+3. En una terminal ejecuta `npm run server`.
+4. En otra terminal ejecuta `npm run dev`.
+5. Abre la dirección local de Vite y pulsa **Renderizar MP4 con HyperFrames** en el storyboard.
+
+También puedes iniciar ambos procesos con `npm run dev:full`.
+
+El servidor escucha solo en `127.0.0.1:4174), limita el proyecto a 30 escenas y 180 segundos, escapa el texto para evitar inyección HTML y elimina el MP4 temporal después de enviarlo al navegador. Si falla, ejecuta `npm run video:doctor` y revisa que FFmpeg y el navegador de HyperFrames estén preparados.
+
+**Límite importante:** este es un render real por código de una composición animada basada en el storyboard. No es un modelo generativo: no inventa imágenes, personajes 3D, voces, actuación facial ni escenas cinematográficas a partir del prompt. La generación de video IA y la conexión real de Claude/ChatGPT/OmniRoute siguen pendientes de proveedores y credenciales configuradas en un backend seguro.
