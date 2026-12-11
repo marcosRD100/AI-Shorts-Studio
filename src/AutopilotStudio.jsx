@@ -1,5 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./autopilot-studio.css";
+
+const STORAGE_KEY = "ai-shorts-studio-autopilot-v1";
+
+function loadPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
 
 const taxiExample = {
   title: "EL TAXI DE LAS 3:00 A. M.",
@@ -15,13 +26,29 @@ const taxiExample = {
 };
 
 export default function AutopilotStudio() {
-  const [idea, setIdea] = useState("");
-  const [dailyTarget, setDailyTarget] = useState(2);
-  const [firstTime, setFirstTime] = useState("10:00");
-  const [secondTime, setSecondTime] = useState("18:00");
-  const [approval, setApproval] = useState(true);
-  const [platforms, setPlatforms] = useState({ YouTube: true, Instagram: true, TikTok: true, X: false });
-  const [example, setExample] = useState(false);
+  const [initial] = useState(loadPreferences);
+  const [idea, setIdea] = useState(() => initial.idea || "");
+  const [dailyTarget, setDailyTarget] = useState(() => [1, 2, 3].includes(initial.dailyTarget) ? initial.dailyTarget : 2);
+  const [firstTime, setFirstTime] = useState(() => initial.firstTime || "10:00");
+  const [secondTime, setSecondTime] = useState(() => initial.secondTime || "18:00");
+  const [approval, setApproval] = useState(() => initial.approval !== false);
+  const [platforms, setPlatforms] = useState(() => ({
+    YouTube: initial.platforms?.YouTube ?? true,
+    Instagram: initial.platforms?.Instagram ?? true,
+    TikTok: initial.platforms?.TikTok ?? true,
+    X: initial.platforms?.X ?? false
+  }));
+  const [example, setExample] = useState(() => initial.example === true);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        idea, dailyTarget, firstTime, secondTime, approval, platforms, example
+      }));
+    } catch {
+      // Private browsing or storage restrictions should not break the studio.
+    }
+  }, [idea, dailyTarget, firstTime, secondTime, approval, platforms, example]);
 
   const draft = useMemo(() => {
     if (!example) return null;
@@ -66,7 +93,7 @@ export default function AutopilotStudio() {
       </div>}
       <div className="autopilot-warning">
         <strong>Lo que falta para que sea verdaderamente autónoma</strong>
-        <p>Esta pantalla guarda la configuración solo mientras está abierta; todavía no programa trabajos ni genera o publica videos. Para funcionar aunque cierres la página, hace falta un servidor siempre activo con programador diario, cola de trabajos, proveedores de video/voz conectados, almacenamiento, revisión de fallos y OAuth oficial de cada red. La publicación automática depende de los permisos que cada plataforma conceda. No se deben guardar contraseñas ni claves API en el navegador o en GitHub.</p>
+        <p>La configuración se guarda en este navegador para que siga disponible cuando vuelvas a abrir el estudio. Eso no programa trabajos en segundo plano: todavía no genera ni publica videos. Para funcionar aunque cierres la página, hace falta un servidor siempre activo con programador diario, cola de trabajos, proveedores de video/voz conectados, almacenamiento, revisión de fallos y OAuth oficial de cada red. La publicación automática depende de los permisos que cada plataforma conceda. No se deben guardar contraseñas ni claves API en el navegador o en GitHub.</p>
         <p>La configuración seleccionada: {approval ? "requiere tu aprobación antes de publicar" : "permite publicación sin revisión cuando el backend y las plataformas lo autoricen"}. Redes seleccionadas: {Object.entries(platforms).filter(([, active]) => active).map(([name]) => name).join(", ") || "ninguna"}.</p>
       </div>
     </section>
