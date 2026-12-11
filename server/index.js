@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
-import { prepareComfyWorkflow, flattenComfyOutputs } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -127,6 +127,55 @@ app.get("/api/providers/comfyui/jobs/:promptId", async (req, res) => {
     res.status(503).json({ error: "No se pudo consultar ComfyUI. Comprueba que siga encendido." });
   } finally {
     clearTimeout(timeout);
+  }
+});
+
+
+app.post("/api/providers/comfyui/assemble", async (req, res) => {
+  const checked = validateComfyVideoOutputs(req.body?.outputs);
+  if (!checked.ok) return res.status(400).json({ error: checked.error });
+  const tempDir = await mkdtemp(path.join(tmpdir(), "ai-shorts-assemble-"));
+  const localFiles = [];
+  try {
+    let totalBytes = 0;
+    for (let index = 0; index < checked.outputs.length; index += 1) {
+      const item = checked.outputs[index];
+      const params = new URLSearchParams({ filename: item.filename, subfolder: item.subfolder, type: item.type });
+      const response = await fetch("http://127.0.0.1:8188/view?" + params.toString(), { signal: AbortSignal.timeout(60000) });
+      if (!response.ok) throw new Error("ComfyUI no pudo entregar el clip " + (index + 1) + ".");
+      const bytes = Buffer.from(await response.arrayBuffer());
+      totalBytes += bytes.length;
+      if (!bytes.length || bytes.length > 250 * 1024 * 1024 || totalBytes > 700 * 1024 * 1024) {
+        throw new Error("Los clips superan el límite de tamaño permitido para unirlos.");
+      }
+      const localPath = path.join(tempDir, "clip-" + String(index + 1).padStart(2, "0") + ".mp4");
+      await writeFile(localPath, bytes);
+      localFiles.push(localPath);
+    }
+    const portrait = !String(req.body?.format || "").includes("16:9");
+    const width = portrait ? 1080 : 1920;
+    const height = portrait ? 1920 : 1080;
+    const filters = localFiles.map((_, index) =>
+      `[${index}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v${index}]`
+    );
+    filters.push(localFiles.map((_, index) => `[v${index}]`).join("") + `concat=n=${localFiles.length}:v=1:a=0[outv]`);
+    const output = path.join(tempDir, "ai-shorts-final.mp4");
+    await new Promise((resolve, reject) => {
+      const args = ["-y", ...localFiles.flatMap(file => ["-i", file]), "-filter_complex", filters.join(";"),
+        "-map", "[outv]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", output];
+      const child = spawn("ffmpeg", args, { windowsHide: true });
+      let stderr = "";
+      child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-6000); });
+      child.on("error", error => reject(new Error(error.code === "ENOENT" ? "No se encontró FFmpeg. Instálalo y asegúrate de que el comando ffmpeg esté en PATH." : error.message)));
+      child.on("close", code => code === 0 ? resolve() : reject(new Error(stderr || "FFmpeg no pudo unir los clips.")));
+    });
+    const info = await stat(output);
+    if (!info.size) throw new Error("FFmpeg no produjo un MP4 válido.");
+    res.download(output, "ai-shorts-studio-final.mp4", () => rm(tempDir, { recursive: true, force: true }).catch(() => {}));
+  } catch (error) {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    res.status(500).json({ error: clean(error.message || "No se pudieron unir los clips.", 1000) });
   }
 });
 
