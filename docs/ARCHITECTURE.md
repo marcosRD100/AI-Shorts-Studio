@@ -17,9 +17,10 @@ Idea → guion → biblia de personajes → storyboard → generación de clips/
 
 ## Estado real
 - Activo: React/Vite, editor local, storyboard con guardado automático, personajes, referencias visuales, exportación JSON/TXT/SRT, previsualización de diálogos con las voces del navegador, Three.js/Canvas, FFmpeg WebAssembly y render HyperFrames por código.
-- Diagnóstico local: endpoint de salud del render y detección de ComfyUI; la interfaz muestra su disponibilidad cuando se consulta.
+- Diagnóstico local: endpoint de salud del render y detección de ComfyUI.
+- Adaptador ComfyUI: importa workflows API, reemplaza el marcador {{PROMPT}}, envía trabajos a /prompt, consulta /history y muestra salidas locales.
 - Catálogo/documentación: proveedores externos, OpenCode, OmniRoute, ComfyUI y modelos de voz/video.
-- Pendiente: adaptadores generativos reales para video/imagen, TTS exportable, lip-sync, cola persistente, QA automático y publicación social.
+- Pendiente: adaptadores generativos adicionales para proveedores de video/imagen, TTS exportable, lip-sync, cola persistente, QA automático y publicación social. ComfyUI ya puede ejecutar workflows que el usuario haya instalado y configurado.
 
 ## Restricciones de laptop
 Mantener render ligero, evitar modelos grandes descargados por defecto, limitar workers y mostrar requisitos/costes antes de usar servicios externos.
