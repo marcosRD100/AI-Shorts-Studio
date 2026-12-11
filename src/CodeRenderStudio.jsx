@@ -85,8 +85,8 @@ function makeCity(scene) {
   }
 }
 
-function draw2D(ctx, t, format, title) {
-  const w = W, h = H;
+function draw2D(ctx, t, width, height, title) {
+  const w = width, h = height;
   const horizon = h * 0.57;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, "#111c42");
@@ -231,7 +231,7 @@ export default function CodeRenderStudio() {
           renderer.render(scene, camera);
           out.drawImage(renderer.domElement, 0, 0, width, height);
         } else {
-          draw2D(out, t, format, title);
+          draw2D(out, t, width, height, title);
         }
         out.fillStyle = "rgba(5,8,18,.72)";
         out.fillRect(width * 0.055, height * 0.865, width * 0.89, height * 0.075);
@@ -242,7 +242,7 @@ export default function CodeRenderStudio() {
         out.fillText(line, width / 2, height * 0.91, width * 0.82);
         if (previewRef.current) previewRef.current.getContext("2d").drawImage(output, 0, 0, previewRef.current.width, previewRef.current.height);
         setProgress(Math.round(((frame + 1) / totalFrames) * 100));
-        await new Promise(resolve => requestAnimationFrame(() => resolve()));
+        await new Promise(resolve => setTimeout(resolve, 1000 / 30));
       }
       recorder.stop();
       await done;
