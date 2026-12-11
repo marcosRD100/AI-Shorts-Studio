@@ -33,3 +33,8 @@ Descarga modelos desde el catálogo de voces de Piper: https://github.com/rhassp
 - El audio se genera localmente y se descarga como WAV.
 - No se descarga ningún modelo automáticamente.
 - El WAV todavía no se mezcla automáticamente en el MP4 final.
+
+
+## Narración en el MP4 final
+
+En Guiones y storyboard, escribe el texto en **Narración opcional para el video final** y selecciona Español o English. Al pulsar **Unir clips y descargar MP4**, el servidor usa el modelo Piper correspondiente y mezcla la voz con el sonido de las escenas. Si no escribes texto, no se genera narración. La voz requiere que Piper y el modelo del idioma estén configurados en el mismo PC donde corre AI Shorts Studio.
