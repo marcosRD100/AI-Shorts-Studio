@@ -5,7 +5,7 @@
 2. Contrato de proyecto: JSON validado en backend con límites de entrada.
 3. Orquestador: separa guion, imagen, video, voz, análisis y control de calidad.
 4. Adaptadores: conectores aislados por proveedor; secretos solo en backend.
-5. Cola de trabajos: el render local actual es síncrono; una cola persistente queda para una fase posterior.
+5. Cola de trabajos: cola en memoria para render local, un trabajo activo y hasta dos en espera; no persiste tras reiniciar.
 6. Generación: ComfyUI/Wan/LTX u otro proveedor; requiere GPU o servicio configurado.
 7. Composición: HyperFrames para HTML/CSS/JS y Three.js para escenas procedurales.
 8. Postproducción: FFmpeg para montaje, audio, subtítulos y codificación.
@@ -16,9 +16,10 @@
 Idea → guion → biblia de personajes → storyboard → generación de clips/voz → revisión → montaje → control de calidad → exportación → aprobación → publicación.
 
 ## Estado real
-- Activo: React/Vite, editor local, storyboard, Three.js/Canvas, FFmpeg WebAssembly y HyperFrames.
+- Activo: React/Vite, editor local, storyboard con guardado automático, personajes, referencias visuales, exportación JSON/TXT/SRT, previsualización de diálogos con las voces del navegador, Three.js/Canvas, FFmpeg WebAssembly y render HyperFrames por código.
+- Diagnóstico local: endpoint de salud del render y detección de ComfyUI; la interfaz muestra su disponibilidad cuando se consulta.
 - Catálogo/documentación: proveedores externos, OpenCode, OmniRoute, ComfyUI y modelos de voz/video.
-- Pendiente: adaptadores reales, cola persistente, TTS, lip-sync, QA automático y publicación social.
+- Pendiente: adaptadores generativos reales para video/imagen, TTS exportable, lip-sync, cola persistente, QA automático y publicación social.
 
 ## Restricciones de laptop
 Mantener render ligero, evitar modelos grandes descargados por defecto, limitar workers y mostrar requisitos/costes antes de usar servicios externos.
