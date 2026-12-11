@@ -1,3 +1,6 @@
+import { useState } from "react";
+import "./ai-providers.css";
+
 const groups = [
   { title: "Video e imagen a video", note: "APIs reales para texto-a-video, imagen-a-video y referencias. Requieren backend y créditos del proveedor.", items: [
     ["Google Veo", "Video generativo", "https://deepmind.google/models/veo/"],
@@ -72,6 +75,24 @@ const groups = [
 ];
 
 export default function AIProviders() {
+  const [checking, setChecking] = useState(false);
+  const [localStatus, setLocalStatus] = useState(null);
+  async function checkLocalEngines() {
+    setChecking(true);
+    try {
+      const [healthResponse, comfyResponse] = await Promise.all([
+        fetch("http://127.0.0.1:4174/api/health"),
+        fetch("http://127.0.0.1:4174/api/providers/comfyui/status")
+      ]);
+      if (!healthResponse.ok || !comfyResponse.ok) throw new Error("El servidor local respondió con un error.");
+      const [health, comfy] = await Promise.all([healthResponse.json(), comfyResponse.json()]);
+      setLocalStatus({ server: health, comfy });
+    } catch (error) {
+      setLocalStatus({ error: error.message || "No se pudo contactar el servidor local." });
+    } finally {
+      setChecking(false);
+    }
+  }
   return (
     <section className="ai-hub panel" id="ai-hub">
       <div className="ai-hub-heading">
@@ -79,6 +100,20 @@ export default function AIProviders() {
         <span className="ai-count">{groups.reduce((total, group) => total + group.items.length, 0)} herramientas catalogadas</span>
       </div>
       <p className="ai-hub-intro">Usa Claude y ChatGPT normales como asistentes creativos para desarrollar ideas, guiones, personajes, diálogos, storyboards y prompts. También explora motores especializados para generar clips 2D/3D, voces y música. Los asistentes de texto no renderizan videos por sí solos.</p>
+      <div className="local-engine-check">
+        <div>
+          <strong>Comprobar motores locales</strong>
+          <p>Verifica que el servidor de render esté encendido y si ComfyUI responde en este equipo. Esto detecta ComfyUI; no instala modelos ni genera clips por sí solo.</p>
+        </div>
+        <button type="button" onClick={checkLocalEngines} disabled={checking}>{checking ? "Comprobando..." : "Comprobar ahora"}</button>
+        {localStatus && <div className="local-engine-results" role="status">
+          {localStatus.error ? <p className="engine-error">{localStatus.error} Ejecuta START-WINDOWS.bat y vuelve a comprobar.</p> : <>
+            <p><strong>Servidor de render:</strong> {localStatus.server.ok ? "Disponible" : "No disponible"} · Cola: {localStatus.server.queue?.running || 0} activo(s), {localStatus.server.queue?.waiting || 0} en espera.</p>
+            <p><strong>ComfyUI:</strong> {localStatus.comfy.available ? "Detectado en localhost:8188" : "No detectado (opcional)"}.</p>
+            <small>{localStatus.comfy.note || "ComfyUI responde. Para generar, todavía hace falta cargar un workflow y modelos compatibles."}</small>
+          </>}
+        </div>}
+      </div>
       <div className="ai-groups">
         {groups.map(group => <section className="ai-group" key={group.title}>
           <div className="ai-group-title"><h3>{group.title}</h3><p>{group.note}</p></div>
