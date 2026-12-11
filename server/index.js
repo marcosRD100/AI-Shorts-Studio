@@ -7,13 +7,14 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
+import { prepareComfyWorkflow, flattenComfyOutputs } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
 const port = Number(process.env.PORT || 4174);
 const renderQueue = new PQueue({ concurrency: 1 });
 const allowedOrigin = process.env.STUDIO_ORIGIN || "http://localhost:5173";
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "5mb" }));
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && origin !== allowedOrigin && origin !== "http://127.0.0.1:5173") return res.status(403).json({ error: "Origen no permitido." });
@@ -71,6 +72,63 @@ app.get("/api/providers/comfyui/status", async (_req, res) => {
     clearTimeout(timeout);
   }
 });
+
+app.post("/api/providers/comfyui/queue", async (req, res) => {
+  const prepared = prepareComfyWorkflow(req.body?.workflow, req.body?.prompt);
+  if (!prepared.ok) return res.status(400).json({ error: prepared.error });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch("http://127.0.0.1:8188/prompt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: prepared.workflow, client_id: crypto.randomUUID() }),
+      signal: controller.signal
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.error || !data.prompt_id) {
+      return res.status(response.status === 404 ? 503 : 422).json({
+        error: clean(data.error?.message || data.error || data.node_errors ? JSON.stringify(data.node_errors || data.error) : "ComfyUI no aceptó el workflow. Revisa que el workflow esté en formato API y que sus nodos/modelos estén instalados.", 1200)
+      });
+    }
+    res.status(202).json({
+      ok: true,
+      provider: "ComfyUI",
+      promptId: data.prompt_id,
+      replacements: prepared.replacements,
+      message: "Trabajo enviado a ComfyUI. Consulta el estado para obtener el archivo cuando termine."
+    });
+  } catch (error) {
+    res.status(503).json({ error: error.name === "AbortError" ? "ComfyUI tardó demasiado en aceptar el trabajo." : "No se pudo conectar con ComfyUI. Inícialo en este equipo y vuelve a intentarlo." });
+  } finally {
+    clearTimeout(timeout);
+  }
+});
+app.get("/api/providers/comfyui/jobs/:promptId", async (req, res) => {
+  const promptId = req.params.promptId;
+  if (!/^[a-f0-9-]{16,64}$/i.test(promptId)) return res.status(400).json({ error: "Identificador de trabajo inválido." });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch("http://127.0.0.1:8188/history/" + encodeURIComponent(promptId), { signal: controller.signal });
+    if (!response.ok) return res.status(502).json({ error: "ComfyUI no pudo consultar el trabajo." });
+    const history = await response.json();
+    const entry = history?.[promptId];
+    if (!entry) return res.json({ promptId, status: "running", outputs: [] });
+    const completed = Boolean(entry.status?.completed);
+    res.json({
+      promptId,
+      status: completed ? "completed" : "running",
+      outputs: flattenComfyOutputs(entry),
+      error: entry.status?.status_str === "error" ? "ComfyUI informó un error al ejecutar el workflow. Revisa la consola de ComfyUI." : null
+    });
+  } catch {
+    res.status(503).json({ error: "No se pudo consultar ComfyUI. Comprueba que siga encendido." });
+  } finally {
+    clearTimeout(timeout);
+  }
+});
+
 app.post("/api/render", async (req, res) => {
   const checked = validateStoryboard(req.body);
   if (!checked.ok) return res.status(400).json({ error: checked.error });
