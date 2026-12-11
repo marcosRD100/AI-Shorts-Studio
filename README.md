@@ -262,3 +262,14 @@ El centro de integraciones ahora incluye un adaptador real para workflows locale
 - Muestra enlaces a los archivos de imagen, video, GIF o audio devueltos.
 
 La aplicación no instala modelos ni nodos personalizados. Consulta [la guía de ComfyUI](docs/COMFYUI_SETUP.md). La generación depende de los recursos y modelos instalados localmente; no se promete generación de video rápida en equipos con poca memoria.
+
+
+## Generar clips por escena y unirlos (v0.14)
+
+El panel de storyboard ahora puede importar un workflow API de video de ComfyUI, enviar cada escena en orden, consultar automáticamente el estado de cada trabajo y mostrar los resultados. Cuando el workflow devuelve clips de video compatibles, el usuario puede unirlos en un MP4 vertical u horizontal usando FFmpeg instalado en el equipo.
+
+- El workflow debe incluir el marcador `{{PROMPT}}` en el prompt positivo.
+- ComfyUI, modelos de video y nodos personalizados se instalan por separado.
+- La unión usa el ejecutable `ffmpeg` disponible en PATH y reescala los clips a 1080×1920 o 1920×1080 a 30 fps.
+- La primera versión de ensamblado conserva el video pero omite el audio. La mezcla de voces, música y efectos queda pendiente.
+- El workflow de ejemplo incluido genera imágenes, no video.
