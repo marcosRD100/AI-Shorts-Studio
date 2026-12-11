@@ -77,6 +77,12 @@ const groups = [
 export default function AIProviders() {
   const [checking, setChecking] = useState(false);
   const [localStatus, setLocalStatus] = useState(null);
+  const [workflowText, setWorkflowText] = useState("");
+  const [generationPrompt, setGenerationPrompt] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [job, setJob] = useState(null);
+  const [jobMessage, setJobMessage] = useState("");
+  const [workflowFileName, setWorkflowFileName] = useState("");
   async function checkLocalEngines() {
     setChecking(true);
     try {
@@ -92,6 +98,48 @@ export default function AIProviders() {
     } finally {
       setChecking(false);
     }
+  }
+  async function importWorkflow(file) {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) { setJobMessage("El workflow supera 4 MB."); return; }
+    try {
+      const text = await file.text();
+      JSON.parse(text);
+      setWorkflowText(text);
+      setWorkflowFileName(file.name);
+      setJobMessage("Workflow cargado. Comprueba que contiene {{PROMPT}} en el campo de texto positivo.");
+    } catch { setJobMessage("El archivo no contiene JSON válido."); }
+  }
+  async function submitComfyJob() {
+    let workflow;
+    try { workflow = JSON.parse(workflowText); }
+    catch { setJobMessage("Importa o pega un workflow JSON válido en formato API."); return; }
+    if (!generationPrompt.trim()) { setJobMessage("Escribe qué video quieres generar."); return; }
+    setSubmitting(true);
+    setJob(null);
+    setJobMessage("Enviando el trabajo a ComfyUI...");
+    try {
+      const response = await fetch("http://127.0.0.1:4174/api/providers/comfyui/queue", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workflow, prompt: generationPrompt })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo enviar el trabajo.");
+      setJob({ promptId: data.promptId, status: "running", outputs: [] });
+      setJobMessage("Trabajo enviado. ComfyUI está generando el resultado.");
+    } catch (error) { setJobMessage(error.message || "No se pudo conectar con ComfyUI."); }
+    finally { setSubmitting(false); }
+  }
+  async function refreshComfyJob() {
+    if (!job?.promptId) return;
+    setJobMessage("Consultando el trabajo...");
+    try {
+      const response = await fetch("http://127.0.0.1:4174/api/providers/comfyui/jobs/" + encodeURIComponent(job.promptId));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo consultar el trabajo.");
+      setJob(data);
+      setJobMessage(data.error || (data.status === "completed" ? "Generación terminada. Abre o guarda el resultado." : "El trabajo sigue en proceso. Vuelve a comprobar en un momento."));
+    } catch (error) { setJobMessage(error.message || "No se pudo consultar ComfyUI."); }
   }
   return (
     <section className="ai-hub panel" id="ai-hub">
@@ -113,6 +161,39 @@ export default function AIProviders() {
             <small>{localStatus.comfy.note || "ComfyUI responde. Para generar, todavía hace falta cargar un workflow y modelos compatibles."}</small>
           </>}
         </div>}
+      </div>
+      <div className="comfyui-generator">
+        <div className="comfyui-generator-heading">
+          <div><strong>Generador local con ComfyUI</strong><p>Envía prompts a un workflow que tú importes desde ComfyUI. No descarga modelos ni incluye un workflow universal: los nodos y modelos dependen de tu instalación.</p></div>
+          <span>Local · sin API de pago</span>
+        </div>
+        <label className="comfyui-label">Descripción del video</label>
+        <textarea rows="3" value={generationPrompt} onChange={event => setGenerationPrompt(event.target.value)} placeholder="Ej.: Una animación 3D cinematográfica de un robot explorando una ciudad futurista al atardecer..." />
+        <div className="comfyui-workflow-row">
+          <label className="comfyui-file">Importar workflow API JSON<input type="file" accept=".json,application/json" onChange={event => importWorkflow(event.target.files?.[0])} /></label>
+          <span>{workflowFileName || "Ningún workflow cargado"}</span>
+        </div>
+        <label className="comfyui-label">Workflow JSON (debe contener el marcador {"{{PROMPT}}"} en el prompt positivo)</label>
+        <textarea rows="5" value={workflowText} onChange={event => setWorkflowText(event.target.value)} placeholder="Pega aquí el JSON exportado desde ComfyUI: Workflow → Export (API)." spellCheck="false" />
+        <div className="comfyui-actions">
+          <button type="button" onClick={submitComfyJob} disabled={submitting || !workflowText.trim() || !generationPrompt.trim()}>{submitting ? "Enviando..." : "Generar con ComfyUI"}</button>
+          <button type="button" className="comfyui-refresh" onClick={refreshComfyJob} disabled={!job?.promptId}>Comprobar resultado</button>
+          {job?.promptId && <small>ID: {job.promptId}</small>}
+        </div>
+        {jobMessage && <p className="comfyui-message" role="status">{jobMessage}</p>}
+        {job?.outputs?.length > 0 && <div className="comfyui-outputs">
+          {job.outputs.map((output, index) => <a key={output.nodeId + "-" + index} href={output.url} target="_blank" rel="noreferrer">{output.kind === "videos" || output.kind === "gifs" ? "Abrir video" : output.kind === "audio" ? "Abrir audio" : "Abrir imagen"} · {output.filename}</a>)}
+        </div>}
+        <details className="comfyui-help"><summary>¿Cómo preparo el workflow?</summary>
+          <ol>
+            <li>Instala y abre ComfyUI por separado en tu computadora.</li>
+            <li>Prepara un workflow que genere imagen o video con modelos y nodos compatibles.</li>
+            <li>En el nodo de texto positivo, sustituye el prompt por el marcador exacto <code>{"{{PROMPT}}"}</code>.</li>
+            <li>Exporta el workflow en formato API, impórtalo aquí y escribe la descripción.</li>
+            <li>Genera y comprueba el resultado. Los archivos aparecen en ComfyUI.</li>
+          </ol>
+          <p>La generación real depende de los modelos instalados y de la memoria de tu equipo. Empieza con un workflow ligero de imagen para comprobar la conexión.</p>
+        </details>
       </div>
       <div className="ai-groups">
         {groups.map(group => <section className="ai-group" key={group.title}>
