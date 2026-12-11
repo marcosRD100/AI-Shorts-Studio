@@ -228,3 +228,13 @@ El servidor escucha solo en `127.0.0.1:4174), limita el proyecto a 30 escenas y 
 ## Arquitectura y herramientas investigadas (v0.10)
 
 Se añade validación del storyboard en el backend y pruebas automatizadas para entradas válidas, escenas inválidas y límites de duración. Ejecuta npm test. La arquitectura está en docs/ARCHITECTURE.md y el catálogo GitHub en docs/GITHUB_TOOLKIT.md. Las referencias no implican que los modelos externos estén instalados o conectados.
+
+
+## Ejecución preparada para Windows (v0.11)
+
+- Requisito: Node.js 22.19 o superior.
+- Ejecuta `START-WINDOWS.bat` para instalar dependencias y abrir la interfaz junto al servidor local.
+- Ejecuta `CHECK-WINDOWS.bat` para lanzar pruebas y compilar.
+- El render usa una cola ligera con un trabajo activo y hasta dos en espera.
+- El endpoint `/api/providers/comfyui/status` detecta una instalación local opcional de ComfyUI en `127.0.0.1:8188`. No descarga modelos ni inicia ComfyUI automáticamente.
+- En una laptop con 8 GB de RAM, la generación local de video con modelos grandes no está recomendada; HyperFrames y el editor local son las rutas de ejecución más ligeras.
