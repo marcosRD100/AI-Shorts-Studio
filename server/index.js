@@ -78,10 +78,11 @@ app.post("/api/render", async (req, res) => {
   if (renderQueue.size >= 2) return res.status(429).json({ error: "La cola está llena. Espera a que termine un render." });
   await renderQueue.add(async () => {
   const id = crypto.randomUUID();
-  const workDir = await mkdtemp(path.join(tmpdir(), "ai-shorts-hf-"));
+  let workDir = null;
   const outputDir = path.join(root, "renders");
   const output = path.join(outputDir, `storyboard-${id}.mp4`);
   try {
+    workDir = await mkdtemp(path.join(tmpdir(), "ai-shorts-hf-"));
     await mkdir(outputDir, { recursive: true });
     await writeFile(path.join(workDir, "index.html"), composition(data), "utf8");
     const command = process.platform === "win32" ? "npx.cmd" : "npx";
@@ -97,11 +98,11 @@ app.post("/api/render", async (req, res) => {
     if (!fileInfo.size) throw new Error("HyperFrames no generó un MP4 válido.");
     res.download(output, `${clean(data.project || "ai-shorts", 60).replace(/[^a-z0-9-_]/gi, "-")}.mp4`, async () => {
       await rm(output, { force: true }).catch(() => {});
-      await rm(workDir, { recursive: true, force: true }).catch(() => {});
+      if (workDir) await rm(workDir, { recursive: true, force: true }).catch(() => {});
     });
   } catch (error) {
     await rm(output, { force: true }).catch(() => {});
-    await rm(workDir, { recursive: true, force: true }).catch(() => {});
+    if (workDir) await rm(workDir, { recursive: true, force: true }).catch(() => {});
     res.status(500).json({ error: `No se pudo renderizar. Comprueba Node, FFmpeg, HyperFrames y ejecuta npm run video:doctor. ${clean(error.message, 900)}` });
   }
   });
