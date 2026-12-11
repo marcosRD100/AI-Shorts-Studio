@@ -65,7 +65,7 @@ export default function StoryboardBuilder() {
     "ELEMENTOS QUE DEBES EVITAR: " + negativePrompt,
     "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Respeta cada salto de línea como una intervención separada; divide frases largas en subtítulos breves y sincronizados. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
     ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nObjetivo: " + scene.title + "\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nTransición: " + scene.transition + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
-  ].join("\n\n"), [project, topic, style, format, language, mood, duration, characters, negativePrompt, scenes]);
+  ].join("\n\n"), [project, topic, style, format, language, mood, duration, voiceDirection, musicDirection, soundDirection, characters, negativePrompt, scenes]);
   async function copyPrompt() {
     try { await navigator.clipboard.writeText(prompt); setNotice("Prompt copiado."); }
     catch { setNotice("No se pudo copiar automáticamente. Selecciona y copia el texto."); }
@@ -76,6 +76,34 @@ export default function StoryboardBuilder() {
     const anchor = document.createElement("a");
     anchor.href = url; anchor.download = "ai-shorts-storyboard.json"; anchor.click();
     URL.revokeObjectURL(url); setNotice("Storyboard descargado en JSON.");
+  }
+  function downloadDialogueScript() {
+    const lines = [
+      "GUION DE DIÁLOGOS — " + project,
+      "Tema: " + topic,
+      "Duración estimada: " + duration + " segundos",
+      ""
+    ];
+    scenes.forEach((scene, index) => {
+      lines.push("ESCENA " + (index + 1) + " — " + scene.title + " (" + scene.seconds + " s)");
+      if (scene.setting) lines.push("Lugar: " + scene.setting);
+      if (scene.action) lines.push("Acción: " + scene.action);
+      if (scene.camera) lines.push("Cámara: " + scene.camera);
+      if (scene.dialogue && scene.dialogue.trim()) {
+        lines.push((scene.speaker || "Narrador") + ": " + scene.dialogue.trim());
+      } else {
+        lines.push("[Sin diálogo]");
+      }
+      lines.push("");
+    });
+    const blob = new Blob([lines.join("\\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "guion-dialogos-ai-shorts.txt";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setNotice("Guion de diálogos descargado en TXT.");
   }
   function exportSubtitles() {
     let cursor = 0;
@@ -183,7 +211,7 @@ export default function StoryboardBuilder() {
           </div>
         </article>)}
       </div>
-      <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
+      <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
       <details className="storyboard-preview"><summary>Ver prompt preparado</summary><pre>{prompt}</pre></details>
       <p className="storyboard-disclaimer">Esta herramienta crea guiones y prompts exportables. Todavía no genera video ni voces por sí sola; para eso se necesita conectar un proveedor compatible.</p>
