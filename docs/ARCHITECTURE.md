@@ -1,0 +1,27 @@
+# Arquitectura técnica
+
+## Capas
+1. React/Vite: editor, storyboard, personajes y referencias.
+2. Contrato de proyecto: JSON validado en backend con límites de entrada.
+3. Orquestador: separa guion, imagen, video, voz, análisis y control de calidad.
+4. Adaptadores: conectores aislados por proveedor; secretos solo en backend.
+5. Cola de trabajos: el render local actual es síncrono; una cola persistente queda para una fase posterior.
+6. Generación: ComfyUI/Wan/LTX u otro proveedor; requiere GPU o servicio configurado.
+7. Composición: HyperFrames para HTML/CSS/JS y Three.js para escenas procedurales.
+8. Postproducción: FFmpeg para montaje, audio, subtítulos y codificación.
+9. Control de calidad: duración, resolución, audio, subtítulos e integridad.
+10. Publicación: OAuth oficial, permisos mínimos y aprobación humana.
+
+## Flujo objetivo
+Idea → guion → biblia de personajes → storyboard → generación de clips/voz → revisión → montaje → control de calidad → exportación → aprobación → publicación.
+
+## Estado real
+- Activo: React/Vite, editor local, storyboard, Three.js/Canvas, FFmpeg WebAssembly y HyperFrames.
+- Catálogo/documentación: proveedores externos, OpenCode, OmniRoute, ComfyUI y modelos de voz/video.
+- Pendiente: adaptadores reales, cola persistente, TTS, lip-sync, QA automático y publicación social.
+
+## Restricciones de laptop
+Mantener render ligero, evitar modelos grandes descargados por defecto, limitar workers y mostrar requisitos/costes antes de usar servicios externos.
+
+## Seguridad
+Validar JSON, escapar HTML, limitar tamaños y duraciones, mantener el servidor ligado a localhost, restringir CORS y no guardar claves API en frontend ni GitHub. Añadir autenticación y protección CSRF antes de exponer el backend a Internet.
