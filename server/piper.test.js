@@ -1,20 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validatePiperRequest, buildPiperArgs, isValidWav } from "./piper.js";
-
-test("Piper accepts non-empty text and trims whitespace", () => {
-  assert.deepEqual(validatePiperRequest({ text: "  Hola mundo  " }), { ok: true, text: "Hola mundo" });
-});
-test("Piper rejects empty and oversized text", () => {
-  assert.equal(validatePiperRequest({ text: " " }).ok, false);
-  assert.equal(validatePiperRequest({ text: "a".repeat(1501) }).ok, false);
-});
-test("Piper arguments use configured paths without shell interpolation", () => {
-  assert.deepEqual(buildPiperArgs("C:/voices/es.onnx", "C:/temp/voice.wav"), ["--model", "C:/voices/es.onnx", "--output_file", "C:/temp/voice.wav"]);
-});
-test("WAV validation checks RIFF/WAVE signature", () => {
-  const wav = Buffer.alloc(44);
-  wav.write("RIFF", 0, "ascii"); wav.write("WAVE", 8, "ascii");
-  assert.equal(isValidWav(wav), true);
-  assert.equal(isValidWav(Buffer.from("not audio")), false);
-});
+import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
+test("Piper accepts text and defaults to Spanish", () => assert.deepEqual(validatePiperRequest({text:"  Hola mundo  "}),{ok:true,text:"Hola mundo",language:"es"}));
+test("Piper accepts English and rejects unsupported languages", () => { assert.equal(validatePiperRequest({text:"Hello",language:"en"}).language,"en"); assert.equal(validatePiperRequest({text:"Hello",language:"fr"}).ok,false); });
+test("Piper rejects empty and oversized text", () => { assert.equal(validatePiperRequest({text:" "}).ok,false); assert.equal(validatePiperRequest({text:"a".repeat(1501)}).ok,false); });
+test("Spanish and English resolve to separate configured models", () => { const env={PIPER_MODEL_ES_PATH:"es.onnx",PIPER_MODEL_EN_PATH:"en.onnx"}; assert.equal(resolvePiperModel("es",env),"es.onnx"); assert.equal(resolvePiperModel("en",env),"en.onnx"); });
+test("legacy model path is a Spanish fallback only", () => { const env={PIPER_MODEL_PATH:"legacy.onnx"}; assert.equal(resolvePiperModel("es",env),"legacy.onnx"); assert.equal(resolvePiperModel("en",env),""); });
+test("Piper arguments do not use shell interpolation", () => assert.deepEqual(buildPiperArgs("C:/voices/es.onnx","C:/temp/voice.wav"),["--model","C:/voices/es.onnx","--output_file","C:/temp/voice.wav"]));
+test("WAV validation checks RIFF/WAVE signature", () => { const wav=Buffer.alloc(44); wav.write("RIFF",0,"ascii"); wav.write("WAVE",8,"ascii"); assert.equal(isValidWav(wav),true); assert.equal(isValidWav(Buffer.from("not audio")),false); });
