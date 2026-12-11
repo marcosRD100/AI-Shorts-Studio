@@ -42,3 +42,13 @@ AI Shorts Studio puede enviar un workflow en formato API a una instalación loca
 - Workflow rechazado: confirma que exportaste el formato API y que el marcador está dentro del nodo de prompt positivo.
 - Nodo desconocido o modelo ausente: instala la dependencia indicada por el workflow desde su fuente oficial.
 - Trabajo lento: la velocidad depende del modelo, resolución, pasos, CPU/GPU y memoria disponible.
+
+
+## Workflow de imagen de ejemplo
+
+El repositorio incluye [un workflow API básico de texto a imagen](../public/workflows/comfyui-basic-image-api.json). Descárgalo desde el botón del generador y:
+- Sustituye `REPLACE_WITH_INSTALLED_CHECKPOINT.safetensors` por el nombre exacto de un checkpoint que ya tengas instalado en ComfyUI.
+- Mantén `{{PROMPT}}` en el nodo positivo.
+- Importa el archivo en AI Shorts Studio.
+
+Este ejemplo usa nodos estándar de ComfyUI. No incluye pesos de modelos. Está pensado para probar el envío y la recepción de imágenes; no es un workflow de video.
