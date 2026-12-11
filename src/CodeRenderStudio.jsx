@@ -215,7 +215,8 @@ export default function CodeRenderStudio() {
   const [duration, setDuration] = useState(12);
   const [format, setFormat] = useState("9:16");
   const [title, setTitle] = useState("UNA NUEVA AVENTURA");
-  const [busy, setBusy] = useState(false);
+  const [dialogue, setDialogue] = useState("TAXISTA: ¿A dónde vamos?  PASAJERO: A donde me espera el pasado.");
+  const [busy, setBusy = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("Elige 2D o 3D y genera tu primera escena mediante código.");
   const previewRef = useRef(null);
@@ -325,8 +326,9 @@ export default function CodeRenderStudio() {
         out.fillStyle = "#ffffff";
         out.textAlign = "center";
         out.font = "bold " + Math.round(width * 0.034) + "px Arial";
-        const line = t < duration / 3 ? "La ciudad nunca duerme..." : t < duration * 0.72 ? "Cada paso cuenta." : "El futuro comienza hoy.";
-        out.fillText(line, width / 2, height * 0.91, width * 0.82);
+        const line = dialogue.trim() || (t < duration / 3 ? "La ciudad nunca duerme..." : t < duration * 0.72 ? "Cada paso cuenta." : "El futuro comienza hoy.");
+        out.font = "600 " + Math.round(width * 0.025) + "px Arial";
+        out.fillText(line, width / 2, height * 0.91, width * 0.84);
         if (previewRef.current) previewRef.current.getContext("2d").drawImage(output, 0, 0, previewRef.current.width, previewRef.current.height);
         setProgress(Math.round(((frame + 1) / totalFrames) * 100));
         await new Promise(resolve => setTimeout(resolve, 1000 / 30));
@@ -372,6 +374,8 @@ export default function CodeRenderStudio() {
           </select>
           <label>TÍTULO DEL CORTO</label>
           <input value={title} onChange={e => setTitle(e.target.value)} maxLength={48} disabled={busy} />
+          <label>DIÁLOGO / SUBTÍTULO EN PANTALLA</label>
+          <textarea value={dialogue} onChange={e => setDialogue(e.target.value)} rows="3" maxLength={180} disabled={busy} />
           <label>DURACIÓN</label>
           <select value={duration} onChange={e => setDuration(Number(e.target.value))} disabled={busy}>
             <option value={6}>6 segundos · prueba rápida</option>
@@ -393,7 +397,7 @@ export default function CodeRenderStudio() {
           <span>Vista previa del render</span>
         </div>
       </div>
-      <p className="code-render-note">Incluye escenas procedurales de ciudad y taxi nocturno en 2D/3D. Todavía no genera personajes detallados desde texto, voces, sincronización labial ni escenas fotorrealistas. El render usa la GPU y memoria de tu dispositivo.</p>
+      <p className="code-render-note">Incluye escenas procedurales de ciudad y taxi nocturno en 2D/3D, con texto de diálogo/subtítulo editable. El texto es visual: todavía no genera voces habladas, actuación facial, sincronización labial ni escenas fotorrealistas. El render usa la GPU y memoria de tu dispositivo.</p>
     </section>
   );
 }
