@@ -8,6 +8,7 @@ import AnimatedScenes from "./AnimatedScenes.jsx";
 import CodeRenderStudio from "./CodeRenderStudio.jsx";
 import SocialAccounts from "./SocialAccounts.jsx";
 import AIOrchestrator from "./AIOrchestrator.jsx";
+import AutopilotStudio from "./AutopilotStudio.jsx";
 
 const CORE_VERSION = "0.12.10";
 const CORE_BASE = `https://cdn.jsdelivr.net/npm/@ffmpeg/core@${CORE_VERSION}/dist/umd`;
@@ -288,6 +289,7 @@ export default function App() {
       <StoryboardBuilder />
       <SocialAccounts />
       <AIOrchestrator />
+      <AutopilotStudio />
       <footer><span>AI Shorts Studio <b>v0.7.0</b></span><span>Edición y renderizado local en tu navegador. No se suben tus videos.</span></footer>
     </main>
   );
