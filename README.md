@@ -188,3 +188,19 @@ El generador por código incluye ahora una escena seleccionable de taxi amarillo
 ## Motor de producción HyperFrames (v0.8)
 
 Se añade HyperFrames como dependencia de desarrollo y comandos npm para previsualizar, validar y renderizar composiciones HTML a MP4, además de instalar sus skills para agentes como OpenCode. Esta integración es una herramienta local de producción; no significa que el renderizado ya esté conectado a un servicio web público ni que los modelos generativos estén instalados. Consulta [docs/HYPERFRAMES_INTEGRATION.md](docs/HYPERFRAMES_INTEGRATION.md) para requisitos, comandos y límites.
+
+
+## HyperFrames integrado (v0.8.1)
+
+HyperFrames está instalado como dependencia de desarrollo y se incluye una composición HTML animada de demostración en `video-engine/hyperframes/index.html`.
+
+Comandos desde la raíz del proyecto:
+
+- `npm run video:doctor`: revisa los requisitos locales.
+- `npm run video:browser`: prepara el navegador headless.
+- `npm run video:preview`: abre HyperFrames Studio con la composición de ejemplo.
+- `npm run video:check`: comprueba la composición.
+- `npm run video:render`: exporta `renders/ai-shorts-demo.mp4`.
+- `npm run video:skills`: instala las instrucciones de HyperFrames para agentes compatibles.
+
+Requiere Node.js 22.19 o superior y FFmpeg. La integración actual incluye el motor y una composición de prueba; no conecta todavía automáticamente los prompts/storyboards del editor React ni instala modelos generativos como ComfyUI, LTX o Wan. Consulta [docs/HYPERFRAMES_INTEGRATION.md](docs/HYPERFRAMES_INTEGRATION.md).
