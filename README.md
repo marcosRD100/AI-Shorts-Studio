@@ -251,3 +251,14 @@ Se añade validación del storyboard en el backend y pruebas automatizadas para 
 ## Estado honesto de generación IA
 
 El render HyperFrames produce una composición animada a partir de textos y escenas del storyboard. No genera por sí mismo imágenes nuevas, personajes 3D, clips fotorrealistas, doblaje profesional ni lip-sync. El centro de integraciones es un catálogo; ComfyUI solo tiene detección de disponibilidad, todavía no envío de workflows. Las generaciones con modelos externos requieren integrar adaptadores y configurar modelos o credenciales de forma segura.
+
+
+## Generación local con ComfyUI (v0.13)
+
+El centro de integraciones ahora incluye un adaptador real para workflows locales de ComfyUI:
+- Importa un workflow exportado en formato API.
+- Escribe `{{PROMPT}}` en el nodo de prompt positivo para que AI Shorts Studio lo sustituya.
+- Envía el workflow a la cola de ComfyUI y consulta su estado.
+- Muestra enlaces a los archivos de imagen, video, GIF o audio devueltos.
+
+La aplicación no instala modelos ni nodos personalizados. Consulta [la guía de ComfyUI](docs/COMFYUI_SETUP.md). La generación depende de los recursos y modelos instalados localmente; no se promete generación de video rápida en equipos con poca memoria.
