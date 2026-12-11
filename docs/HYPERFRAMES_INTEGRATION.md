@@ -40,3 +40,12 @@ La previsualización abre HyperFrames Studio con la composición de ejemplo. El 
 ## Alcance actual
 
 La composición incluida es una demostración animada funcional, no un generador de video por prompt ni una integración de modelos generativos. La aplicación React existente aún no envía automáticamente sus storyboards a HyperFrames: esta entrega instala el motor, añade un proyecto de composición y comandos reproducibles para abrir, comprobar y renderizarlo. El render todavía debe probarse en la computadora local, donde se validan Node, FFmpeg y el navegador.
+
+
+## Conexión con el storyboard React
+
+El servidor local `server/index.js` ofrece `POST /api/render` para convertir los datos del storyboard en una composición HTML y renderizarla con HyperFrames. El botón de renderizado se encuentra en la sección Guiones y storyboard inteligente.
+
+Arranque: `npm install`, luego `npm run server` y `npm run dev` en terminales separadas; o `npm run dev:full` para iniciar ambos procesos. El servidor solo escucha en loopback, valida el número de escenas y la duración, escapa el contenido HTML y sirve el MP4 generado al navegador.
+
+Este render es composición animada basada en código. No debe presentarse como generación de video por IA ni como generación de modelos 3D, imágenes o voces. El servidor local tampoco está desplegado públicamente: funciona en la computadora donde se ejecuta.
