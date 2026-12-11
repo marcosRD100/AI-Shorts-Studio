@@ -183,3 +183,8 @@ El generador por código incluye ahora una escena seleccionable de taxi amarillo
 - Exportación local WebM a 30 FPS en vertical u horizontal.
 
 **Alcance:** es una animación procedural creada por código, no un modelo 3D generado por IA ni una película completa. Todavía no incluye pasajeros con actuación facial, diálogos hablados, voces, lip-sync ni generación de escenas desde texto. El objetivo es que esta escena sirva como base para conectar más adelante un motor de video IA real.
+
+
+## Motor de producción HyperFrames (v0.8)
+
+Se añade HyperFrames como dependencia de desarrollo y comandos npm para previsualizar, validar y renderizar composiciones HTML a MP4, además de instalar sus skills para agentes como OpenCode. Esta integración es una herramienta local de producción; no significa que el renderizado ya esté conectado a un servicio web público ni que los modelos generativos estén instalados. Consulta [docs/HYPERFRAMES_INTEGRATION.md](docs/HYPERFRAMES_INTEGRATION.md) para requisitos, comandos y límites.
