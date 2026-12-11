@@ -170,3 +170,15 @@ El storyboard permite cargar un video de referencia local (hasta 150 MB), previs
 Se añadió una pantalla de planificación para definir una meta de 1, 2 o 3 videos diarios, horarios, redes sociales y aprobación antes de publicar. Incluye un ejemplo de corto animado sobre un taxi con premisa, dirección visual, cinco escenas y diálogos editables. Consulta [docs/AUTOPILOT_AND_SCHEDULED_PUBLISHING.md](docs/AUTOPILOT_AND_SCHEDULED_PUBLISHING.md).
 
 **Estado honesto:** esta entrega incorpora la interfaz de planificación y el ejemplo de guion, pero no ejecuta todavía generación autónoma ni publicación programada. Para que los trabajos continúen con la página cerrada se necesita un backend persistente, una cola/scheduler, adaptadores reales de generación y OAuth oficial para cada red. La opción de aprobación se muestra como preferencia; no autoriza por sí sola a publicar. No hay garantía de generación gratuita ilimitada ni de dos publicaciones diarias hasta integrar y probar proveedores y permisos.
+
+
+## Escenas procedurales 2D/3D: taxi nocturno
+
+El generador por código incluye ahora una escena seleccionable de taxi amarillo nocturno:
+- Modelo de taxi 3D construido con geometría, cristales, luces, ruedas y rótulo TAXI.
+- Movimiento del vehículo y giro de ruedas durante el render.
+- Versión 2D dibujada en Canvas con movimiento lateral.
+- Se conserva la escena alternativa de ciudad con personaje caminando.
+- Exportación local WebM a 30 FPS en vertical u horizontal.
+
+**Alcance:** es una animación procedural creada por código, no un modelo 3D generado por IA ni una película completa. Todavía no incluye pasajeros con actuación facial, diálogos hablados, voces, lip-sync ni generación de escenas desde texto. El objetivo es que esta escena sirva como base para conectar más adelante un motor de video IA real.
