@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -57,6 +57,16 @@ test("rechaza duraciones no válidas en el montaje", () => {
   assert.throws(() => buildConcatFilter([true], [0], 1080, 1920), /Duración/);
 });
 
+
+test("construye mezcla de narración sobre el audio original sin alargar el video", () => {
+  const filter = buildVoiceoverMixFilter(2, 12.345);
+  assert.match(filter, /\[outa\]volume=0\.28\[clipaudio\]/);
+  assert.match(filter, /\[2:a:0\]aresample=48000/);
+  assert.match(filter, /atrim=duration=12\.345/);
+  assert.match(filter, /amix=inputs=2:duration=first/);
+  assert.throws(() => buildVoiceoverMixFilter(0, 10), /narración/);
+  assert.throws(() => buildVoiceoverMixFilter(2, 0), /narración/);
+});
 
 test("aprueba un MP4 final con resolución, fps, H.264 y audio AAC esperados", () => {
   const result = validateFinalVideo({
