@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -77,4 +77,11 @@ test("rechaza un MP4 que no cumple resolución o códecs finales", () => {
   }, 1080, 1920);
   assert.equal(result.ok, false);
   assert.match(result.error, /control de calidad/);
+});
+
+
+test("selecciona dimensiones Full HD para vertical, horizontal y cuadrado", () => {
+  assert.deepEqual(getOutputDimensions("9:16"), { width: 1080, height: 1920, label: "Full HD vertical" });
+  assert.deepEqual(getOutputDimensions("16:9"), { width: 1920, height: 1080, label: "Full HD horizontal" });
+  assert.deepEqual(getOutputDimensions("1:1"), { width: 1080, height: 1080, label: "Full HD cuadrado" });
 });
