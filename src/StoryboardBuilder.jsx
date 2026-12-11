@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import "./storyboard-builder.css";
 
-const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", seconds: 8 });
+const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", transition: "Corte dinámico", seconds: 8 });
 const styles = ["2D vectorial", "2D dibujado a mano", "Anime / manga", "Motion graphics", "Pixel art", "3D caricaturesco", "3D cinematográfico", "Low-poly", "Stop motion / plastilina", "Realista"];
 const looks = ["Vertical 9:16", "Horizontal 16:9", "Cuadrado 1:1"];
+const newCharacter = (id = 1) => ({ id, name: "Personaje " + id, appearance: "Describe aquí su rostro, ropa, colores y rasgos que no deben cambiar.", personality: "Curioso y valiente", voice: "Voz juvenil, clara y expresiva" });
 
 export default function StoryboardBuilder() {
   const [project, setProject] = useState("Mi nuevo video");
@@ -12,19 +13,29 @@ export default function StoryboardBuilder() {
   const [format, setFormat] = useState(looks[0]);
   const [language, setLanguage] = useState("Español latino");
   const [mood, setMood] = useState("Dinámico y emocionante");
+  const [negativePrompt, setNegativePrompt] = useState("personajes diferentes entre escenas, cambios de ropa, caras deformadas, texto ilegible, marcas de agua, imágenes estáticas");
   const [scenes, setScenes] = useState([initialScene()]);
+  const [characters, setCharacters] = useState([newCharacter()]);
   const [notice, setNotice] = useState("");
+  const fileRef = useRef(null);
   const duration = useMemo(() => scenes.reduce((sum, scene) => sum + Number(scene.seconds || 0), 0), [scenes]);
   const update = (id, field, value) => setScenes(current => current.map(scene => scene.id === id ? { ...scene, [field]: value } : scene));
+  const updateCharacter = (id, field, value) => setCharacters(current => current.map(character => character.id === id ? { ...character, [field]: value } : character));
   const addScene = () => setScenes(current => [...current, { ...initialScene(Math.max(0, ...current.map(scene => scene.id)) + 1), title: "Escena " + (current.length + 1), setting: "", action: "", dialogue: "", speaker: "Narrador" }]);
-  const payload = { project, topic, visualStyle: style, format, language, mood, estimatedSeconds: duration, scenes };
+  const moveScene = (index, direction) => setScenes(current => { const target = index + direction; if (target < 0 || target >= current.length) return current; const next = [...current]; [next[index], next[target]] = [next[target], next[index]]; return next; });
+  const duplicateScene = (scene) => setScenes(current => [...current, { ...scene, id: Math.max(0, ...current.map(item => item.id)) + 1, title: scene.title + " (copia)" }]);
+  const addCharacter = () => setCharacters(current => [...current, newCharacter(Math.max(0, ...current.map(character => character.id)) + 1)]);
+  const payload = { version: 2, project, topic, visualStyle: style, format, language, mood, negativePrompt, estimatedSeconds: duration, characters, scenes };
   const prompt = useMemo(() => [
     "Crea un video animado original con estas especificaciones.",
     "Proyecto: " + project, "Tema: " + topic, "Estilo visual: " + style, "Formato: " + format,
     "Idioma de voces: " + language, "Tono: " + mood, "Duración objetivo: " + duration + " segundos.",
-    "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales y las voces distinguirse por personaje. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
-    ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
-  ].join("\n\n"), [project, topic, style, format, language, mood, duration, scenes]);
+    "BIBLIA DE PERSONAJES (respeta su diseño y voz en todas las escenas):",
+    ...characters.map(character => character.name + "\nApariencia fija: " + character.appearance + "\nPersonalidad: " + character.personality + "\nVoz: " + character.voice),
+    "ELEMENTOS QUE DEBES EVITAR: " + negativePrompt,
+    "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
+    ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nObjetivo: " + scene.title + "\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nTransición: " + scene.transition + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
+  ].join("\n\n"), [project, topic, style, format, language, mood, duration, characters, negativePrompt, scenes]);
   async function copyPrompt() {
     try { await navigator.clipboard.writeText(prompt); setNotice("Prompt copiado."); }
     catch { setNotice("No se pudo copiar automáticamente. Selecciona y copia el texto."); }
@@ -36,13 +47,28 @@ export default function StoryboardBuilder() {
     anchor.href = url; anchor.download = "ai-shorts-storyboard.json"; anchor.click();
     URL.revokeObjectURL(url); setNotice("Storyboard descargado en JSON.");
   }
+  function loadProject(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!Array.isArray(data.scenes) || !data.scenes.length) throw new Error("El archivo no contiene escenas válidas.");
+        setProject(data.project || "Proyecto importado"); setTopic(data.topic || ""); setStyle(data.visualStyle || styles[0]); setFormat(data.format || looks[0]); setLanguage(data.language || "Español latino"); setMood(data.mood || ""); setNegativePrompt(data.negativePrompt || "");
+        setScenes(data.scenes.map((scene, index) => ({ ...initialScene(index + 1), ...scene, id: Number(scene.id) || index + 1 })));
+        setCharacters(Array.isArray(data.characters) && data.characters.length ? data.characters : [newCharacter()]);
+        setNotice("Proyecto cargado correctamente.");
+      } catch (error) { setNotice("No se pudo abrir el proyecto: " + error.message); }
+    };
+    reader.readAsText(file);
+  }
   return (
     <section className="storyboard-panel panel" id="storyboard-builder">
       <div className="storyboard-heading">
         <div><span className="step">06</span><div><p className="eyebrow">PREPRODUCCIÓN</p><h2>Guiones y storyboard inteligente</h2></div></div>
         <span className="storyboard-total">{scenes.length} escenas · {duration} s</span>
       </div>
-      <p className="storyboard-intro">Organiza una historia escena por escena, escribe diálogos y prepara un prompt completo para un generador de video o un agente creativo.</p>
+      <p className="storyboard-intro">Organiza historias, personajes, diálogos y movimientos de cámara. Guarda tu proyecto y continúa editándolo cuando quieras.</p>
       <div className="storyboard-project-grid">
         <label>Nombre del proyecto<input value={project} onChange={e => setProject(e.target.value)} /></label>
         <label>Tema del video<input value={topic} onChange={e => setTopic(e.target.value)} /></label>
@@ -51,24 +77,36 @@ export default function StoryboardBuilder() {
         <label>Idioma de voces<input value={language} onChange={e => setLanguage(e.target.value)} /></label>
         <label>Ambiente / tono<input value={mood} onChange={e => setMood(e.target.value)} /></label>
       </div>
+      <div className="storyboard-scene-heading"><strong>Personajes y continuidad</strong><button onClick={addCharacter}>＋ Añadir personaje</button></div>
+      <div className="storyboard-character-grid">
+        {characters.map(character => <article className="storyboard-character" key={character.id}>
+          <div className="storyboard-character-top"><strong>{character.name || "Personaje sin nombre"}</strong><button className="remove-scene" disabled={characters.length === 1} onClick={() => setCharacters(current => current.filter(item => item.id !== character.id))}>Eliminar</button></div>
+          <label>Nombre<input value={character.name} onChange={e => updateCharacter(character.id, "name", e.target.value)} /></label>
+          <label>Apariencia fija / vestuario<textarea rows="2" value={character.appearance} onChange={e => updateCharacter(character.id, "appearance", e.target.value)} /></label>
+          <label>Personalidad<input value={character.personality} onChange={e => updateCharacter(character.id, "personality", e.target.value)} /></label>
+          <label>Tipo de voz<input value={character.voice} onChange={e => updateCharacter(character.id, "voice", e.target.value)} /></label>
+        </article>)}
+      </div>
+      <div className="storyboard-project-grid storyboard-negative"><label>Elementos que debe evitar el generador<textarea rows="2" value={negativePrompt} onChange={e => setNegativePrompt(e.target.value)} /></label></div>
       <div className="storyboard-scene-heading"><strong>Escenas y diálogos</strong><button onClick={addScene}>＋ Añadir escena</button></div>
       <div className="storyboard-scenes">
         {scenes.map((scene, index) => <article className="storyboard-scene" key={scene.id}>
-          <div className="storyboard-scene-top"><strong>Escena {index + 1}</strong><div><label>Duración <input type="number" min="1" max="60" value={scene.seconds} onChange={e => update(scene.id, "seconds", Math.max(1, Math.min(60, Number(e.target.value) || 1)))} /> s</label><button className="remove-scene" disabled={scenes.length === 1} onClick={() => setScenes(current => current.filter(item => item.id !== scene.id))}>Eliminar</button></div></div>
+          <div className="storyboard-scene-top"><strong>Escena {index + 1}</strong><div className="storyboard-scene-tools"><button className="remove-scene" disabled={index === 0} onClick={() => moveScene(index, -1)}>↑ Subir</button><button className="remove-scene" disabled={index === scenes.length - 1} onClick={() => moveScene(index, 1)}>↓ Bajar</button><button className="remove-scene" onClick={() => duplicateScene(scene)}>Duplicar</button><label>Duración <input type="number" min="1" max="60" value={scene.seconds} onChange={e => update(scene.id, "seconds", Math.max(1, Math.min(60, Number(e.target.value) || 1)))} /> s</label><button className="remove-scene" disabled={scenes.length === 1} onClick={() => setScenes(current => current.filter(item => item.id !== scene.id))}>Eliminar</button></div></div>
           <div className="storyboard-fields">
             <label>Nombre / objetivo<input value={scene.title} onChange={e => update(scene.id, "title", e.target.value)} /></label>
             <label>Escenario<input value={scene.setting} onChange={e => update(scene.id, "setting", e.target.value)} placeholder="¿Dónde ocurre?" /></label>
             <label>Acción y movimiento<textarea value={scene.action} onChange={e => update(scene.id, "action", e.target.value)} placeholder="¿Qué hacen los personajes?" rows="2" /></label>
             <label>Movimiento de cámara<input value={scene.camera} onChange={e => update(scene.id, "camera", e.target.value)} /></label>
-            <label>Personaje que habla<input value={scene.speaker} onChange={e => update(scene.id, "speaker", e.target.value)} /></label>
-            <label>Diálogo<textarea value={scene.dialogue} onChange={e => update(scene.id, "dialogue", e.target.value)} placeholder="Escribe lo que dice el personaje..." rows="2" /></label>
+            <label>Personaje que habla<select value={scene.speaker} onChange={e => update(scene.id, "speaker", e.target.value)}><option>Narrador</option>{characters.map(character => <option key={character.id} value={character.name}>{character.name || "Personaje sin nombre"}</option>)}</select></label>
+            <label>Transición de escena<input value={scene.transition} onChange={e => update(scene.id, "transition", e.target.value)} placeholder="Corte, fundido, barrido..." /></label>
+            <label className="storyboard-dialogue">Diálogo<textarea value={scene.dialogue} onChange={e => update(scene.id, "dialogue", e.target.value)} placeholder="Escribe lo que dice el personaje..." rows="2" /></label>
           </div>
         </article>)}
       </div>
-      <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button></div>
+      <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
       <details className="storyboard-preview"><summary>Ver prompt preparado</summary><pre>{prompt}</pre></details>
-      <p className="storyboard-disclaimer">Esta herramienta crea un guion estructurado y un prompt exportable. No genera video ni voces por sí misma; para eso se necesitará conectar un proveedor compatible.</p>
+      <p className="storyboard-disclaimer">Esta herramienta crea guiones y prompts exportables. Todavía no genera video ni voces por sí sola; para eso se necesita conectar un proveedor compatible.</p>
     </section>
   );
 }
