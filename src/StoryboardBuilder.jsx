@@ -93,7 +93,7 @@ export default function StoryboardBuilder() {
       const sceneDuration = Math.max(1, Number(scene.seconds) || 1);
       cursor += sceneDuration;
       const lines = String(scene.dialogue || "")
-        .split(/\\n+/)
+        .split(/\n+/)
         .flatMap(part => part.match(/[^.!?]+[.!?]?/g) || [])
         .map(line => line.trim())
         .filter(Boolean);
@@ -105,10 +105,10 @@ export default function StoryboardBuilder() {
         const lineStart = sceneStart + sceneDuration * elapsedWeight / totalWeight;
         elapsedWeight += weights[index];
         const lineEnd = sceneStart + sceneDuration * elapsedWeight / totalWeight;
-        entries.push((entries.length + 1) + "\\n" + stamp(lineStart) + " --> " + stamp(lineEnd) + "\\n" + (scene.speaker ? scene.speaker + ": " : "") + line);
+        entries.push((entries.length + 1) + "\n" + stamp(lineStart) + " --> " + stamp(lineEnd) + "\n" + (scene.speaker ? scene.speaker + ": " : "") + line);
       });
     });
-    const blob = new Blob([entries.join("\\n\\n") + (entries.length ? "\\n" : "")], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([entries.join("\n\n") + (entries.length ? "\n" : "")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
