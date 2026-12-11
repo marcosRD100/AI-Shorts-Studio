@@ -42,7 +42,7 @@ export default function AIOrchestrator() {
       "Este plan incluye selección por especialidad, prioridad de costo/calidad/velocidad y alternativas compatibles. La ejecución requiere conectar APIs y agentes mediante backend seguro."
     ];
     return lines.join("\n");
-  }, [mode, parallel, brief, assignments, activeRoles]);
+  }, [mode, parallel, routing, budget, fallback, brief, assignments, activeRoles]);
 
   async function copyPlan() {
     try {
