@@ -278,3 +278,8 @@ El panel de storyboard ahora puede importar un workflow API de video de ComfyUI,
 ### Audio durante el ensamblado (v0.15)
 
 El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de cada clip y lo normaliza a AAC estéreo de 48 kHz. Si un clip no incluye audio, se agrega silencio durante su duración para mantener la sincronización. Instala una distribución completa de FFmpeg que incluya tanto `ffmpeg` como `ffprobe`, ambos disponibles en PATH. Esto conserva el sonido incluido en los clips, pero todavía no crea narración, doblaje, música ni mezcla independiente.
+
+
+## Control técnico de calidad del montaje (v0.16)
+
+El ensamblado con ComfyUI ahora inspecciona el MP4 final mediante ffprobe antes de descargarlo. Verifica resolución vertical/horizontal, H.264, 30 FPS, audio AAC estéreo a 48 kHz y duración válida. Si no cumple, informa el problema en lugar de presentar el archivo como finalizado. Esta validación comprueba especificaciones técnicas; no juzga la calidad artística ni reemplaza una revisión visual.
