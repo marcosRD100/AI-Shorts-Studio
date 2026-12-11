@@ -83,6 +83,10 @@ export default function AIProviders() {
   const [job, setJob] = useState(null);
   const [jobMessage, setJobMessage] = useState("");
   const [workflowFileName, setWorkflowFileName] = useState("");
+  const [voiceText, setVoiceText] = useState("");
+  const [voiceStatus, setVoiceStatus] = useState(null);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [voiceMessage, setVoiceMessage] = useState("");
   async function checkLocalEngines() {
     setChecking(true);
     try {
@@ -99,7 +103,7 @@ export default function AIProviders() {
       setChecking(false);
     }
   }
-  async function importWorkflow(file) {
+  async function checkPiper() {\n    try { const response = await fetch("http://127.0.0.1:4174/api/providers/piper/status"); const data = await response.json(); setVoiceStatus(data); }\n    catch { setVoiceStatus({ available: false, note: "No se pudo consultar el servidor local." }); }\n  }\n  async function createVoice() {\n    if (!voiceText.trim()) { setVoiceMessage("Escribe un texto para generar la voz."); return; }\n    setVoiceBusy(true); setVoiceMessage("Generando voz local con Piper...");\n    try {\n      const response = await fetch("http://127.0.0.1:4174/api/providers/piper/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: voiceText }) });\n      if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || "No se pudo generar la voz."); }\n      const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "ai-shorts-voice.wav"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url); setVoiceMessage("Voz WAV generada y descargada.");\n    } catch (error) { setVoiceMessage(error.message || "Error al generar la voz."); }\n    finally { setVoiceBusy(false); }\n  }\n  async function importWorkflow(file) {
     if (!file) return;
     if (file.size > 4 * 1024 * 1024) { setJobMessage("El workflow supera 4 MB."); return; }
     try {
@@ -161,6 +165,15 @@ export default function AIProviders() {
             <small>{localStatus.comfy.note || "ComfyUI responde. Para generar, todavía hace falta cargar un workflow y modelos compatibles."}</small>
           </>}
         </div>}
+      </div>
+      <div className="piper-voice-panel">
+        <div className="piper-heading"><div><strong>Generador de voz local · Piper</strong><p>Convierte diálogos en archivos WAV sin enviar el texto a servicios externos. Requiere instalar Piper y descargar un modelo de voz compatible.</p></div><button type="button" onClick={checkPiper}>Comprobar Piper</button></div>
+        {voiceStatus && <p className={voiceStatus.available ? "piper-ok" : "piper-note"} role="status">{voiceStatus.available ? "Modelo configurado." : "No está listo."} {voiceStatus.note}</p>}
+        <label className="comfyui-label">Texto para narración o diálogo (máximo 1500 caracteres)</label>
+        <textarea rows="3" maxLength={1500} value={voiceText} onChange={event => setVoiceText(event.target.value)} placeholder="Escribe aquí la narración o el diálogo del personaje..." />
+        <div className="piper-actions"><span>{voiceText.length}/1500</span><button type="button" onClick={createVoice} disabled={voiceBusy || !voiceText.trim()}>{voiceBusy ? "Generando..." : "Generar y descargar WAV"}</button></div>
+        {voiceMessage && <p className="comfyui-message" role="status">{voiceMessage}</p>}
+        <details className="comfyui-help"><summary>Configurar Piper en Windows</summary><ol><li>Instala Piper desde su repositorio oficial y descarga un modelo de voz en español con su archivo de configuración.</li><li>Configura las variables PIPER_BIN y PIPER_MODEL_PATH en el entorno donde arrancas el servidor.</li><li>Reinicia AI Shorts Studio y pulsa «Comprobar Piper».</li></ol><p>La voz se genera localmente. Esta función descarga un WAV independiente; todavía no mezcla automáticamente la narración en el MP4 final.</p><a href="https://github.com/rhasspy/piper" target="_blank" rel="noreferrer">Documentación oficial de Piper</a></details>
       </div>
       <div className="comfyui-generator">
         <div className="comfyui-generator-heading">
