@@ -140,3 +140,10 @@ Se añadieron guías técnicas para elevar la calidad de los videos:
 - [Plantillas de prompts de animación](docs/ANIMATION_PROMPT_TEMPLATES.md): prompts para escenas 2D/3D, diálogos y continuidad entre clips.
 
 Estas guías amplían el alcance y sirven como especificación de implementación. No activan por sí solas la generación real ni sustituyen la integración y las pruebas de los proveedores.
+
+
+## Laboratorio de programación con IA
+
+La sección **Programa el estudio con IA** reúne enlaces oficiales a Claude Code, OpenCode, OpenAI Codex, Gemini CLI, Cursor, Windsurf, Cline, Roo Code, Continue y Aider. Incluye filtros y un prompt inicial copiable para pedir a un agente que trabaje en este repositorio.
+
+**Importante:** son herramientas externas de desarrollo. Esta sección no las ejecuta ni las conecta automáticamente. Cada una tiene sus propios requisitos, límites y posibles costos.
