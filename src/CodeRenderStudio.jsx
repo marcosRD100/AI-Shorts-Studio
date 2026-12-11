@@ -85,7 +85,76 @@ function makeCity(scene) {
   }
 }
 
-function draw2D(ctx, t, width, height, title) {
+
+function makeTaxi() {
+  const car = new THREE.Group();
+  const paint = new THREE.MeshStandardMaterial({ color: "#f2c52e", roughness: 0.38, metalness: 0.22 });
+  const glass = new THREE.MeshStandardMaterial({ color: "#6fa7c8", roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.78 });
+  const rubber = new THREE.MeshStandardMaterial({ color: "#101318", roughness: 0.94 });
+  const rim = new THREE.MeshStandardMaterial({ color: "#b8c3cf", metalness: 0.72, roughness: 0.3 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.68, 4.25), paint);
+  body.position.y = 0.78; body.castShadow = true; car.add(body);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.88, 2.25), glass);
+  cabin.position.set(0, 1.48, -0.22); cabin.castShadow = true; car.add(cabin);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.12, 2.3), paint);
+  roof.position.set(0, 1.94, -0.22); car.add(roof);
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 0.36), paint);
+  sign.position.set(0, 2.14, -0.18); car.add(sign);
+  const signCanvas = document.createElement("canvas");
+  signCanvas.width = 256; signCanvas.height = 96;
+  const signCtx = signCanvas.getContext("2d");
+  signCtx.fillStyle = "#f2c52e"; signCtx.fillRect(0, 0, 256, 96);
+  signCtx.fillStyle = "#172334"; signCtx.font = "bold 62px Arial";
+  signCtx.textAlign = "center"; signCtx.textBaseline = "middle"; signCtx.fillText("TAXI", 128, 50);
+  const signTexture = new THREE.CanvasTexture(signCanvas);
+  const signFace = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.2), new THREE.MeshBasicMaterial({ map: signTexture }));
+  signFace.position.set(0, 2.145, 0.005); car.add(signFace);
+  const wheels = [];
+  for (const x of [-1.08, 1.08]) {
+    for (const z of [-1.35, 1.35]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.22, 24), rubber);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(x, 0.43, z); wheel.castShadow = true; car.add(wheel);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.235, 20), rim);
+      hub.rotation.z = Math.PI / 2; hub.position.set(x * 1.006, 0.43, z); car.add(hub);
+      wheels.push(wheel);
+    }
+  }
+  for (const x of [-0.72, 0.72]) {
+    const headlight = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.06), new THREE.MeshBasicMaterial({ color: "#fff2bd" }));
+    headlight.position.set(x, 0.9, 2.16); car.add(headlight);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.06), new THREE.MeshBasicMaterial({ color: "#e84d4d" }));
+    tail.position.set(x, 0.9, -2.16); car.add(tail);
+  }
+  car.userData.wheels = wheels;
+  return car;
+}
+
+function drawTaxi(ctx, t, width, height) {
+  const x = width * (0.5 + Math.sin(t * 0.42) * 0.12);
+  const y = height * 0.66;
+  const scale = width * 0.00062;
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  ctx.beginPath(); ctx.ellipse(0, 180, 300, 42, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f2c52e";
+  ctx.beginPath(); ctx.roundRect(-290, -35, 580, 190, 38); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-165, -35); ctx.lineTo(-105, -145); ctx.lineTo(120, -145); ctx.lineTo(205, -35); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#75a9c7";
+  ctx.beginPath(); ctx.moveTo(-125, -48); ctx.lineTo(-82, -125); ctx.lineTo(-5, -125); ctx.lineTo(-5, -48); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(12, -125); ctx.lineTo(110, -125); ctx.lineTo(170, -48); ctx.lineTo(12, -48); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#172334"; ctx.font = "bold 24px Arial"; ctx.textAlign = "center"; ctx.fillRect(-45, -200, 90, 32);
+  ctx.fillStyle = "#f2c52e"; ctx.fillRect(-40, -196, 80, 24);
+  ctx.fillStyle = "#172334"; ctx.fillText("TAXI", 0, -177);
+  ctx.fillStyle = "#fff2bd"; ctx.fillRect(245, 5, 36, 48);
+  ctx.fillStyle = "#e84d4d"; ctx.fillRect(-280, 5, 30, 48);
+  for (const wheelX of [-185, 185]) {
+    ctx.fillStyle = "#11151c"; ctx.beginPath(); ctx.arc(wheelX, 145, 58, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#aeb8c3"; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(wheelX, 145, 27, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function draw2D(ctx, t, width, height, title, sceneType) {
   const w = width, h = height;
   const horizon = h * 0.57;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -110,8 +179,10 @@ function draw2D(ctx, t, width, height, title) {
   ctx.fillRect(0, horizon, w, h - horizon);
   ctx.fillStyle = "#f1c36d";
   ctx.fillRect(w * 0.49, horizon, 12, h - horizon);
+  if (sceneType === "taxi") drawTaxi(ctx, t, w, h);
   const walk = Math.sin(t * 7) * 55;
   const cx = w * 0.5 + Math.sin(t * 0.7) * 35;
+  if (sceneType !== "taxi") {
   ctx.save();
   ctx.translate(cx, h * 0.75);
   ctx.fillStyle = "#f0bd96";
@@ -135,10 +206,12 @@ function draw2D(ctx, t, width, height, title) {
   ctx.font = "34px Arial";
   ctx.fillStyle = "#f7d68b";
   ctx.fillText(t < 6 ? "La ciudad nunca duerme..." : t < 13 ? "Cada paso cuenta." : "El futuro comienza hoy.", w / 2, h - 95, w - 120);
+  }
 }
 
 export default function CodeRenderStudio() {
   const [mode, setMode] = useState("3D");
+  const [sceneType, setSceneType] = useState("city");
   const [duration, setDuration] = useState(12);
   const [format, setFormat] = useState("9:16");
   const [title, setTitle] = useState("UNA NUEVA AVENTURA");
@@ -165,7 +238,7 @@ export default function CodeRenderStudio() {
     const output = document.createElement("canvas");
     output.width = width; output.height = height;
     const out = output.getContext("2d", { alpha: false });
-    let renderer, scene, camera, character;
+    let renderer, scene, camera, character, taxi;
     try {
       if (mode === "3D") {
         const glCanvas = document.createElement("canvas");
@@ -190,9 +263,15 @@ export default function CodeRenderStudio() {
         rim.position.set(5, 5, -8);
         scene.add(rim);
         makeCity(scene);
-        character = makeCharacter();
-        character.position.set(0, 0, 1.4);
-        scene.add(character);
+        if (sceneType === "taxi") {
+          taxi = makeTaxi();
+          taxi.position.set(0, 0, -7);
+          scene.add(taxi);
+        } else {
+          character = makeCharacter();
+          character.position.set(0, 0, 1.4);
+          scene.add(character);
+        }
         const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 24, 20), new THREE.MeshBasicMaterial({ color: "#e6a8b9" }));
         moon.position.set(-13, 16, -38);
         scene.add(moon);
@@ -218,20 +297,28 @@ export default function CodeRenderStudio() {
       for (let frame = 0; frame < totalFrames && !stopRef.current; frame++) {
         const t = frame / 30;
         if (mode === "3D") {
-          character.position.x = Math.sin(t * 0.7) * 0.55;
-          character.position.z = 1.4 - Math.min(t * 0.9, 8);
-          character.position.y = Math.abs(Math.sin(t * 7)) * 0.055;
-          character.rotation.y = Math.sin(t * 0.45) * 0.12;
-          character.userData.limbs.forEach((limb, i) => {
-            limb.rotation.x = Math.sin(t * 7 + (i % 2) * Math.PI) * 0.42;
-          });
-          camera.position.x = Math.sin(t * 0.22) * 1.2;
-          camera.position.z = 10.5 - Math.min(t * 0.12, 1.5);
-          camera.lookAt(0, 1.4, -7);
+          if (taxi) {
+            taxi.position.x = Math.sin(t * 0.42) * 1.1;
+            taxi.position.z = -7 + Math.sin(t * 0.24) * 1.8;
+            taxi.userData.wheels.forEach(wheel => { wheel.rotation.x = t * 3.8; });
+            camera.position.x = Math.sin(t * 0.18) * 0.65;
+            camera.lookAt(taxi.position.x * 0.25, 1.1, -6.5);
+          } else {
+            character.position.x = Math.sin(t * 0.7) * 0.55;
+            character.position.z = 1.4 - Math.min(t * 0.9, 8);
+            character.position.y = Math.abs(Math.sin(t * 7)) * 0.055;
+            character.rotation.y = Math.sin(t * 0.45) * 0.12;
+            character.userData.limbs.forEach((limb, i) => {
+              limb.rotation.x = Math.sin(t * 7 + (i % 2) * Math.PI) * 0.42;
+            });
+            camera.position.x = Math.sin(t * 0.22) * 1.2;
+            camera.position.z = 10.5 - Math.min(t * 0.12, 1.5);
+            camera.lookAt(0, 1.4, -7);
+          }
           renderer.render(scene, camera);
           out.drawImage(renderer.domElement, 0, 0, width, height);
         } else {
-          draw2D(out, t, width, height, title);
+          draw2D(out, t, width, height, title, sceneType);
         }
         out.fillStyle = "rgba(5,8,18,.72)";
         out.fillRect(width * 0.055, height * 0.865, width * 0.89, height * 0.075);
@@ -278,6 +365,11 @@ export default function CodeRenderStudio() {
             <button className={mode === "3D" ? "active" : ""} onClick={() => setMode("3D")} disabled={busy}>Escena 3D</button>
             <button className={mode === "2D" ? "active" : ""} onClick={() => setMode("2D")} disabled={busy}>Animación 2D</button>
           </div>
+          <label>TIPO DE ESCENA</label>
+          <select value={sceneType} onChange={e => setSceneType(e.target.value)} disabled={busy}>
+            <option value="city">Ciudad y personaje caminando</option>
+            <option value="taxi">Taxi amarillo nocturno</option>
+          </select>
           <label>TÍTULO DEL CORTO</label>
           <input value={title} onChange={e => setTitle(e.target.value)} maxLength={48} disabled={busy} />
           <label>DURACIÓN</label>
@@ -301,7 +393,7 @@ export default function CodeRenderStudio() {
           <span>Vista previa del render</span>
         </div>
       </div>
-      <p className="code-render-note">Limitaciones de esta primera versión: crea personajes y escenarios con formas 3D programadas; todavía no genera personajes detallados desde texto, voces, sincronización labial ni escenas fotorrealistas. El render usa la GPU y memoria de tu dispositivo.</p>
+      <p className="code-render-note">Incluye escenas procedurales de ciudad y taxi nocturno en 2D/3D. Todavía no genera personajes detallados desde texto, voces, sincronización labial ni escenas fotorrealistas. El render usa la GPU y memoria de tu dispositivo.</p>
     </section>
   );
 }
