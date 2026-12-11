@@ -25,6 +25,7 @@ export default function StoryboardBuilder() {
   const [referenceUrl, setReferenceUrl] = useState("");
   const [referenceFrames, setReferenceFrames] = useState([]);
   const [extractingFrames, setExtractingFrames] = useState(false);
+  const [renderingHyperFrames, setRenderingHyperFrames] = useState(false);
   const fileRef = useRef(null);
   const referenceInputRef = useRef(null);
   const referencePlayerRef = useRef(null);
@@ -119,6 +120,36 @@ export default function StoryboardBuilder() {
     "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Respeta cada salto de línea como una intervención separada; divide frases largas en subtítulos breves y sincronizados. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
     ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nObjetivo: " + scene.title + "\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nTransición: " + scene.transition + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
   ].join("\n\n"), [project, topic, style, format, language, mood, duration, voiceDirection, musicDirection, soundDirection, characters, negativePrompt, scenes, referenceVideo, referenceFrames.length]);
+
+  async function renderWithHyperFrames() {
+    setRenderingHyperFrames(true);
+    setNotice("Preparando el render local con HyperFrames...");
+    try {
+      const response = await fetch("http://127.0.0.1:4174/api/render", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        const problem = await response.json().catch(() => ({}));
+        throw new Error(problem.error || "No se pudo iniciar el render local.");
+      }
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("El servidor devolvió un archivo vacío.");
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = (project || "ai-shorts-storyboard").replace(/[^a-z0-9-_]/gi, "-") + ".mp4";
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setNotice("¡Render MP4 terminado con HyperFrames! El archivo se descargó en tu dispositivo.");
+    } catch (error) {
+      setNotice("No se pudo renderizar: " + error.message + " Abre otra terminal en la carpeta del proyecto y ejecuta npm run server. Verifica también npm run video:doctor.");
+    } finally {
+      setRenderingHyperFrames(false);
+    }
+  }
+
   async function copyPrompt() {
     try { await navigator.clipboard.writeText(prompt); setNotice("Prompt copiado."); }
     catch { setNotice("No se pudo copiar automáticamente. Selecciona y copia el texto."); }
@@ -274,10 +305,10 @@ export default function StoryboardBuilder() {
           </div>
         </article>)}
       </div>
-      <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
+      <div className="storyboard-actions"><button onClick={renderWithHyperFrames} disabled={renderingHyperFrames}>{renderingHyperFrames ? "Renderizando MP4..." : "✦ Renderizar MP4 con HyperFrames"}</button><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
       <details className="storyboard-preview"><summary>Ver prompt preparado</summary><pre>{prompt}</pre></details>
-      <p className="storyboard-disclaimer">Esta herramienta prepara guiones y referencias visuales. Todavía no envía fotogramas a un motor ni genera video o voces por sí sola; hace falta conectar y configurar un servidor de generación compatible.</p>
+      <p className="storyboard-disclaimer">HyperFrames renderiza localmente una composición animada con los textos y escenas del storyboard. Este render por código no genera imágenes, personajes 3D, voces ni clips fotorrealistas con IA; para eso hace falta conectar modelos generativos externos.</p>
     </section>
   );
 }
