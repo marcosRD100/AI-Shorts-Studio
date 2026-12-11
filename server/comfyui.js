@@ -117,3 +117,11 @@ export function validateFinalVideo(metadata, width, height) {
   if (failed.length) return { ok: false, error: "El MP4 no pasó el control de calidad: " + failed.join(", ") + ".", checks };
   return { ok: true, checks, duration, width, height, frameRate };
 }
+
+
+export function getOutputDimensions(format) {
+  const value = String(format || "");
+  if (value.includes("16:9")) return { width: 1920, height: 1080, label: "Full HD horizontal" };
+  if (value.includes("1:1")) return { width: 1080, height: 1080, label: "Full HD cuadrado" };
+  return { width: 1080, height: 1920, label: "Full HD vertical" };
+}
