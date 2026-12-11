@@ -250,7 +250,7 @@ Se añade validación del storyboard en el backend y pruebas automatizadas para 
 
 ## Estado honesto de generación IA
 
-El render HyperFrames produce una composición animada a partir de textos y escenas del storyboard. No genera por sí mismo imágenes nuevas, personajes 3D, clips fotorrealistas, doblaje profesional ni lip-sync. El centro de integraciones es un catálogo; ComfyUI solo tiene detección de disponibilidad, todavía no envío de workflows. Las generaciones con modelos externos requieren integrar adaptadores y configurar modelos o credenciales de forma segura.
+El render HyperFrames produce una composición animada a partir de textos y escenas del storyboard; no es un modelo generativo. ComfyUI ya tiene un adaptador local para enviar workflows API y consultar sus salidas, pero requiere instalar ComfyUI, modelos y nodos compatibles por separado. No se incluyen modelos ni se promete generación de video rápida en equipos con poca memoria. Las conexiones a servicios externos siguen requiriendo adaptadores y credenciales seguras.
 
 
 ## Generación local con ComfyUI (v0.13)
