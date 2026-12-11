@@ -84,6 +84,7 @@ export default function AIProviders() {
   const [jobMessage, setJobMessage] = useState("");
   const [workflowFileName, setWorkflowFileName] = useState("");
   const [voiceText, setVoiceText] = useState("");
+  const [voiceLanguage, setVoiceLanguage] = useState("es");
   const [voiceStatus, setVoiceStatus] = useState(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState("");
@@ -111,9 +112,9 @@ export default function AIProviders() {
     if (!voiceText.trim()) { setVoiceMessage("Escribe un texto para generar la voz."); return; }
     setVoiceBusy(true); setVoiceMessage("Generando voz local con Piper...");
     try {
-      const response = await fetch("http://127.0.0.1:4174/api/providers/piper/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: voiceText }) });
+      const response = await fetch("http://127.0.0.1:4174/api/providers/piper/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: voiceText, language: voiceLanguage }) });
       if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || "No se pudo generar la voz."); }
-      const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "ai-shorts-voice.wav"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url); setVoiceMessage("Voz WAV generada y descargada.");
+      const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "ai-shorts-voice-" + voiceLanguage + ".wav"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url); setVoiceMessage("Voz WAV generada y descargada.");
     } catch (error) { setVoiceMessage(error.message || "Error al generar la voz."); }
     finally { setVoiceBusy(false); }
   }
@@ -183,11 +184,13 @@ export default function AIProviders() {
       <div className="piper-voice-panel">
         <div className="piper-heading"><div><strong>Generador de voz local · Piper</strong><p>Convierte diálogos en archivos WAV sin enviar el texto a servicios externos. Requiere instalar Piper y descargar un modelo de voz compatible.</p></div><button type="button" onClick={checkPiper}>Comprobar Piper</button></div>
         {voiceStatus && <p className={voiceStatus.available ? "piper-ok" : "piper-note"} role="status">{voiceStatus.available ? "Modelo configurado." : "No está listo."} {voiceStatus.note}</p>}
+        <label className="comfyui-label">Idioma de la voz</label>
+        <select className="piper-language" value={voiceLanguage} onChange={event => setVoiceLanguage(event.target.value)}><option value="es">Español</option><option value="en">English</option></select>
         <label className="comfyui-label">Texto para narración o diálogo (máximo 1500 caracteres)</label>
         <textarea rows="3" maxLength={1500} value={voiceText} onChange={event => setVoiceText(event.target.value)} placeholder="Escribe aquí la narración o el diálogo del personaje..." />
         <div className="piper-actions"><span>{voiceText.length}/1500</span><button type="button" onClick={createVoice} disabled={voiceBusy || !voiceText.trim()}>{voiceBusy ? "Generando..." : "Generar y descargar WAV"}</button></div>
         {voiceMessage && <p className="comfyui-message" role="status">{voiceMessage}</p>}
-        <details className="comfyui-help"><summary>Configurar Piper en Windows</summary><ol><li>Instala Piper desde su repositorio oficial y descarga un modelo de voz en español con su archivo de configuración.</li><li>Configura las variables PIPER_BIN y PIPER_MODEL_PATH en el entorno donde arrancas el servidor.</li><li>Reinicia AI Shorts Studio y pulsa «Comprobar Piper».</li></ol><p>La voz se genera localmente. Esta función descarga un WAV independiente; todavía no mezcla automáticamente la narración en el MP4 final.</p><a href="https://github.com/rhasspy/piper" target="_blank" rel="noreferrer">Documentación oficial de Piper</a></details>
+        <details className="comfyui-help"><summary>Configurar Piper en Windows</summary><ol><li>Instala Piper desde su repositorio oficial y descarga un modelo ONNX en español y otro en inglés (cada uno con su configuración si la distribución la incluye).</li><li>Configura PIPER_BIN, PIPER_MODEL_ES_PATH y PIPER_MODEL_EN_PATH en el entorno donde arrancas el servidor.</li><li>Reinicia AI Shorts Studio y pulsa «Comprobar Piper» para ver qué idiomas están listos.</li></ol><p>Cada idioma utiliza su propio modelo. Esta función descarga un WAV independiente; todavía no mezcla automáticamente la narración en el MP4 final.</p><a href="https://github.com/rhasspy/piper" target="_blank" rel="noreferrer">Documentación oficial de Piper</a></details>
       </div>
       <div className="comfyui-generator">
         <div className="comfyui-generator-heading">
