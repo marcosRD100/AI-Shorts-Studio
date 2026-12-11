@@ -106,7 +106,7 @@ export default function StoryboardBuilder() {
     if (!ready) return;
     try { localStorage.setItem("ai-shorts-studio-storyboard-v2", JSON.stringify(payload)); }
     catch { setNotice("No hay espacio disponible para el guardado automático. Descarga el JSON para no perder el proyecto."); }
-  }, [ready, project, topic, style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, duration, characters, scenes]);
+  }, [ready, project, topic, style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, duration, characters, scenes, referenceVideo, referenceFrames.length]);
   const prompt = useMemo(() => [
     "Crea un video animado original con estas especificaciones.",
     "Proyecto: " + project, "Tema: " + topic, "Estilo visual: " + style, "Formato: " + format,
