@@ -26,7 +26,9 @@ export default function App() {
   const [subtitleText, setSubtitleText] = useState("");
   const [animation, setAnimation] = useState("fade");
   const [textColor, setTextColor] = useState("#ffffff");
-  const [fontSize, setFontSize] = useState(64);\n  const [titlePosition, setTitlePosition] = useState("lower");\n  const [outline, setOutline] = useState(true);
+  const [fontSize, setFontSize] = useState(64);
+  const [titlePosition, setTitlePosition] = useState("lower");
+  const [outline, setOutline] = useState(true);
   const ffmpegRef = useRef(null);
   const videoRef = useRef(null);
   const inputRef = useRef(null);
