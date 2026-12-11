@@ -105,3 +105,14 @@ El editor incluye un módulo local para crear videos animados a partir de hasta 
 - Exportación WebM a 30 FPS con Canvas y MediaRecorder, sin enviar imágenes a un servidor.
 
 Este módulo crea una secuencia animada real desde imágenes. No es generación de escenas nuevas por IA. La generación IA de video desde texto o imagen requiere un proveedor externo y credenciales seguras; por ejemplo, Google documenta generación de video Veo en su plataforma Gemini y Runway documenta tareas de generación asíncronas. Esos servicios pueden tener costos y límites, y no están conectados automáticamente por este módulo.
+
+
+## Audio para videos animados (v0.6)
+
+El creador de videos desde imágenes permite añadir una pista de música local:
+- Importa un archivo de audio compatible con el navegador.
+- Ajusta el volumen de la música antes de exportar.
+- La pista se mezcla en el video WebM y se repite si el audio es más corto que el montaje.
+- El audio se procesa localmente en el navegador y no se envía a un servidor.
+
+La exportación de esta función sigue siendo WebM. Para generación real de video por IA desde texto o imagen todavía hace falta configurar un proveedor externo, un backend seguro y credenciales; el catálogo de proveedores no equivale a conexiones activas.
