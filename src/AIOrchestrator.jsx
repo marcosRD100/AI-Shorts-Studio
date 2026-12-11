@@ -9,7 +9,9 @@ const roles = [
   { id: "voice", title: "Voces y doblaje", task: "Narración, voces de personajes y sincronización cuando esté disponible", options: ["ElevenLabs", "Cartesia", "PlayHT", "Whisper"] },
   { id: "sound", title: "Música y sonido", task: "Música, ambiente y efectos sonoros", options: ["Stable Audio", "Suno", "Udio", "Mubert"] },
   { id: "editor", title: "Editor y montaje", task: "Unir clips, subtítulos, ritmo, mezcla y exportación", options: ["FFmpeg", "Remotion", "ChatGPT"] },
-  { id: "review", title: "Control de calidad", task: "Revisar coherencia, errores, audio, subtítulos y resultado final", options: ["Claude", "ChatGPT", "Gemini"] }
+  { id: "review", title: "Control de calidad", task: "Revisar coherencia, errores, audio, subtítulos y resultado final", options: ["Claude", "ChatGPT", "Gemini"] },
+  { id: "devagents", title: "Agentes de código y automatización", task: "Ayudar a desarrollar funciones, integrar herramientas, revisar código y automatizar flujos; no generan el video final", options: ["OpenCode", "Claude Code", "OpenAI Codex", "Gemini CLI", "OpenHands", "Goose", "Cline", "Roo Code"] },
+  { id: "router", title: "Enrutador de modelos y APIs", task: "Conectar y dirigir solicitudes a distintos modelos/proveedores desde una capa de backend", options: ["OmniRoute", "LiteLLM", "OpenRouter", "Portkey"] }
 ];
 
 export default function AIOrchestrator() {
@@ -52,7 +54,7 @@ export default function AIOrchestrator() {
         <div><span className="step">08</span><div><p className="eyebrow">ORQUESTADOR MULTI-IA</p><h2>Configura tu equipo de IA</h2></div></div>
         <span className="orchestrator-pill">Distribución por especialidad</span>
       </div>
-      <p className="orchestrator-intro">Organiza cada solicitud como un equipo de producción: una IA escribe, otra diseña, otra genera video, otras trabajan el audio y una revisa el resultado. Las tareas independientes se pueden programar en paralelo.</p>
+      <p className="orchestrator-intro">Organiza cada solicitud como un equipo de producción: modelos creativos, generadores de video, audio, control de calidad, agentes de código y pasarelas como OmniRoute/LiteLLM. Los agentes de código construyen el estudio; los motores de video crean los clips. Son funciones distintas.</p>
       <div className="orchestrator-controls">
         <label>Modo de asignación<select value={mode} onChange={event => setMode(event.target.value)}><option value="auto">Recomendado · selección inicial por especialidad</option><option value="manual">Manual · elegir cada IA</option></select></label>
         <label>Máximo de tareas en paralelo <strong>{parallel}</strong><input type="range" min="1" max="8" value={parallel} onChange={event => setParallel(Number(event.target.value))} /></label>
