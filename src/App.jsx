@@ -107,7 +107,7 @@ export default function App() {
         "-ss", String(start), "-i", "input-video", "-t", String(Math.max(0.1, end - start)),
         "-vf", cropFilter,
         "-c:v", "libx264", "-preset", quality.preset, "-crf", quality.crf,
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
         "-movflags", "+faststart", "short-export.mp4"
       ]);
       if (result !== 0) throw new Error("FFmpeg no pudo procesar este archivo. Prueba con un MP4.");
