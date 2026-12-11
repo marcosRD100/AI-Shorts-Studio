@@ -8,10 +8,11 @@ Editor de videos cortos de código abierto, diseñado para empezar a trabajar de
 - Importación local de videos.
 - Vista previa y controles de recorte (inicio y final).
 - Exportación del fragmento seleccionado a MP4 con FFmpeg WebAssembly.
+- Reencuadre central real a 720×1280 (9:16) o 1280×720 (16:9) también en la exportación MP4.
 - Selector de formato de proyecto vertical (9:16) u horizontal (16:9).
 - Procesamiento local en el navegador: los videos no se suben a un servidor de este proyecto.
 
-> Nota: el selector 9:16 / 16:9 organiza el proyecto visualmente; en esta primera versión no recorta ni reencuadra automáticamente el video. La exportación conserva la resolución original.
+> Nota: el reencuadre usa el centro de la imagen; todavía no detecta automáticamente rostros ni sigue sujetos en movimiento.
 
 ## Ejecutar en Windows
 
@@ -47,7 +48,8 @@ npm run preview
 - [x] Importación y vista previa de video.
 - [x] Recorte de un clip.
 - [x] Exportación MP4 en navegador.
-- [ ] Recorte/reencuadre real a 9:16.
+- [x] Reencuadre central real a 9:16 y 16:9 en exportación MP4.
+- [ ] Reencuadre inteligente con seguimiento de rostros y sujetos.
 - [ ] Línea de tiempo multipista.
 - [ ] Subtítulos y audio.
 - [ ] Conectores opcionales de IA.
@@ -76,7 +78,7 @@ Consulta [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) para conocer las integraci
 - Cinco estilos de entrada para títulos: desvanecer, deslizar, zoom, rebote y máquina de escribir.
 - Posición del título configurable: arriba, centro o abajo.
 - Contorno del texto opcional para mejorar la lectura sobre fondos claros.
-- Los efectos seleccionados se incluyen en el render WebM; el MP4 básico continúa exportando el recorte original sin capas.
+- Los efectos seleccionados se incluyen en el render WebM; el MP4 básico exporta el recorte sin capas de texto y aplica el formato seleccionado con reencuadre central.
 
 La vista previa muestra el estilo general del efecto; la exportación renderiza la animación cuadro a cuadro. La opción máquina de escribir revela el título durante los primeros segundos.
 
