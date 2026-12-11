@@ -11,13 +11,14 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-for /f "tokens=1" %%v in ('node -p "process.versions.node"') do set NODE_VERSION=%%v
-echo Node detectado: %NODE_VERSION%
-if not exist "node_modules" (
-  echo Instalando dependencias por primera vez...
-  call npm install
-  if errorlevel 1 goto failed
+node -e "const v=process.versions.node.split('.').map(Number); if(v[0]<22||(v[0]===22&&v[1]<19)){console.error('Necesitas Node.js 22.19 o superior. Version actual: '+process.versions.node);process.exit(1)}"
+if errorlevel 1 (
+  pause
+  exit /b 1
 )
+echo Instalando o actualizando dependencias...
+call npm install
+if errorlevel 1 goto failed
 echo Iniciando el estudio y el servidor local...
 call npm run dev:full
 goto end
