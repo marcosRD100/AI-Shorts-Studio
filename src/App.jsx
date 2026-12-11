@@ -22,6 +22,11 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("Importa un video para comenzar.");
   const [engineReady, setEngineReady] = useState(false);
+  const [overlayText, setOverlayText] = useState("TU HISTORIA COMIENZA AQUÍ");
+  const [subtitleText, setSubtitleText] = useState("");
+  const [animation, setAnimation] = useState("fade");
+  const [textColor, setTextColor] = useState("#ffffff");
+  const [fontSize, setFontSize] = useState(64);
   const ffmpegRef = useRef(null);
   const videoRef = useRef(null);
   const inputRef = useRef(null);
@@ -48,7 +53,7 @@ export default function App() {
     setStart(0);
     setEnd(0);
     setProgress(0);
-    setStatus("Video listo. Ajusta el recorte y expórtalo.");
+    setStatus("Video listo. Personaliza el texto animado y expórtalo.");
   }
 
   function onMetadata() {
@@ -81,23 +86,16 @@ export default function App() {
       const engine = await loadEngine();
       setStatus("Preparando tu video...");
       await engine.writeFile("input-video", await fetchFile(file));
-      setStatus("Exportando el recorte...");
-      const seconds = Math.max(0.1, end - start);
+      setStatus("Exportando el recorte MP4...");
       const result = await engine.exec([
-        "-ss", String(start), "-i", "input-video", "-t", String(seconds),
+        "-ss", String(start), "-i", "input-video", "-t", String(Math.max(0.1, end - start)),
         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
         "-c:a", "aac", "-movflags", "+faststart", "short-export.mp4"
       ]);
       if (result !== 0) throw new Error("FFmpeg no pudo procesar este archivo. Prueba con un MP4.");
       const data = await engine.readFile("short-export.mp4");
-      const blob = new Blob([data.buffer], { type: "video/mp4" });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `${file.name.replace(/\.[^.]+$/, "")}-short.mp4`;
-      anchor.click();
-      URL.revokeObjectURL(url);
-      setStatus("¡Exportación terminada! Tu MP4 se descargó.");
+      downloadBlob(new Blob([data.buffer], { type: "video/mp4" }), `${file.name.replace(/\.[^.]+$/, "")}-short.mp4`);
+      setStatus("¡Exportación MP4 terminada!");
       setProgress(100);
       await engine.deleteFile("input-video");
       await engine.deleteFile("short-export.mp4");
@@ -105,6 +103,117 @@ export default function App() {
       console.error(error);
       setStatus(`No se pudo exportar: ${error.message || "error desconocido"}`);
     } finally {
+      setBusy(false);
+    }
+  }
+
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function exportAnimated() {
+    const source = videoRef.current;
+    if (!file || !source || !duration || end <= start) return;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+      setStatus("Tu navegador no permite exportar animaciones WebM. Prueba Chrome o Edge actualizado.");
+      return;
+    }
+    setBusy(true);
+    setProgress(0);
+    setStatus("Renderizando video con texto animado...");
+    const canvas = document.createElement("canvas");
+    const portrait = format === "9:16";
+    canvas.width = portrait ? 720 : 1280;
+    canvas.height = portrait ? 1280 : 720;
+    const ctx = canvas.getContext("2d");
+    const canvasStream = canvas.captureStream(30);
+    let sourceStream;
+    try { sourceStream = source.captureStream ? source.captureStream() : source.mozCaptureStream(); } catch { sourceStream = null; }
+    if (sourceStream) sourceStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+      ? "video/webm;codecs=vp9,opus" : "video/webm";
+    const recorder = new MediaRecorder(canvasStream, { mimeType });
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    const finished = new Promise((resolve, reject) => {
+      recorder.onstop = resolve;
+      recorder.onerror = () => reject(new Error("El navegador detuvo la grabación."));
+    });
+    const draw = () => {
+      const w = canvas.width, h = canvas.height;
+      ctx.fillStyle = "#08090e";
+      ctx.fillRect(0, 0, w, h);
+      const vw = source.videoWidth || w, vh = source.videoHeight || h;
+      const scale = Math.max(w / vw, h / vh);
+      const dw = vw * scale, dh = vh * scale;
+      ctx.drawImage(source, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      const elapsed = source.currentTime - start;
+      const fade = Math.min(1, Math.max(0, elapsed / 0.55), Math.max(0, (end - source.currentTime) / 0.45));
+      const movement = animation === "slide" ? (1 - fade) * 75 : 0;
+      if (overlayText.trim()) {
+        ctx.save();
+        ctx.globalAlpha = animation === "none" ? 1 : fade;
+        ctx.translate(0, movement);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 ${Math.round(fontSize * (w / 1280))}px Arial`;
+        ctx.lineWidth = Math.max(3, w / 180);
+        ctx.strokeStyle = "rgba(0,0,0,.75)";
+        ctx.fillStyle = textColor;
+        ctx.shadowColor = "rgba(0,0,0,.45)";
+        ctx.shadowBlur = 12;
+        ctx.strokeText(overlayText, w / 2, h * 0.78, w * 0.88);
+        ctx.fillText(overlayText, w / 2, h * 0.78, w * 0.88);
+        ctx.restore();
+      }
+      if (subtitleText.trim()) {
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.font = `600 ${Math.round(30 * (w / 1280))}px Arial`;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(0,0,0,.9)";
+        ctx.lineWidth = 4;
+        ctx.strokeText(subtitleText, w / 2, h * 0.9, w * 0.9);
+        ctx.fillText(subtitleText, w / 2, h * 0.9, w * 0.9);
+        ctx.restore();
+      }
+      setProgress(Math.min(99, Math.round((elapsed / Math.max(0.1, end - start)) * 100)));
+    };
+    let frame;
+    try {
+      source.pause();
+      source.currentTime = start;
+      await new Promise(resolve => {
+        if (source.readyState >= 2) resolve();
+        else source.addEventListener("seeked", resolve, { once: true });
+      });
+      recorder.start(250);
+      const render = () => {
+        draw();
+        if (source.currentTime >= end || source.ended) {
+          source.pause();
+          recorder.stop();
+          return;
+        }
+        frame = requestAnimationFrame(render);
+      };
+      source.play();
+      render();
+      await finished;
+      cancelAnimationFrame(frame);
+      downloadBlob(new Blob(chunks, { type: "video/webm" }), `${file.name.replace(/\.[^.]+$/, "")}-animated.webm`);
+      setProgress(100);
+      setStatus("¡Video animado exportado en WebM! El audio se incluye si el navegador permite capturarlo.");
+    } catch (error) {
+      if (recorder.state !== "inactive") recorder.stop();
+      setStatus(`No se pudo crear el video animado: ${error.message}`);
+    } finally {
+      canvasStream.getTracks().forEach(track => track.stop());
       setBusy(false);
     }
   }
@@ -117,39 +226,35 @@ export default function App() {
         <a className="brand" href="#"><span className="brand-mark">✦</span><span>AI Shorts <b>Studio</b></span></a>
         <div className="top-actions"><span className="local-pill"><i /> Procesamiento local</span><a className="github-link" href="https://github.com/marcosRD100/AI-Shorts-Studio" target="_blank" rel="noreferrer">GitHub ↗</a></div>
       </header>
-
       <section className="welcome">
-        <div><p className="eyebrow">CREADOR DE CONTENIDO</p><h1>Convierte tus clips en <span>Shorts.</span></h1><p className="subheading">Importa, recorta y exporta videos desde tu navegador.</p></div>
+        <div><p className="eyebrow">ESTUDIO DE VIDEO CREATIVO</p><h1>Crea videos que <span>cuentan historias.</span></h1><p className="subheading">Edita clips, añade títulos animados y exporta desde tu navegador.</p></div>
         <button className="primary-button" onClick={() => inputRef.current?.click()}>＋ Importar video</button>
         <input ref={inputRef} className="hidden" type="file" accept="video/*" onChange={event => importFile(event.target.files?.[0])} />
       </section>
-
       <section className="workspace">
         <div className="preview-panel panel">
           <div className="panel-heading"><div><span className="step">01</span><h2>Vista previa</h2></div><span className="muted">{file ? file.name : "Sin proyecto"}</span></div>
           <div className={`preview-stage ${format === "9:16" ? "portrait" : "landscape"}`}>
-            {videoUrl ? <video ref={videoRef} src={videoUrl} controls onLoadedMetadata={onMetadata} /> : <button className="empty-state" onClick={() => inputRef.current?.click()}><span className="upload-icon">↑</span><strong>Arrastra un video aquí</strong><small>o haz clic para buscarlo en tu dispositivo</small><em>MP4 · MOV · WEBM (según el navegador)</em></button>}
+            {videoUrl ? <><video ref={videoRef} src={videoUrl} controls onLoadedMetadata={onMetadata} /><div className={`preview-title ${animation}`} style={{ color: textColor, fontSize: `clamp(14px, ${fontSize / 4}px, 28px)` }}>{overlayText}</div>{subtitleText && <div className="preview-subtitle">{subtitleText}</div>}</> : <button className="empty-state" onClick={() => inputRef.current?.click()}><span className="upload-icon">↑</span><strong>Importa tu primer video</strong><small>MP4 · MOV · WEBM (según el navegador)</small><em>El archivo permanece en tu dispositivo</em></button>}
           </div>
           <div className="preview-footer"><span>{file ? `${timeLabel(duration)} de duración` : "Tu vista previa aparecerá aquí"}</span><div className="format-switch"><button className={format === "9:16" ? "selected" : ""} onClick={() => setFormat("9:16")}>9:16 Vertical</button><button className={format === "16:9" ? "selected" : ""} onClick={() => setFormat("16:9")}>16:9 Horizontal</button></div></div>
         </div>
-
         <aside className="settings-panel panel">
-          <div className="panel-heading"><div><span className="step">02</span><h2>Configuración</h2></div></div>
+          <div className="panel-heading"><div><span className="step">02</span><h2>Edición y exportación</h2></div></div>
           <div className="setting-group"><label>RECORTE DEL VIDEO</label><div className="time-inputs"><div><small>INICIO</small><strong>{timeLabel(start)}</strong></div><div><small>FINAL</small><strong>{timeLabel(end)}</strong></div></div>
             <div className="range-wrap"><input aria-label="Punto de inicio" type="range" min="0" max={Math.max(duration, 0.1)} step="0.1" value={Math.min(start, duration)} onChange={e => setStart(Math.min(Number(e.target.value), Math.max(0, end - 0.1)))} disabled={!file || busy} /><input aria-label="Punto final" type="range" min="0" max={Math.max(duration, 0.1)} step="0.1" value={Math.min(end, duration || 0.1)} onChange={e => setEnd(Math.max(Number(e.target.value), start + 0.1))} disabled={!file || busy} /></div>
             <div className="range-labels"><span>00:00</span><span>{timeLabel(duration)}</span></div>
           </div>
-          <div className="setting-group"><label>FORMATO DE SALIDA</label><div className="format-card"><span className="format-icon">▯</span><div><strong>{format} · {format === "9:16" ? "Vertical" : "Horizontal"}</strong><small>El recorte conserva el tamaño original del video.</small></div></div></div>
-          <div className="setting-group"><label>MOTOR DE EXPORTACIÓN</label><div className="engine-card"><span className={engineReady ? "engine-dot ready" : "engine-dot"} /><div><strong>FFmpeg WebAssembly</strong><small>{engineReady ? "Motor cargado" : "Se carga al exportar · Gratis"}</small></div></div></div>
-          <button className="export-button" disabled={!canExport} onClick={exportClip}>{busy ? "Procesando..." : "⇩  Exportar MP4"}</button>
-          <div className="progress-track"><div style={{ width: `${progress}%` }} /></div>
-          <p className="status" role="status">{status}</p>
+          <div className="setting-group"><label>TÍTULO ANIMADO</label><input className="text-field" value={overlayText} onChange={e => setOverlayText(e.target.value)} maxLength={90} placeholder="Escribe tu título..." /><input className="text-field" value={subtitleText} onChange={e => setSubtitleText(e.target.value)} maxLength={120} placeholder="Texto secundario o subtítulo..." /><div className="control-row"><select value={animation} onChange={e => setAnimation(e.target.value)}><option value="fade">Aparecer suavemente</option><option value="slide">Deslizar hacia arriba</option><option value="none">Sin animación</option></select><input aria-label="Color del título" type="color" value={textColor} onChange={e => setTextColor(e.target.value)} /></div><label className="range-caption">TAMAÑO DEL TÍTULO · {fontSize}px</label><input className="size-range" type="range" min="28" max="100" value={fontSize} onChange={e => setFontSize(Number(e.target.value))} /></div>
+          <div className="setting-group"><label>FORMATO DE VIDEO</label><div className="format-card"><span className="format-icon">▯</span><div><strong>{format} · {format === "9:16" ? "Vertical" : "Horizontal"}</strong><small>El render animado adapta el encuadre.</small></div></div></div>
+          <div className="setting-group"><label>MOTOR DE EXPORTACIÓN</label><div className="engine-card"><span className={engineReady ? "engine-dot ready" : "engine-dot"} /><div><strong>FFmpeg WebAssembly</strong><small>{engineReady ? "Motor cargado" : "Se carga al exportar MP4 · Gratis"}</small></div></div></div>
+          <button className="export-button" disabled={!canExport} onClick={exportAnimated}>{busy ? "Renderizando..." : "✦ Exportar video animado (WebM)"}</button>
+          <button className="secondary-export" disabled={!canExport} onClick={exportClip}>⇩ Exportar recorte MP4 sin títulos</button>
+          <div className="progress-track"><div style={{ width: `${progress}%` }} /></div><p className="status" role="status">{status}</p>
         </aside>
       </section>
-
-      <section className="timeline-panel panel"><div className="panel-heading"><div><span className="step">03</span><h2>Línea de tiempo</h2></div><span className="muted">{file ? "1 clip" : "Esperando clips"}</span></div><div className="timeline-track"><div className="timeline-ruler"><span>00:00</span><span>{timeLabel(duration / 2)}</span><span>{timeLabel(duration)}</span></div><div className={file ? "clip-block active" : "clip-block"}>{file ? <><span>▣</span>{file.name}</> : "Importa un video para empezar a editar"}</div></div></section>
-
-      <footer><span>AI Shorts Studio <b>v0.1.0</b></span><span>Tu archivo se procesa en tu navegador; no se sube a nuestros servidores.</span></footer>
+      <section className="timeline-panel panel"><div className="panel-heading"><div><span className="step">03</span><h2>Línea de tiempo</h2></div><span className="muted">{file ? "1 clip · 2 capas de texto" : "Esperando clips"}</span></div><div className="timeline-track"><div className="timeline-ruler"><span>00:00</span><span>{timeLabel(duration / 2)}</span><span>{timeLabel(duration)}</span></div><div className={file ? "clip-block active" : "clip-block"}>{file ? `▣  ${file.name}` : "Importa un video para empezar a editar"}</div>{file && <><div className="layer-block title-layer">T  Título animado: {overlayText || "Sin título"}</div>{subtitleText && <div className="layer-block subtitle-layer">T  Texto secundario: {subtitleText}</div>}</>}</div></section>
+      <footer><span>AI Shorts Studio <b>v0.2.0</b></span><span>Edición y renderizado local en tu navegador. No se suben tus videos.</span></footer>
     </main>
   );
 }
