@@ -296,7 +296,11 @@ El centro de integraciones incluye un adaptador opcional de texto a voz con Pipe
 - Convierte hasta 1500 caracteres por solicitud en un archivo WAV.
 - El texto se envía al proceso local Piper, no a un proveedor externo.
 - El servidor valida el archivo WAV, limita el tamaño y elimina los temporales.
-- No se descarga ningún modelo automáticamente. Debes instalar Piper y configurar `PIPER_BIN` y `PIPER_MODEL_PATH`.
+- No se descarga ningún modelo automáticamente. Debes instalar Piper y configurar `PIPER_BIN`, `PIPER_MODEL_ES_PATH` para español y/o `PIPER_MODEL_EN_PATH` para inglés. Cada idioma necesita su propio modelo ONNX.
 - El WAV se descarga por separado; la mezcla automática de narración con el MP4 final queda pendiente.
 
-Consulta [docs/PIPER_VOICE_SETUP.md](docs/PIPER_VOICE_SETUP.md). La disponibilidad de voces en español depende del modelo que instales.
+Consulta [docs/PIPER_VOICE_SETUP.md](docs/PIPER_VOICE_SETUP.md). Puedes seleccionar español o inglés; la disponibilidad y calidad dependen de los modelos que instales.
+
+
+### Voces bilingües (v0.19)
+El generador Piper permite elegir Español o English y utiliza modelos ONNX separados mediante `PIPER_MODEL_ES_PATH` y `PIPER_MODEL_EN_PATH`. La comprobación informa qué idiomas están configurados. Consulta [docs/PIPER_VOICE_SETUP.md](docs/PIPER_VOICE_SETUP.md).
