@@ -183,7 +183,10 @@ export default function AIProviders() {
         </div>
         {jobMessage && <p className="comfyui-message" role="status">{jobMessage}</p>}
         {job?.outputs?.length > 0 && <div className="comfyui-outputs">
-          {job.outputs.map((output, index) => <a key={output.nodeId + "-" + index} href={output.url} target="_blank" rel="noreferrer">{output.kind === "videos" || output.kind === "gifs" ? "Abrir video" : output.kind === "audio" ? "Abrir audio" : "Abrir imagen"} · {output.filename}</a>)}
+          {job.outputs.map((output, index) => <div className="comfyui-output-item" key={output.nodeId + "-" + index}>
+            {output.kind === "videos" || output.kind === "gifs" ? <video controls preload="metadata" src={output.url} /> : output.kind === "images" ? <img loading="lazy" src={output.url} alt={"Resultado " + output.filename} /> : <audio controls preload="metadata" src={output.url} />}
+            <a href={output.url} target="_blank" rel="noreferrer">Abrir o guardar · {output.filename}</a>
+          </div>)}
         </div>}
         <details className="comfyui-help"><summary>¿Cómo preparo el workflow?</summary>
           <ol>
