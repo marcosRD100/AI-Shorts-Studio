@@ -68,3 +68,8 @@ La unión requiere FFmpeg instalado y disponible como comando `ffmpeg` en PATH. 
 ### Audio durante el ensamblado (v0.15)
 
 El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de cada clip y lo normaliza a AAC estéreo de 48 kHz. Si un clip no incluye audio, se agrega silencio durante su duración para mantener la sincronización. Instala una distribución completa de FFmpeg que incluya tanto `ffmpeg` como `ffprobe`, ambos disponibles en PATH. Esto conserva el sonido incluido en los clips, pero todavía no crea narración, doblaje, música ni mezcla independiente.
+
+
+### Control automático de calidad del MP4 (v0.16)
+
+Después de unir los clips, el servidor vuelve a analizar el archivo final con ffprobe. Comprueba que el MP4 tenga la resolución seleccionada (1080×1920 vertical o 1920×1080 horizontal), video H.264 a 30 fps, audio AAC estéreo a 48 kHz y duración válida. Si alguna condición falla, no entrega el archivo como terminado y muestra el motivo. Es una comprobación técnica del archivo, no una evaluación artística de la calidad de la animación.
