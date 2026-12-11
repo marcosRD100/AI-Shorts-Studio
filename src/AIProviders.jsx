@@ -8,7 +8,8 @@ const groups = [
     ["MiniMax Hailuo", "Video generativo", "https://hailuoai.video/"],
     ["OpenAI", "Modelos creativos y video según disponibilidad", "https://openai.com/"],
     ["Adobe Firefly", "Video e imagen generativa", "https://firefly.adobe.com/"],
-    ["PixVerse", "Video generativo", "https://pixverse.ai/"],\n    ["fal.ai Video API", "Acceso a varios modelos de video desde una API", "https://fal.ai/video"]
+    ["PixVerse", "Video generativo", "https://pixverse.ai/"],
+    ["fal.ai Video API", "Acceso a varios modelos de video desde una API", "https://fal.ai/video"]
   ]},
   { title: "Imágenes y personajes", note: "Para crear fondos, personajes, miniaturas y recursos visuales.", items: [
     ["Black Forest Labs FLUX", "Generación de imágenes", "https://blackforestlabs.ai/"],
