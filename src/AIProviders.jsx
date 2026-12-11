@@ -9,6 +9,9 @@ const groups = [
     ["OpenAI", "Modelos creativos y video según disponibilidad", "https://openai.com/"],
     ["Adobe Firefly", "Video e imagen generativa", "https://firefly.adobe.com/"],
     ["PixVerse", "Video generativo", "https://pixverse.ai/"],
+    ["LTX-2.5", "Modelo abierto de video y audio sincronizado; requiere recursos de cómputo", "https://github.com/Lightricks/LTX-2"],
+    ["Wan 2.2", "Modelos abiertos de texto e imagen a video; requiere instalación y modelos", "https://github.com/Wan-Video/Wan2.2"],
+    ["HunyuanVideo", "Modelo abierto de generación de video; requiere hardware compatible", "https://github.com/Tencent-Hunyuan/HunyuanVideo"],
     ["fal.ai Video API", "Acceso a varios modelos de video desde una API", "https://fal.ai/video"]
   ]},
   { title: "Imágenes y personajes", note: "Para crear fondos, personajes, miniaturas y recursos visuales.", items: [
@@ -19,6 +22,7 @@ const groups = [
     ["Leonardo AI", "Imágenes y recursos de diseño", "https://leonardo.ai/"],
     ["Recraft", "Diseño e ilustración", "https://www.recraft.ai/"],
     ["Replicate", "Catálogo de modelos de imagen y video", "https://replicate.com/"],
+    ["ComfyUI", "Flujos visuales para conectar modelos de imagen y video; instalación local separada", "https://github.com/Comfy-Org/ComfyUI"],
     ["Hugging Face", "Modelos abiertos", "https://huggingface.co/models"]
   ]},
   { title: "Voces, doblaje y audio", note: "Para narración, voces sintéticas, doblaje y limpieza de audio.", items: [
@@ -52,6 +56,8 @@ const groups = [
   ]},
   { title: "Pasarelas y herramientas para desarrolladores", note: "Infraestructura para conectar proveedores sin exponer claves.", items: [
     ["OmniRoute", "Enrutamiento de modelos", "https://github.com/cheaper-inference/OmniRoute"],
+    ["HyperFrames", "Composiciones HTML/CSS/JS, previsualización y renderizado de video MP4", "https://github.com/heygen-com/hyperframes"],
+    ["Remotion", "Creación programática de videos con React; revisar licencia", "https://github.com/remotion-dev/remotion"],
     ["OpenCode", "Agente de programación para desarrollar el proyecto", "https://opencode.ai/"],
     ["fal.ai", "API de modelos generativos", "https://fal.ai/"],
     ["Together AI", "Inferencia de modelos", "https://www.together.ai/"],
@@ -83,7 +89,7 @@ export default function AIProviders() {
           </div>
         </section>)}
       </div>
-      <div className="ai-hub-notice"><strong>Estado: accesos web añadidos; las APIs aún no están conectadas.</strong><span>Claude y ChatGPT abren sus sitios oficiales en otra pestaña para usarlos normalmente. Para llamarlos desde dentro de esta aplicación se necesita integrar sus APIs en un backend y configurar claves privadas. Para generar el archivo de video se necesita además un motor de video (por ejemplo Veo, Runway o Kling). Los asistentes de texto ayudan a planificar y escribir, pero no sustituyen ese motor. Revisa límites y posibles costos; nunca publiques claves API en GitHub.</span></div>
+      <div className="ai-hub-notice"><strong>Estado: catálogo de herramientas actualizado; HyperFrames está añadido como herramienta CLI en el proyecto. Los modelos externos y sus APIs aún requieren configuración.</strong><span>Claude y ChatGPT abren sus sitios oficiales en otra pestaña para usarlos normalmente. Para llamarlos desde dentro de esta aplicación se necesita integrar sus APIs en un backend y configurar claves privadas. Para generar el archivo de video se necesita además un motor de video (por ejemplo Veo, Runway o Kling). Los asistentes de texto ayudan a planificar y escribir, pero no sustituyen ese motor. Revisa límites y posibles costos; nunca publiques claves API en GitHub.</span></div>
     </section>
   );
 }
