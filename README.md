@@ -123,3 +123,10 @@ La exportación de esta función sigue siendo WebM. Para generación real de vid
 Se identificaron proveedores con APIs para generar clips animados y voces, y se documentó el flujo de producción para videos de aproximadamente un minuto en [docs/VIDEO_AI_PIPELINE.md](docs/VIDEO_AI_PIPELINE.md).
 
 **Estado honesto:** esta versión todavía no genera videos desde prompts. El centro de IA muestra proveedores y capacidades, pero no ejecuta sus APIs. La siguiente fase técnica es implementar el backend seguro, los adaptadores, la cola de trabajos y el montaje automático de clips + narración + música + subtítulos. La generación puede tener costos por clip y no se garantiza un uso gratuito o ilimitado.
+
+
+## Animación 2D/3D y diálogos (especificación)
+
+El objetivo de producto incluye estilos 2D y 3D, personajes consistentes, guiones editables, conversaciones entre varios personajes, voces diferenciadas, subtítulos sincronizados y sincronización labial cuando el proveedor lo soporte. Consulta [docs/ANIMATION_AND_DIALOGUE_SPEC.md](docs/ANIMATION_AND_DIALOGUE_SPEC.md) para los requisitos, arquitectura y fases de implementación.
+
+**Estado:** estos requisitos están documentados, pero todavía no son funciones activas. La generación real necesita backend, adaptadores de proveedores y pruebas de extremo a extremo.
