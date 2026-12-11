@@ -93,3 +93,27 @@ export function buildConcatFilter(audioTracks, durations, width, height) {
   filters.push(inputs + `concat=n=${audioTracks.length}:v=1:a=1[outv][outa]`);
   return filters.join(";");
 }
+
+
+export function validateFinalVideo(metadata, width, height) {
+  if (!metadata || ![1080, 1920].includes(width) || ![1080, 1920].includes(height)) {
+    return { ok: false, error: "No se pudo validar el archivo final." };
+  }
+  const streams = Array.isArray(metadata.streams) ? metadata.streams : [];
+  const video = streams.find(stream => stream.codec_type === "video");
+  const audio = streams.find(stream => stream.codec_type === "audio");
+  const duration = Number(metadata.format?.duration);
+  const rateParts = String(video?.avg_frame_rate || "").split("/");
+  const frameRate = rateParts.length === 2 ? Number(rateParts[0]) / Number(rateParts[1]) : Number(video?.avg_frame_rate);
+  const checks = {
+    resolution: video?.width === width && video?.height === height,
+    videoCodec: video?.codec_name === "h264",
+    frameRate: Number.isFinite(frameRate) && Math.abs(frameRate - 30) <= 0.1,
+    audioCodec: audio?.codec_name === "aac",
+    audioFormat: Number(audio?.sample_rate) === 48000 && Number(audio?.channels) === 2,
+    duration: Number.isFinite(duration) && duration > 0 && duration <= 600
+  };
+  const failed = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
+  if (failed.length) return { ok: false, error: "El MP4 no pasó el control de calidad: " + failed.join(", ") + ".", checks };
+  return { ok: true, checks, duration, width, height, frameRate };
+}
