@@ -44,3 +44,5 @@
 .piper-voice-panel textarea{width:100%;resize:vertical;border:1px solid var(--border,#34394a);border-radius:9px;padding:11px;background:rgba(0,0,0,.2);color:var(--text,#eee);font:inherit;font-size:12px}
 .piper-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}.piper-actions span{font-size:11px;color:var(--muted,#a1a1aa)}.piper-actions button:disabled{opacity:.5;cursor:not-allowed}.piper-ok{color:#a7e8c0}
 @media(max-width:620px){.piper-heading{display:grid}.piper-heading button{width:100%}.piper-actions{align-items:stretch;flex-direction:column}.piper-actions button{width:100%}}
+
+.piper-language{width:100%;max-width:320px;border:1px solid var(--border,#34394a);border-radius:8px;padding:10px;background:#171923;color:var(--text,#eee);font:inherit}
