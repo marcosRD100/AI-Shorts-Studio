@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -156,7 +156,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     const width = portrait ? 1080 : 1920;
     const height = portrait ? 1920 : 1080;
     const probe = file => new Promise((resolve, reject) => {
-      const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type", "-of", "json", file], { windowsHide: true });
+      const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels", "-of", "json", file], { windowsHide: true });
       let stdout = "";
       let stderr = "";
       child.stdout.on("data", chunk => { stdout += chunk.toString(); });
@@ -188,6 +188,22 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     });
     const info = await stat(output);
     if (!info.size) throw new Error("FFmpeg no produjo un MP4 válido.");
+    const finalProbe = await new Promise((resolve, reject) => {
+      const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels", "-of", "json", output], { windowsHide: true });
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", chunk => { stdout += chunk.toString(); });
+      child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2000); });
+      child.on("error", error => reject(new Error(error.code === "ENOENT" ? "No se encontró ffprobe para verificar el MP4 final." : error.message)));
+      child.on("close", code => {
+        if (code !== 0) return reject(new Error(stderr || "No se pudo verificar el MP4 final."));
+        try { resolve(JSON.parse(stdout)); } catch { reject(new Error("ffprobe devolvió metadatos no válidos.")); }
+      });
+    });
+    const quality = validateFinalVideo(finalProbe, width, height);
+    if (!quality.ok) throw new Error(quality.error);
+    res.setHeader("X-AI-Shorts-Quality-Check", "passed");
+    res.setHeader("X-AI-Shorts-Duration", quality.duration.toFixed(2));
     res.download(output, "ai-shorts-studio-final.mp4", () => rm(tempDir, { recursive: true, force: true }).catch(() => {}));
   } catch (error) {
     await rm(tempDir, { recursive: true, force: true }).catch(() => {});
