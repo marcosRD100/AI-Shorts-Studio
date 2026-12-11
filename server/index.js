@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
+import { validateStoryboard } from "./validation.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -49,10 +50,9 @@ function composition(data) {
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, engine: "HyperFrames", mode: "local", note: "Renderizado procedural desde storyboard; no es generación de video IA." }));
 app.post("/api/render", async (req, res) => {
-  const data = req.body || {};
-  if (!Array.isArray(data.scenes) || data.scenes.length < 1 || data.scenes.length > 30) return res.status(400).json({ error: "El storyboard debe tener entre 1 y 30 escenas." });
-  const total = data.scenes.reduce((sum, scene) => sum + Math.max(1, Math.min(60, Number(scene.seconds) || 5)), 0);
-  if (total > 180) return res.status(400).json({ error: "El render local está limitado a 180 segundos por proyecto." });
+  const checked = validateStoryboard(req.body);
+  if (!checked.ok) return res.status(400).json({ error: checked.error });
+  const data = checked.data;
   const id = crypto.randomUUID();
   const workDir = await mkdtemp(path.join(tmpdir(), "ai-shorts-hf-"));
   const outputDir = path.join(root, "renders");
