@@ -63,3 +63,8 @@ Este ejemplo usa nodos estándar de ComfyUI. No incluye pesos de modelos. Está 
 5. Cuando haya salidas de tipo video, pulsa **Unir clips y descargar MP4**.
 
 La unión requiere FFmpeg instalado y disponible como comando `ffmpeg` en PATH. Los clips se convierten a un formato común de 1080×1920 (vertical) o 1920×1080 (horizontal), 30 fps. Esta primera versión exporta el video sin audio; la mezcla de diálogos, voces, música y efectos aún no está integrada. El proceso es local y los archivos temporales se eliminan al terminar.
+
+
+### Audio durante el ensamblado (v0.15)
+
+El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de cada clip y lo normaliza a AAC estéreo de 48 kHz. Si un clip no incluye audio, se agrega silencio durante su duración para mantener la sincronización. Instala una distribución completa de FFmpeg que incluya tanto `ffmpeg` como `ffprobe`, ambos disponibles en PATH. Esto conserva el sonido incluido en los clips, pero todavía no crea narración, doblaje, música ni mezcla independiente.
