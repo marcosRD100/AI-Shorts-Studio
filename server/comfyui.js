@@ -95,6 +95,15 @@ export function buildConcatFilter(audioTracks, durations, width, height) {
 }
 
 
+export function buildVoiceoverMixFilter(inputIndex, duration) {
+  const index = Number(inputIndex);
+  const seconds = Number(duration);
+  if (!Number.isInteger(index) || index < 1 || index > 20 || !Number.isFinite(seconds) || seconds <= 0 || seconds > 600) {
+    throw new Error("Parámetros de narración no válidos.");
+  }
+  return `[outa]volume=0.28[clipaudio];[${index}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=duration=${seconds.toFixed(3)},asetpts=PTS-STARTPTS[voice];[clipaudio][voice]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[mixed]`;
+}
+
 export function validateFinalVideo(metadata, width, height) {
   if (!metadata || ![1080, 1920].includes(width) || ![1080, 1920].includes(height)) {
     return { ok: false, error: "No se pudo validar el archivo final." };
