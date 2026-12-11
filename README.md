@@ -223,3 +223,8 @@ También puedes iniciar ambos procesos con `npm run dev:full`.
 El servidor escucha solo en `127.0.0.1:4174), limita el proyecto a 30 escenas y 180 segundos, escapa el texto para evitar inyección HTML y elimina el MP4 temporal después de enviarlo al navegador. Si falla, ejecuta `npm run video:doctor` y revisa que FFmpeg y el navegador de HyperFrames estén preparados.
 
 **Límite importante:** este es un render real por código de una composición animada basada en el storyboard. No es un modelo generativo: no inventa imágenes, personajes 3D, voces, actuación facial ni escenas cinematográficas a partir del prompt. La generación de video IA y la conexión real de Claude/ChatGPT/OmniRoute siguen pendientes de proveedores y credenciales configuradas en un backend seguro.
+
+
+## Arquitectura y herramientas investigadas (v0.10)
+
+Se añade validación del storyboard en el backend y pruebas automatizadas para entradas válidas, escenas inválidas y límites de duración. Ejecuta npm test. La arquitectura está en docs/ARCHITECTURE.md y el catálogo GitHub en docs/GITHUB_TOOLKIT.md. Las referencias no implican que los modelos externos estén instalados o conectados.
