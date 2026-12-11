@@ -7,10 +7,12 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "video:preview": "hyperframes preview",
-    "video:check": "hyperframes check",
-    "video:render": "hyperframes render --output renders/video.mp4",
-    "video:skills": "hyperframes skills update"
+    "video:preview": "hyperframes preview ./video-engine/hyperframes",
+    "video:check": "hyperframes check ./video-engine/hyperframes",
+    "video:render": "hyperframes render ./video-engine/hyperframes --output ./renders/ai-shorts-demo.mp4 --quality high --workers 1",
+    "video:skills": "hyperframes skills",
+    "video:browser": "hyperframes browser ensure",
+    "video:doctor": "hyperframes doctor"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
@@ -23,6 +25,6 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.7",
-    "hyperframes": "^0.10.26"
+    "hyperframes": "^0.10.30"
   }
 }
