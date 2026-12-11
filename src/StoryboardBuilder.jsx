@@ -26,6 +26,12 @@ export default function StoryboardBuilder() {
   const [referenceFrames, setReferenceFrames] = useState([]);
   const [extractingFrames, setExtractingFrames] = useState(false);
   const [renderingHyperFrames, setRenderingHyperFrames] = useState(false);
+  const [comfyWorkflowText, setComfyWorkflowText] = useState("");
+  const [comfyBusy, setComfyBusy] = useState(false);
+  const [comfyProgress, setComfyProgress] = useState("");
+  const [generatedClips, setGeneratedClips] = useState([]);
+  const [assemblingClips, setAssemblingClips] = useState(false);
+  const comfyWorkflowRef = useRef(null);
   const [speaking, setSpeaking] = useState(false);
   const fileRef = useRef(null);
   const referenceInputRef = useRef(null);
@@ -121,6 +127,116 @@ export default function StoryboardBuilder() {
     "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Respeta cada salto de línea como una intervención separada; divide frases largas en subtítulos breves y sincronizados. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
     ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nObjetivo: " + scene.title + "\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nTransición: " + scene.transition + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
   ].join("\n\n"), [project, topic, style, format, language, mood, duration, voiceDirection, musicDirection, soundDirection, characters, negativePrompt, scenes, referenceVideo, referenceFrames.length]);
+
+  async function generateStoryboardClips() {
+    let workflow;
+    try { workflow = JSON.parse(comfyWorkflowText); }
+    catch { setNotice("Importa o pega un workflow API JSON válido de ComfyUI."); return; }
+    if (!comfyWorkflowText.trim()) { setNotice("Primero importa el workflow API de video de ComfyUI."); return; }
+    if (!scenes.length || scenes.length > 30) { setNotice("El storyboard debe tener entre 1 y 30 escenas."); return; }
+    setComfyBusy(true);
+    setGeneratedClips([]);
+    const collected = [];
+    try {
+      for (let index = 0; index < scenes.length; index += 1) {
+        const scene = scenes[index];
+        const characterBible = characters.map(character => character.name + ": " + character.appearance + ". Personalidad: " + character.personality).join("\\n");
+        const scenePrompt = [
+          "Genera un clip de video animado, no una imagen estática.",
+          "Proyecto: " + project + ". Tema: " + topic + ".",
+          "Estilo visual: " + style + ". Formato: " + format + ".",
+          "Idioma: " + language + ". Ambiente: " + mood + ".",
+          "Continuidad de personajes: " + characterBible,
+          "Escena " + (index + 1) + " de " + scenes.length + ": " + scene.title + ".",
+          "Lugar: " + scene.setting + ". Acción y movimiento: " + scene.action + ".",
+          "Cámara: " + scene.camera + ". Duración objetivo: " + scene.seconds + " segundos.",
+          "Diálogo de " + scene.speaker + ": " + scene.dialogue + ".",
+          "Transición: " + scene.transition + ".",
+          "Evitar: " + negativePrompt + ". Mantén el mismo diseño, ropa y rasgos de los personajes entre clips."
+        ].join("\\n");
+        setComfyProgress("Escena " + (index + 1) + "/" + scenes.length + ": enviando a ComfyUI...");
+        const queued = await fetch("http://127.0.0.1:4174/api/providers/comfyui/queue", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ workflow, prompt: scenePrompt })
+        });
+        const queueData = await queued.json().catch(() => ({}));
+        if (!queued.ok) throw new Error(queueData.error || "ComfyUI rechazó la escena " + (index + 1) + ".");
+        let finished = false;
+        for (let attempt = 0; attempt < 480; attempt += 1) {
+          await new Promise(resolve => setTimeout(resolve, 2500));
+          const statusResponse = await fetch("http://127.0.0.1:4174/api/providers/comfyui/jobs/" + encodeURIComponent(queueData.promptId));
+          const statusData = await statusResponse.json().catch(() => ({}));
+          if (!statusResponse.ok) throw new Error(statusData.error || "No se pudo consultar el trabajo de ComfyUI.");
+          if (statusData.error) throw new Error(statusData.error);
+          if (statusData.status === "completed") {
+            const outputs = Array.isArray(statusData.outputs) ? statusData.outputs : [];
+            if (!outputs.length) throw new Error("La escena " + (index + 1) + " terminó sin archivos de salida.");
+            collected.push(...outputs.map(output => ({ ...output, scene: index + 1 })));
+            setGeneratedClips([...collected]);
+            setComfyProgress("Escena " + (index + 1) + "/" + scenes.length + " terminada. " + collected.length + " archivo(s) generados.");
+            finished = true;
+            break;
+          }
+          setComfyProgress("Escena " + (index + 1) + "/" + scenes.length + ": generando... (consulta " + (attempt + 1) + ")");
+        }
+        if (!finished) throw new Error("La generación de la escena " + (index + 1) + " tardó demasiado. Comprueba ComfyUI y vuelve a intentarlo.");
+      }
+      const videoCount = collected.filter(output => output.kind === "videos").length;
+      setNotice(videoCount
+        ? "Storyboard generado: " + videoCount + " clip(s) de video listos para unir."
+        : "ComfyUI terminó las escenas, pero el workflow produjo imágenes u otros archivos, no clips de video. Importa un workflow API de video para poder unirlos.");
+    } catch (error) {
+      setNotice("Generación detenida: " + error.message);
+    } finally {
+      setComfyBusy(false);
+      setComfyProgress("");
+    }
+  }
+
+  async function assembleStoryboardClips() {
+    const videos = generatedClips.filter(output => output.kind === "videos");
+    if (!videos.length) { setNotice("Todavía no hay clips de video para unir."); return; }
+    setAssemblingClips(true);
+    setNotice("Descargando y uniendo los clips con FFmpeg...");
+    try {
+      const response = await fetch("http://127.0.0.1:4174/api/providers/comfyui/assemble", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ outputs: videos, format })
+      });
+      if (!response.ok) {
+        const problem = await response.json().catch(() => ({}));
+        throw new Error(problem.error || "No se pudieron unir los clips.");
+      }
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("El MP4 final está vacío.");
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = (project || "ai-shorts-studio").replace(/[^a-z0-9-_]/gi, "-") + "-final.mp4";
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setNotice("¡Video final unido y descargado! El ensamblado conserva video, pero no incluye audio de los clips.");
+    } catch (error) {
+      setNotice("No se pudo unir el video: " + error.message + " Comprueba que FFmpeg esté instalado y disponible en PATH.");
+    } finally {
+      setAssemblingClips(false);
+    }
+  }
+
+  function importComfyWorkflow(file) {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) { setNotice("El workflow no puede superar 4 MB."); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("El archivo no es un workflow API.");
+        setComfyWorkflowText(JSON.stringify(parsed, null, 2));
+        setNotice("Workflow API cargado. Comprueba que sea un workflow de video y que contenga {{PROMPT}}.");
+      } catch (error) { setNotice("No se pudo importar el workflow: " + error.message); }
+    };
+    reader.readAsText(file);
+  }
 
   async function renderWithHyperFrames() {
     setRenderingHyperFrames(true);
@@ -336,6 +452,28 @@ export default function StoryboardBuilder() {
             <label className="storyboard-dialogue">Diálogo<textarea value={scene.dialogue} onChange={e => update(scene.id, "dialogue", e.target.value)} placeholder="Escribe lo que dice el personaje..." rows="2" /></label>
           </div>
         </article>)}
+      </div>
+      <div className="storyboard-comfy">
+        <div className="storyboard-comfy-head"><strong>Generar cada escena con ComfyUI</strong><span>Motor de video local</span></div>
+        <p>Importa un workflow API de ComfyUI que genere video. El estudio enviará las escenas una por una, esperará cada resultado y reunirá los clips compatibles.</p>
+        <input ref={comfyWorkflowRef} type="file" accept="application/json,.json" hidden onChange={event => { importComfyWorkflow(event.target.files?.[0]); event.target.value = ""; }} />
+        <button type="button" className="storyboard-comfy-import" onClick={() => comfyWorkflowRef.current?.click()}>＋ Importar workflow API JSON</button>
+        <label className="storyboard-comfy-label">Workflow API JSON
+          <textarea rows="5" value={comfyWorkflowText} onChange={event => setComfyWorkflowText(event.target.value)} placeholder='Pega aquí el JSON API exportado desde ComfyUI. El prompt positivo debe contener {{PROMPT}}.' />
+        </label>
+        <div className="storyboard-comfy-actions">
+          <button type="button" onClick={generateStoryboardClips} disabled={comfyBusy || !comfyWorkflowText.trim()}>{comfyBusy ? "Generando escenas..." : "✦ Generar clips de todas las escenas"}</button>
+          <button type="button" className="storyboard-secondary" onClick={assembleStoryboardClips} disabled={comfyBusy || assemblingClips || !generatedClips.some(output => output.kind === "videos")}>{assemblingClips ? "Uniendo clips..." : "⇩ Unir clips y descargar MP4"}</button>
+        </div>
+        {comfyProgress && <p className="storyboard-comfy-progress" role="status">{comfyProgress}</p>}
+        {generatedClips.length > 0 && <div className="storyboard-comfy-results">
+          <strong>Resultados generados ({generatedClips.length})</strong>
+          {generatedClips.map((output, index) => <div className="storyboard-comfy-result" key={output.scene + "-" + output.filename + "-" + index}>
+            <span>Escena {output.scene} · {output.kind} · {output.filename}</span>
+            {output.kind === "videos" ? <video src={output.url} controls preload="metadata" /> : output.kind === "images" ? <img src={output.url} alt={"Resultado de la escena " + output.scene} /> : <a href={output.url} target="_blank" rel="noreferrer">Abrir resultado</a>}
+          </div>)}
+        </div>}
+        <small>Necesitas ComfyUI encendido y un workflow API de video con sus modelos y nodos instalados. La unión requiere FFmpeg en PATH. El MP4 ensamblado se exporta sin audio; las voces, música y mezcla se añadirán en una fase posterior. El workflow de ejemplo de imagen no sirve para generar clips.</small>
       </div>
       <div className="storyboard-actions"><button onClick={renderWithHyperFrames} disabled={renderingHyperFrames}>{renderingHyperFrames ? "Renderizando MP4..." : "✦ Renderizar MP4 con HyperFrames"}</button><button onClick={speaking ? stopDialoguePreview : previewDialogue} className="storyboard-secondary">{speaking ? "Detener voces" : "Escuchar diálogos"}</button><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
