@@ -130,3 +130,13 @@ Se identificaron proveedores con APIs para generar clips animados y voces, y se 
 El objetivo de producto incluye estilos 2D y 3D, personajes consistentes, guiones editables, conversaciones entre varios personajes, voces diferenciadas, subtítulos sincronizados y sincronización labial cuando el proveedor lo soporte. Consulta [docs/ANIMATION_AND_DIALOGUE_SPEC.md](docs/ANIMATION_AND_DIALOGUE_SPEC.md) para los requisitos, arquitectura y fases de implementación.
 
 **Estado:** estos requisitos están documentados, pero todavía no son funciones activas. La generación real necesita backend, adaptadores de proveedores y pruebas de extremo a extremo.
+
+
+## Mejoras de calidad y producción
+
+Se añadieron guías técnicas para elevar la calidad de los videos:
+- [Guía de calidad audiovisual](docs/VIDEO_QUALITY_PLAYBOOK.md): guion natural, storyboard, continuidad visual, actuación, diálogos, mezcla de audio, subtítulos, exportación y controles de calidad.
+- [Contrato de adaptadores de proveedores](docs/PROVIDER_ADAPTER_CONTRACT.md): arquitectura segura para conectar modelos de video y voz, capacidades por modelo, trabajos asíncronos, control de costes y manejo de errores.
+- [Plantillas de prompts de animación](docs/ANIMATION_PROMPT_TEMPLATES.md): prompts para escenas 2D/3D, diálogos y continuidad entre clips.
+
+Estas guías amplían el alcance y sirven como especificación de implementación. No activan por sí solas la generación real ni sustituyen la integración y las pruebas de los proveedores.
