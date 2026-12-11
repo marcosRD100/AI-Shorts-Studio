@@ -58,3 +58,14 @@ npm run preview
 La aplicación no contiene claves API ni requiere una suscripción para las funciones locales incluidas. Los proveedores externos de IA pueden tener límites, requerir cuentas o cobrar por uso. Nunca pongas claves privadas en archivos del frontend ni las publiques en GitHub.
 
 Consulta [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) para conocer las integraciones previstas.
+
+
+## Editor animado (v0.2)
+
+- Títulos superpuestos con animación de aparición o deslizamiento.
+- Texto secundario configurable, color y tamaño del título.
+- Vista previa de las capas de texto en la línea de tiempo.
+- Exportación de la composición como WebM mediante Canvas y MediaRecorder (incluye audio cuando el navegador permite capturarlo).
+- Exportación MP4 del recorte original mediante FFmpeg WebAssembly, sin títulos.
+
+**Limitaciones actuales:** todavía no genera escenas animadas desde un prompt de texto, no crea imágenes o personajes con IA, no dispone de subtítulos automáticos ni de varias pistas de video. El render WebM requiere un navegador compatible y el formato vertical/horizontal adapta el encuadre recortando al centro. OpenCode y OmniRoute siguen documentados como integraciones futuras, no como funciones activas.
