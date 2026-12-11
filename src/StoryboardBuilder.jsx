@@ -31,6 +31,8 @@ export default function StoryboardBuilder() {
   const [comfyProgress, setComfyProgress] = useState("");
   const [generatedClips, setGeneratedClips] = useState([]);
   const [assemblingClips, setAssemblingClips] = useState(false);
+  const [voiceoverText, setVoiceoverText] = useState("");
+  const [voiceoverLanguage, setVoiceoverLanguage] = useState("es");
   const comfyWorkflowRef = useRef(null);
   const [speaking, setSpeaking] = useState(false);
   const fileRef = useRef(null);
@@ -201,7 +203,7 @@ export default function StoryboardBuilder() {
     try {
       const response = await fetch("http://127.0.0.1:4174/api/providers/comfyui/assemble", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ outputs: videos, format })
+        body: JSON.stringify({ outputs: videos, format, voiceoverText: voiceoverText.trim(), voiceoverLanguage })
       });
       if (!response.ok) {
         const problem = await response.json().catch(() => ({}));
@@ -215,7 +217,7 @@ export default function StoryboardBuilder() {
       anchor.download = (project || "ai-shorts-studio").replace(/[^a-z0-9-_]/gi, "-") + "-final.mp4";
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-      setNotice("¡Video final unido y descargado! Se conservó el audio de los clips; donde no había audio se añadió silencio.");
+      setNotice("¡Video final unido y descargado! " + (voiceoverText.trim() ? "Narración " + (voiceoverLanguage === "en" ? "en inglés" : "en español") + " mezclada con el audio de las escenas." : "Se conservó el audio de las escenas; donde no había audio se añadió silencio."));
     } catch (error) {
       setNotice("No se pudo unir el video: " + error.message + " Comprueba que FFmpeg esté instalado y disponible en PATH.");
     } finally {
@@ -461,6 +463,18 @@ export default function StoryboardBuilder() {
         <label className="storyboard-comfy-label">Workflow API JSON
           <textarea rows="5" value={comfyWorkflowText} onChange={event => setComfyWorkflowText(event.target.value)} placeholder='Pega aquí el JSON API exportado desde ComfyUI. El prompt positivo debe contener {{PROMPT}}.' />
         </label>
+        <div className="storyboard-audio-grid">
+          <label> Narración opcional para el video final
+            <textarea rows="3" maxLength="1500" value={voiceoverText} onChange={event => setVoiceoverText(event.target.value)} placeholder="Escribe aquí lo que quieres que diga la voz en off. Déjalo vacío para conservar solo el audio de los clips." />
+          </label>
+          <label>Idioma de la voz
+            <select value={voiceoverLanguage} onChange={event => setVoiceoverLanguage(event.target.value)}>
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <small>La voz se genera con Piper instalado en tu PC. La narración se ajusta a la duración del montaje; el sonido original de los clips baja de volumen para que se entienda mejor.</small>
+        </div>
         <div className="storyboard-comfy-actions">
           <button type="button" onClick={generateStoryboardClips} disabled={comfyBusy || !comfyWorkflowText.trim()}>{comfyBusy ? "Generando escenas..." : "✦ Generar clips de todas las escenas"}</button>
           <button type="button" className="storyboard-secondary" onClick={assembleStoryboardClips} disabled={comfyBusy || assemblingClips || !generatedClips.some(output => output.kind === "videos")}>{assemblingClips ? "Uniendo clips..." : "⇩ Unir clips y descargar MP4"}</button>
@@ -473,7 +487,7 @@ export default function StoryboardBuilder() {
             {output.kind === "videos" ? <video src={output.url} controls preload="metadata" /> : output.kind === "images" ? <img src={output.url} alt={"Resultado de la escena " + output.scene} /> : <a href={output.url} target="_blank" rel="noreferrer">Abrir resultado</a>}
           </div>)}
         </div>}
-        <small>Necesitas ComfyUI encendido y un workflow API de video con sus modelos y nodos instalados. La unión requiere FFmpeg y FFprobe en PATH. Se conserva el audio original de cada clip; si una escena no trae audio, se rellena con silencio. La mezcla de voces, música y efectos añadidos queda para una fase posterior. El workflow de ejemplo de imagen no sirve para generar clips.</small>
+        <small>Necesitas ComfyUI encendido y un workflow API de video con sus modelos y nodos instalados. La unión requiere FFmpeg y FFprobe en PATH. Se conserva el audio original; si una escena no trae audio, se rellena con silencio. Puedes añadir una narración en español o inglés con Piper (requiere instalar Piper y configurar el modelo de voz correspondiente). El workflow de ejemplo de imagen no sirve para generar clips.</small>
       </div>
       <div className="storyboard-actions"><button onClick={renderWithHyperFrames} disabled={renderingHyperFrames}>{renderingHyperFrames ? "Renderizando MP4..." : "✦ Renderizar MP4 con HyperFrames"}</button><button onClick={speaking ? stopDialoguePreview : previewDialogue} className="storyboard-secondary">{speaking ? "Detener voces" : "Escuchar diálogos"}</button><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
