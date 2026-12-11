@@ -69,3 +69,13 @@ Consulta [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) para conocer las integraci
 - Exportación MP4 del recorte original mediante FFmpeg WebAssembly, sin títulos.
 
 **Limitaciones actuales:** todavía no genera escenas animadas desde un prompt de texto, no crea imágenes o personajes con IA, no dispone de subtítulos automáticos ni de varias pistas de video. El render WebM requiere un navegador compatible y el formato vertical/horizontal adapta el encuadre recortando al centro. OpenCode y OmniRoute siguen documentados como integraciones futuras, no como funciones activas.
+
+
+## Controles creativos (v0.3)
+
+- Cinco estilos de entrada para títulos: desvanecer, deslizar, zoom, rebote y máquina de escribir.
+- Posición del título configurable: arriba, centro o abajo.
+- Contorno del texto opcional para mejorar la lectura sobre fondos claros.
+- Los efectos seleccionados se incluyen en el render WebM; el MP4 básico continúa exportando el recorte original sin capas.
+
+La vista previa muestra el estilo general del efecto; la exportación renderiza la animación cuadro a cuadro. La opción máquina de escribir revela el título durante los primeros segundos.
