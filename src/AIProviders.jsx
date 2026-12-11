@@ -63,7 +63,7 @@ export default function AIProviders() {
         <div><span className="step">04</span><div><p className="eyebrow">CENTRO DE INTEGRACIONES</p><h2>Conecta tus IA favoritas</h2></div></div>
         <span className="ai-count">{groups.reduce((total, group) => total + group.items.length, 0)} herramientas catalogadas</span>
       </div>
-      <p className="ai-hub-intro">Explora proveedores con APIs para generar clips animados desde texto o referencias, narraciones de voz, música y guiones. El objetivo es producir videos completos uniendo varias escenas; revisa límites y costos antes de generar.</p>
+      <p className="ai-hub-intro">Explora proveedores con APIs para clips animados 2D/3D, voces, música y guiones. El objetivo es crear historias completas con personajes, diálogos entre ellos, voces diferenciadas, subtítulos y escenas animadas. Revisa límites y costos antes de generar.</p>
       <div className="ai-groups">
         {groups.map(group => <section className="ai-group" key={group.title}>
           <div className="ai-group-title"><h3>{group.title}</h3><p>{group.note}</p></div>
@@ -74,7 +74,7 @@ export default function AIProviders() {
           </div>
         </section>)}
       </div>
-      <div className="ai-hub-notice"><strong>Estado: proveedores identificados; todavía no conectados.</strong><span>La ruta para un video de 60 segundos es: guion → escenas de video generadas (varias solicitudes) → narración TTS → música y subtítulos → montaje MP4. Kling 4.0 anuncia clips de hasta 30 s por generación; otros modelos tienen límites distintos. Para activarlos hay que crear un backend seguro, guardar las claves allí y revisar el costo de cada trabajo. Nunca publiques claves API en GitHub.</span></div>
+      <div className="ai-hub-notice"><strong>Estado: proveedores identificados; todavía no conectados.</strong><span>Objetivo: videos 2D/3D con escenas en movimiento, personajes consistentes y diálogos multi-personaje → voces por personaje y lip-sync cuando el modelo lo soporte → música, subtítulos y montaje MP4. Kling 4.0 anuncia clips de hasta 30 s por generación; otros modelos tienen límites distintos. Para activarlos hay que crear un backend seguro, guardar las claves allí y revisar el costo de cada trabajo. Nunca publiques claves API en GitHub.</span></div>
     </section>
   );
 }
