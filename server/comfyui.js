@@ -42,9 +42,29 @@ export function flattenComfyOutputs(historyEntry, baseUrl = "http://127.0.0.1:81
           subfolder: typeof item.subfolder === "string" ? item.subfolder : "",
           type: typeof item.type === "string" ? item.type : "output"
         });
-        outputs.push({ nodeId, kind, filename: item.filename, url: baseUrl + "/view?" + params.toString() });
+        outputs.push({ nodeId, kind, filename: item.filename, subfolder: typeof item.subfolder === "string" ? item.subfolder : "", type: typeof item.type === "string" ? item.type : "output", url: baseUrl + "/view?" + params.toString() });
       }
     }
   }
   return outputs;
+}
+
+
+export function validateComfyVideoOutputs(outputs) {
+  if (!Array.isArray(outputs) || outputs.length < 1 || outputs.length > 20) {
+    return { ok: false, error: "Selecciona entre 1 y 20 clips de video." };
+  }
+  const safe = [];
+  for (const item of outputs) {
+    if (!item || item.kind !== "videos" ||
+      typeof item.filename !== "string" || !/^[a-zA-Z0-9._ -]{1,180}$/.test(item.filename) ||
+      typeof item.subfolder !== "string" || item.subfolder.length > 240 ||
+      item.subfolder.split(/[\\/]/).some(part => part === "..") ||
+      !/^[a-zA-Z0-9._/-]*$/.test(item.subfolder) ||
+      (item.type !== "output" && item.type !== "temp")) {
+      return { ok: false, error: "La lista contiene un archivo no válido. Solo se aceptan salidas de video de ComfyUI." };
+    }
+    safe.push({ filename: item.filename, subfolder: item.subfolder, type: item.type });
+  }
+  return { ok: true, outputs: safe };
 }
