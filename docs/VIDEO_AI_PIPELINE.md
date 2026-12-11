@@ -49,3 +49,8 @@ Convertir AI Shorts Studio en un flujo de producción que cree videos animados d
 - Runway API: https://docs.dev.runwayml.com/api/
 - fal video APIs: https://fal.ai/video
 - ElevenLabs text-to-speech: https://elevenlabs.io/docs/overview/capabilities/text-to-speech
+
+
+## Estilos 2D/3D, personajes y diálogos
+
+Los requisitos detallados de estilos visuales, guiones con varios personajes, voces diferenciadas, sincronización labial, criterios de aceptación y fases de implementación están en [docs/ANIMATION_AND_DIALOGUE_SPEC.md](./ANIMATION_AND_DIALOGUE_SPEC.md). Esta especificación amplía el pipeline: cada escena debe contener acciones, encuadre, cámara, personajes y turnos de diálogo; el sistema debe generar clips animados reales y no sustituirlos por imágenes fijas con zoom.
