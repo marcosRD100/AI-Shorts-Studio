@@ -1,12 +1,13 @@
 import express from "express";
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile, stat, access, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
+import { validatePiperRequest, buildPiperArgs, isValidWav } from "./piper.js";
 import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -58,6 +59,52 @@ app.get("/api/health", (_req, res) => res.json({
   queue: { running: renderQueue.pending, waiting: renderQueue.size, concurrency: 1 },
   note: "Renderizado procedural desde storyboard; no es generación de video IA."
 }));
+
+app.get("/api/providers/piper/status", async (_req, res) => {
+  const modelPath = process.env.PIPER_MODEL_PATH;
+  const binary = process.env.PIPER_BIN || "piper";
+  if (!modelPath) return res.json({ available: false, provider: "Piper", note: "Configura PIPER_MODEL_PATH con la ruta de un modelo de voz .onnx." });
+  try {
+    await access(modelPath);
+    res.json({ available: true, provider: "Piper", modelConfigured: true, binary, note: "Modelo encontrado. La primera síntesis comprobará que Piper pueda ejecutarse." });
+  } catch {
+    res.json({ available: false, provider: "Piper", modelConfigured: false, note: "No se encontró el modelo indicado en PIPER_MODEL_PATH." });
+  }
+});
+
+app.post("/api/providers/piper/synthesize", async (req, res) => {
+  const checked = validatePiperRequest(req.body);
+  if (!checked.ok) return res.status(400).json({ error: checked.error });
+  const modelPath = process.env.PIPER_MODEL_PATH;
+  if (!modelPath) return res.status(503).json({ error: "Piper no está configurado. Define PIPER_MODEL_PATH en el entorno del servidor y reinícialo." });
+  const tempDir = await mkdtemp(path.join(tmpdir(), "ai-shorts-piper-"));
+  const output = path.join(tempDir, "voice.wav");
+  const binary = process.env.PIPER_BIN || "piper";
+  try {
+    await access(modelPath);
+    await new Promise((resolve, reject) => {
+      const child = spawn(binary, buildPiperArgs(modelPath, output), { windowsHide: true, shell: false, stdio: ["pipe", "ignore", "pipe"] });
+      let stderr = "";
+      const timer = setTimeout(() => child.kill(), 90000);
+      child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2500); });
+      child.on("error", error => { clearTimeout(timer); reject(new Error(error.code === "ENOENT" ? "No se encontró Piper. Instálalo y configura PIPER_BIN si no está en PATH." : error.message)); });
+      child.on("close", code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(stderr || "Piper no pudo generar la voz. Comprueba el modelo y sus archivos de configuración.")); });
+      child.stdin.end(checked.text, "utf8");
+    });
+    const info = await stat(output);
+    if (!info.size || info.size > 30 * 1024 * 1024) throw new Error("El audio generado está vacío o supera el límite de 30 MB.");
+    const wav = await readFile(output);
+    if (!isValidWav(wav)) throw new Error("Piper no produjo un archivo WAV válido.");
+    res.setHeader("Content-Type", "audio/wav");
+    res.setHeader("Content-Disposition", 'attachment; filename="ai-shorts-voice.wav"');
+    res.send(wav);
+  } catch (error) {
+    res.status(503).json({ error: clean(error.message || "No se pudo generar la voz.", 900) });
+  } finally {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {});
+  }
+});
+
 app.get("/api/providers/comfyui/status", async (_req, res) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 1200);
