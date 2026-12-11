@@ -233,7 +233,7 @@ Se añade validación del storyboard en el backend y pruebas automatizadas para 
 ## Ejecución preparada para Windows (v0.11)
 
 - Requisito: Node.js 22.19 o superior.
-- Ejecuta `START-WINDOWS.bat` para instalar dependencias y abrir la interfaz junto al servidor local.
+- Ejecuta `START-WINDOWS.bat` para comprobar Node.js, instalar/actualizar dependencias y abrir la interfaz junto al servidor local.
 - Ejecuta `CHECK-WINDOWS.bat` para lanzar pruebas y compilar.
 - El render usa una cola ligera con un trabajo activo y hasta dos en espera.
 - El endpoint `/api/providers/comfyui/status` detecta una instalación local opcional de ComfyUI en `127.0.0.1:8188`. No descarga modelos ni inicia ComfyUI automáticamente.
