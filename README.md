@@ -178,6 +178,7 @@ El generador por código incluye ahora una escena seleccionable de taxi amarillo
 - Modelo de taxi 3D construido con geometría, cristales, luces, ruedas y rótulo TAXI.
 - Movimiento del vehículo y giro de ruedas durante el render.
 - Versión 2D dibujada en Canvas con movimiento lateral.
+- Campo editable de diálogo/subtítulo que se integra visualmente en el render.
 - Se conserva la escena alternativa de ciudad con personaje caminando.
 - Exportación local WebM a 30 FPS en vertical u horizontal.
 
