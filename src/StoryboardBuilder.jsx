@@ -215,7 +215,7 @@ export default function StoryboardBuilder() {
       anchor.download = (project || "ai-shorts-studio").replace(/[^a-z0-9-_]/gi, "-") + "-final.mp4";
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-      setNotice("¡Video final unido y descargado! El ensamblado conserva video, pero no incluye audio de los clips.");
+      setNotice("¡Video final unido y descargado! Se conservó el audio de los clips; donde no había audio se añadió silencio.");
     } catch (error) {
       setNotice("No se pudo unir el video: " + error.message + " Comprueba que FFmpeg esté instalado y disponible en PATH.");
     } finally {
@@ -473,7 +473,7 @@ export default function StoryboardBuilder() {
             {output.kind === "videos" ? <video src={output.url} controls preload="metadata" /> : output.kind === "images" ? <img src={output.url} alt={"Resultado de la escena " + output.scene} /> : <a href={output.url} target="_blank" rel="noreferrer">Abrir resultado</a>}
           </div>)}
         </div>}
-        <small>Necesitas ComfyUI encendido y un workflow API de video con sus modelos y nodos instalados. La unión requiere FFmpeg en PATH. El MP4 ensamblado se exporta sin audio; las voces, música y mezcla se añadirán en una fase posterior. El workflow de ejemplo de imagen no sirve para generar clips.</small>
+        <small>Necesitas ComfyUI encendido y un workflow API de video con sus modelos y nodos instalados. La unión requiere FFmpeg y FFprobe en PATH. Se conserva el audio original de cada clip; si una escena no trae audio, se rellena con silencio. La mezcla de voces, música y efectos añadidos queda para una fase posterior. El workflow de ejemplo de imagen no sirve para generar clips.</small>
       </div>
       <div className="storyboard-actions"><button onClick={renderWithHyperFrames} disabled={renderingHyperFrames}>{renderingHyperFrames ? "Renderizando MP4..." : "✦ Renderizar MP4 con HyperFrames"}</button><button onClick={speaking ? stopDialoguePreview : previewDialogue} className="storyboard-secondary">{speaking ? "Detener voces" : "Escuchar diálogos"}</button><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
