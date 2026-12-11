@@ -172,6 +172,7 @@ export default function AIProviders() {
         <div className="comfyui-workflow-row">
           <label className="comfyui-file">Importar workflow API JSON<input type="file" accept=".json,application/json" onChange={event => importWorkflow(event.target.files?.[0])} /></label>
           <span>{workflowFileName || "Ningún workflow cargado"}</span>
+          <a href="/workflows/comfyui-basic-image-api.json" download>Descargar workflow de imagen de ejemplo</a>
         </div>
         <label className="comfyui-label">Workflow JSON (debe contener el marcador {"{{PROMPT}}"} en el prompt positivo)</label>
         <textarea rows="5" value={workflowText} onChange={event => setWorkflowText(event.target.value)} placeholder="Pega aquí el JSON exportado desde ComfyUI: Workflow → Export (API)." spellCheck="false" />
