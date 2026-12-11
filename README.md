@@ -8,11 +8,11 @@ Editor de videos cortos de código abierto, diseñado para empezar a trabajar de
 - Importación local de videos.
 - Vista previa y controles de recorte (inicio y final).
 - Exportación del fragmento seleccionado a MP4 con FFmpeg WebAssembly.
-- Reencuadre central real a 720×1280 (9:16) o 1280×720 (16:9) también en la exportación MP4.
+- Reencuadre central real y presets MP4: máxima calidad 1080p (CRF 18), equilibrada 720p (CRF 21) y rápida 720p (CRF 25).
 - Selector de formato de proyecto vertical (9:16) u horizontal (16:9).
 - Procesamiento local en el navegador: los videos no se suben a un servidor de este proyecto.
 
-> Nota: el reencuadre usa el centro de la imagen; todavía no detecta automáticamente rostros ni sigue sujetos en movimiento.
+ > Nota: el reencuadre usa el centro de la imagen; todavía no detecta automáticamente rostros ni sigue sujetos en movimiento. La exportación 1080p no inventa detalle que no exista en el video original y puede consumir más memoria.
 
 ## Ejecutar en Windows
 
