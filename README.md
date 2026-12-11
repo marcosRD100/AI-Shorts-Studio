@@ -163,3 +163,10 @@ La sección **Guiones y storyboard inteligente** permite crear un proyecto, eleg
 El storyboard permite cargar un video de referencia local (hasta 150 MB), previsualizarlo y extraer tres fotogramas representativos (inicio, mitad y final) como JPG. Los fotogramas pueden descargarse para adjuntarlos a un generador compatible y el prompt indica que deben guiar el estilo, la composición y el movimiento. Por privacidad, el video y los fotogramas no se suben a ningún servidor ni se incrustan en el JSON; el proyecto guarda solamente los metadatos del archivo.
 
 **Límite importante:** esta función prepara referencias; no analiza automáticamente el contenido con un modelo ni envía los fotogramas a un motor de generación. La generación de video sigue pendiente de un backend/proveedor real. La guía oficial de ComfyUI documenta un flujo Wan 2.2 5B de texto e imagen a video, pero requiere descargar los modelos y disponer de hardware compatible: https://docs.comfy.org/tutorials/video/wan/wan2_2
+
+
+## Productora autónoma y videos diarios
+
+Se añadió una pantalla de planificación para definir una meta de 1, 2 o 3 videos diarios, horarios, redes sociales y aprobación antes de publicar. Incluye un ejemplo de corto animado sobre un taxi con premisa, dirección visual, cinco escenas y diálogos editables. Consulta [docs/AUTOPILOT_AND_SCHEDULED_PUBLISHING.md](docs/AUTOPILOT_AND_SCHEDULED_PUBLISHING.md).
+
+**Estado honesto:** esta entrega incorpora la interfaz de planificación y el ejemplo de guion, pero no ejecuta todavía generación autónoma ni publicación programada. Para que los trabajos continúen con la página cerrada se necesita un backend persistente, una cola/scheduler, adaptadores reales de generación y OAuth oficial para cada red. La opción de aprobación se muestra como preferencia; no autoriza por sí sola a publicar. No hay garantía de generación gratuita ilimitada ni de dos publicaciones diarias hasta integrar y probar proveedores y permisos.
