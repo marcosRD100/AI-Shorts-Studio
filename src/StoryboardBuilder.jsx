@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./storyboard-builder.css";
 
 const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", transition: "Corte dinámico", seconds: 8 });
@@ -17,7 +17,31 @@ export default function StoryboardBuilder() {
   const [scenes, setScenes] = useState([initialScene()]);
   const [characters, setCharacters] = useState([newCharacter()]);
   const [notice, setNotice] = useState("");
+  const [voiceDirection, setVoiceDirection] = useState("Voces naturales, expresivas y diferentes para cada personaje");
+  const [musicDirection, setMusicDirection] = useState("Música original cinematográfica, volumen bajo bajo los diálogos");
+  const [soundDirection, setSoundDirection] = useState("Efectos ambientales y sonidos sincronizados con las acciones");
+  const [ready, setReady] = useState(false);
   const fileRef = useRef(null);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ai-shorts-studio-storyboard-v2");
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (Array.isArray(data.scenes) && data.scenes.length) {
+          setProject(data.project || "Mi nuevo video"); setTopic(data.topic || "");
+          setStyle(data.visualStyle || styles[0]); setFormat(data.format || looks[0]);
+          setLanguage(data.language || "Español latino"); setMood(data.mood || "");
+          setNegativePrompt(data.negativePrompt || "");
+          setScenes(data.scenes); setCharacters(Array.isArray(data.characters) && data.characters.length ? data.characters : [newCharacter()]);
+          setVoiceDirection(data.voiceDirection || "Voces naturales y expresivas");
+          setMusicDirection(data.musicDirection || "Música original suave");
+          setSoundDirection(data.soundDirection || "Efectos sincronizados");
+          setNotice("Se recuperó tu último proyecto guardado en este navegador.");
+        }
+      }
+    } catch { setNotice("No se pudo recuperar el guardado automático anterior."); }
+    setReady(true);
+  }, []);
   const duration = useMemo(() => scenes.reduce((sum, scene) => sum + Number(scene.seconds || 0), 0), [scenes]);
   const update = (id, field, value) => setScenes(current => current.map(scene => scene.id === id ? { ...scene, [field]: value } : scene));
   const updateCharacter = (id, field, value) => setCharacters(current => current.map(character => character.id === id ? { ...character, [field]: value } : character));
@@ -25,11 +49,17 @@ export default function StoryboardBuilder() {
   const moveScene = (index, direction) => setScenes(current => { const target = index + direction; if (target < 0 || target >= current.length) return current; const next = [...current]; [next[index], next[target]] = [next[target], next[index]]; return next; });
   const duplicateScene = (scene) => setScenes(current => [...current, { ...scene, id: Math.max(0, ...current.map(item => item.id)) + 1, title: scene.title + " (copia)" }]);
   const addCharacter = () => setCharacters(current => [...current, newCharacter(Math.max(0, ...current.map(character => character.id)) + 1)]);
-  const payload = { version: 2, project, topic, visualStyle: style, format, language, mood, negativePrompt, estimatedSeconds: duration, characters, scenes };
+  const payload = { version: 3, project, topic, visualStyle: style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, estimatedSeconds: duration, characters, scenes };
+  useEffect(() => {
+    if (!ready) return;
+    try { localStorage.setItem("ai-shorts-studio-storyboard-v2", JSON.stringify(payload)); }
+    catch { setNotice("No hay espacio disponible para el guardado automático. Descarga el JSON para no perder el proyecto."); }
+  }, [ready, project, topic, style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, duration, characters, scenes]);
   const prompt = useMemo(() => [
     "Crea un video animado original con estas especificaciones.",
     "Proyecto: " + project, "Tema: " + topic, "Estilo visual: " + style, "Formato: " + format,
     "Idioma de voces: " + language, "Tono: " + mood, "Duración objetivo: " + duration + " segundos.",
+    "Dirección de voces: " + voiceDirection, "Música: " + musicDirection, "Diseño sonoro: " + soundDirection,
     "BIBLIA DE PERSONAJES (respeta su diseño y voz en todas las escenas):",
     ...characters.map(character => character.name + "\nApariencia fija: " + character.appearance + "\nPersonalidad: " + character.personality + "\nVoz: " + character.voice),
     "ELEMENTOS QUE DEBES EVITAR: " + negativePrompt,
@@ -47,6 +77,29 @@ export default function StoryboardBuilder() {
     anchor.href = url; anchor.download = "ai-shorts-storyboard.json"; anchor.click();
     URL.revokeObjectURL(url); setNotice("Storyboard descargado en JSON.");
   }
+  function exportSubtitles() {
+    let cursor = 0;
+    const stamp = seconds => {
+      const ms = Math.max(0, Math.round(seconds * 1000));
+      const h = String(Math.floor(ms / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+      const milli = String(ms % 1000).padStart(3, "0");
+      return h + ":" + m + ":" + s + "," + milli;
+    };
+    const entries = scenes.filter(scene => String(scene.dialogue || "").trim()).map((scene, index) => {
+      const start = cursor; const end = cursor + Number(scene.seconds || 1); cursor = end;
+      return (index + 1) + "\\n" + stamp(start) + " --> " + stamp(end) + "\\n" + (scene.speaker ? scene.speaker + ": " : "") + scene.dialogue.trim();
+    });
+    const blob = new Blob([entries.join("\\n\\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = "subtitulos-ai-shorts.srt"; anchor.click(); URL.revokeObjectURL(url);
+    setNotice("Subtítulos SRT descargados. Revisa los tiempos y ajústalos al audio final.");
+  }
+  function clearSavedProject() {
+    try { localStorage.removeItem("ai-shorts-studio-storyboard-v2"); setNotice("Guardado automático eliminado de este navegador."); }
+    catch { setNotice("No se pudo eliminar el guardado local."); }
+  }
   function loadProject(file) {
     if (!file) return;
     const reader = new FileReader();
@@ -55,6 +108,7 @@ export default function StoryboardBuilder() {
         const data = JSON.parse(String(reader.result));
         if (!Array.isArray(data.scenes) || !data.scenes.length) throw new Error("El archivo no contiene escenas válidas.");
         setProject(data.project || "Proyecto importado"); setTopic(data.topic || ""); setStyle(data.visualStyle || styles[0]); setFormat(data.format || looks[0]); setLanguage(data.language || "Español latino"); setMood(data.mood || ""); setNegativePrompt(data.negativePrompt || "");
+        setVoiceDirection(data.voiceDirection || "Voces naturales y expresivas"); setMusicDirection(data.musicDirection || "Música original suave"); setSoundDirection(data.soundDirection || "Efectos sincronizados");
         setScenes(data.scenes.map((scene, index) => ({ ...initialScene(index + 1), ...scene, id: Number(scene.id) || index + 1 })));
         setCharacters(Array.isArray(data.characters) && data.characters.length ? data.characters : [newCharacter()]);
         setNotice("Proyecto cargado correctamente.");
@@ -87,7 +141,12 @@ export default function StoryboardBuilder() {
           <label>Tipo de voz<input value={character.voice} onChange={e => updateCharacter(character.id, "voice", e.target.value)} /></label>
         </article>)}
       </div>
-      <div className="storyboard-project-grid storyboard-negative"><label>Elementos que debe evitar el generador<textarea rows="2" value={negativePrompt} onChange={e => setNegativePrompt(e.target.value)} /></label></div>
+      <div className="storyboard-project-grid storyboard-audio-grid">
+        <label>Dirección de voces<input value={voiceDirection} onChange={e => setVoiceDirection(e.target.value)} /></label>
+        <label>Música de fondo<input value={musicDirection} onChange={e => setMusicDirection(e.target.value)} /></label>
+        <label>Diseño de sonido<input value={soundDirection} onChange={e => setSoundDirection(e.target.value)} /></label>
+        <label>Elementos que debe evitar el generador<textarea rows="2" value={negativePrompt} onChange={e => setNegativePrompt(e.target.value)} /></label>
+      </div>
       <div className="storyboard-scene-heading"><strong>Escenas y diálogos</strong><button onClick={addScene}>＋ Añadir escena</button></div>
       <div className="storyboard-scenes">
         {scenes.map((scene, index) => <article className="storyboard-scene" key={scene.id}>
@@ -103,7 +162,7 @@ export default function StoryboardBuilder() {
           </div>
         </article>)}
       </div>
-      <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
+      <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
       <details className="storyboard-preview"><summary>Ver prompt preparado</summary><pre>{prompt}</pre></details>
       <p className="storyboard-disclaimer">Esta herramienta crea guiones y prompts exportables. Todavía no genera video ni voces por sí sola; para eso se necesita conectar un proveedor compatible.</p>
