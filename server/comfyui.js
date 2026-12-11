@@ -68,3 +68,28 @@ export function validateComfyVideoOutputs(outputs) {
   }
   return { ok: true, outputs: safe };
 }
+
+
+export function buildConcatFilter(audioTracks, durations, width, height) {
+  if (!Array.isArray(audioTracks) || !Array.isArray(durations) || audioTracks.length < 1 ||
+      audioTracks.length !== durations.length || audioTracks.length > 20 ||
+      ![1080, 1920].includes(width) || ![1080, 1920].includes(height)) {
+    throw new Error("Parámetros de montaje no válidos.");
+  }
+  const filters = [];
+  for (let index = 0; index < audioTracks.length; index += 1) {
+    const duration = Number(durations[index]);
+    if (!Number.isFinite(duration) || duration <= 0 || duration > 600) {
+      throw new Error("Duración de clip no válida.");
+    }
+    filters.push(`[${index}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v${index}]`);
+    if (audioTracks[index]) {
+      filters.push(`[${index}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=duration=${duration.toFixed(3)},asetpts=PTS-STARTPTS[a${index}]`);
+    } else {
+      filters.push(`anullsrc=r=48000:cl=stereo,atrim=duration=${duration.toFixed(3)},asetpts=PTS-STARTPTS[a${index}]`);
+    }
+  }
+  const inputs = audioTracks.map((_, index) => `[v${index}][a${index}]`).join("");
+  filters.push(inputs + `concat=n=${audioTracks.length}:v=1:a=1[outv][outa]`);
+  return filters.join(";");
+}
