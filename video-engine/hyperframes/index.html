@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"
+  data-composition-id="ai-shorts-starter"
+  data-width="1080"
+  data-height="1920"
+  data-fps="30"
+  data-duration="10">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Shorts Studio — HyperFrames Starter</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #080d18; color: #fff; font-family: Inter, Arial, sans-serif; }
+    .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: radial-gradient(ellipse at 50% 34%, #284c70 0%, #14243b 38%, #080d18 78%); }
+    .glow { position: absolute; width: 850px; height: 850px; left: 115px; top: 300px; border-radius: 50%; background: #34c7d5; filter: blur(150px); opacity: .16; animation: breathe 5s ease-in-out infinite alternate; }
+    .grid { position: absolute; inset: 0; opacity: .12; background-image: linear-gradient(#9ad9ed 1px, transparent 1px), linear-gradient(90deg, #9ad9ed 1px, transparent 1px); background-size: 90px 90px; transform: perspective(700px) rotateX(58deg) scale(1.8); transform-origin: 50% 100%; }
+    .eyebrow { position: absolute; top: 520px; width: 100%; text-align: center; color: #70e4e8; font-size: 28px; letter-spacing: 12px; font-weight: 700; opacity: 0; animation: rise .8s .25s forwards; }
+    h1 { position: absolute; top: 650px; left: 80px; width: 920px; margin: 0; text-align: center; font-size: 112px; line-height: 1.02; letter-spacing: -5px; font-weight: 900; opacity: 0; animation: rise 1s .7s forwards; }
+    h1 span { color: #70e4e8; }
+    .subtitle { position: absolute; top: 940px; left: 130px; width: 820px; text-align: center; color: #c7d6e7; font-size: 38px; line-height: 1.35; opacity: 0; animation: rise .9s 1.35s forwards; }
+    .orb { position: absolute; width: 250px; height: 250px; left: 415px; top: 1170px; border-radius: 50%; background: linear-gradient(135deg, #70e4e8, #5176df 55%, #a26ce2); box-shadow: 0 0 100px #48cbd977; animation: float 4s ease-in-out infinite; }
+    .orb:after { content: ""; position: absolute; inset: 32px; border: 3px solid #ffffff88; border-radius: 50%; }
+    .footer { position: absolute; bottom: 130px; width: 100%; text-align: center; color: #8da8c4; font-size: 24px; letter-spacing: 5px; opacity: 0; animation: rise .8s 2s forwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(55px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes breathe { to { transform: scale(1.2); opacity: .28; } }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-35px) rotate(8deg); } }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="glow"></div><div class="grid"></div>
+    <div class="eyebrow">CREATIVIDAD SIN LÍMITES</div>
+    <h1>AI SHORTS<br/><span>STUDIO</span></h1>
+    <p class="subtitle">De una idea a una historia en movimiento.</p>
+    <div class="orb"></div>
+    <div class="footer">GUION · ANIMACIÓN · RENDER</div>
+  </main>
+</body>
+</html>
