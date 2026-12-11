@@ -1,7 +1,7 @@
 {
   "name": "ai-shorts-studio",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -14,7 +14,8 @@
     "video:browser": "hyperframes browser ensure",
     "video:doctor": "hyperframes doctor",
     "server": "node server/index.js",
-    "dev:full": "concurrently -k \"npm:server\" \"npm:dev\""
+    "dev:full": "concurrently -k \"npm:server\" \"npm:dev\"",
+    "test": "node --test"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
