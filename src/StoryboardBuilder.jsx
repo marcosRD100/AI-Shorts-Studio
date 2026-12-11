@@ -21,7 +21,13 @@ export default function StoryboardBuilder() {
   const [musicDirection, setMusicDirection] = useState("Música original cinematográfica, volumen bajo bajo los diálogos");
   const [soundDirection, setSoundDirection] = useState("Efectos ambientales y sonidos sincronizados con las acciones");
   const [ready, setReady] = useState(false);
+  const [referenceVideo, setReferenceVideo] = useState(null);
+  const [referenceUrl, setReferenceUrl] = useState("");
+  const [referenceFrames, setReferenceFrames] = useState([]);
+  const [extractingFrames, setExtractingFrames] = useState(false);
   const fileRef = useRef(null);
+  const referenceInputRef = useRef(null);
+  const referencePlayerRef = useRef(null);
   useEffect(() => {
     try {
       const saved = localStorage.getItem("ai-shorts-studio-storyboard-v2");
@@ -43,13 +49,59 @@ export default function StoryboardBuilder() {
     setReady(true);
   }, []);
   const duration = useMemo(() => scenes.reduce((sum, scene) => sum + Number(scene.seconds || 0), 0), [scenes]);
+  useEffect(() => () => { if (referenceUrl) URL.revokeObjectURL(referenceUrl); }, [referenceUrl]);
+  function chooseReferenceVideo(file) {
+    if (!file) return;
+    if (!file.type.startsWith("video/")) { setNotice("Selecciona un archivo de video."); return; }
+    if (file.size > 150 * 1024 * 1024) { setNotice("El video de referencia debe pesar 150 MB o menos."); return; }
+    const url = URL.createObjectURL(file);
+    setReferenceUrl(url);
+    setReferenceVideo({ name: file.name, size: file.size, type: file.type });
+    setReferenceFrames([]);
+    setNotice("Video de referencia cargado. Extrae fotogramas para estudiar su estilo visual.");
+  }
+  async function extractReferenceFrames() {
+    const video = referencePlayerRef.current;
+    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) { setNotice("Espera a que termine de cargar el video."); return; }
+    setExtractingFrames(true);
+    try {
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 640 / (video.videoWidth || 640));
+      canvas.width = Math.max(1, Math.round((video.videoWidth || 640) * scale));
+      canvas.height = Math.max(1, Math.round((video.videoHeight || 360) * scale));
+      const ctx = canvas.getContext("2d");
+      const points = [0.12, 0.5, 0.88].map(ratio => Math.min(Math.max(0, video.duration - 0.15), video.duration * ratio));
+      const frames = [];
+      for (let index = 0; index < points.length; index += 1) {
+        video.currentTime = points[index];
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Tiempo agotado al leer un fotograma.")), 10000);
+          video.addEventListener("seeked", () => { clearTimeout(timer); resolve(); }, { once: true });
+        });
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        frames.push({ label: ["Inicio", "Mitad", "Final"][index], time: points[index], dataUrl: canvas.toDataURL("image/jpeg", 0.86) });
+      }
+      setReferenceFrames(frames);
+      setNotice("Se extrajeron 3 fotogramas. Descárgalos y adjúntalos como referencias visuales al motor de video que uses.");
+    } catch (error) {
+      setNotice("No se pudieron extraer los fotogramas: " + error.message);
+    } finally {
+      setExtractingFrames(false);
+    }
+  }
+  function downloadReferenceFrame(frame, index) {
+    const anchor = document.createElement("a");
+    anchor.href = frame.dataUrl;
+    anchor.download = "referencia-estilo-" + (index + 1) + ".jpg";
+    anchor.click();
+  }
   const update = (id, field, value) => setScenes(current => current.map(scene => scene.id === id ? { ...scene, [field]: value } : scene));
   const updateCharacter = (id, field, value) => setCharacters(current => current.map(character => character.id === id ? { ...character, [field]: value } : character));
   const addScene = () => setScenes(current => [...current, { ...initialScene(Math.max(0, ...current.map(scene => scene.id)) + 1), title: "Escena " + (current.length + 1), setting: "", action: "", dialogue: "", speaker: "Narrador" }]);
   const moveScene = (index, direction) => setScenes(current => { const target = index + direction; if (target < 0 || target >= current.length) return current; const next = [...current]; [next[index], next[target]] = [next[target], next[index]]; return next; });
   const duplicateScene = (scene) => setScenes(current => [...current, { ...scene, id: Math.max(0, ...current.map(item => item.id)) + 1, title: scene.title + " (copia)" }]);
   const addCharacter = () => setCharacters(current => [...current, newCharacter(Math.max(0, ...current.map(character => character.id)) + 1)]);
-  const payload = { version: 3, project, topic, visualStyle: style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, estimatedSeconds: duration, characters, scenes };
+  const payload = { version: 4, project, topic, visualStyle: style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, estimatedSeconds: duration, referenceVideo: referenceVideo ? { name: referenceVideo.name, size: referenceVideo.size, type: referenceVideo.type, extractedFrames: referenceFrames.length } : null, characters, scenes };
   useEffect(() => {
     if (!ready) return;
     try { localStorage.setItem("ai-shorts-studio-storyboard-v2", JSON.stringify(payload)); }
@@ -59,13 +111,14 @@ export default function StoryboardBuilder() {
     "Crea un video animado original con estas especificaciones.",
     "Proyecto: " + project, "Tema: " + topic, "Estilo visual: " + style, "Formato: " + format,
     "Idioma de voces: " + language, "Tono: " + mood, "Duración objetivo: " + duration + " segundos.",
+    referenceVideo ? "VIDEO DE REFERENCIA: " + referenceVideo.name + ". Usa los fotogramas de referencia extraídos para orientar paleta, diseño, composición, ritmo y tipo de movimiento. Los archivos de fotogramas deben adjuntarse por separado al motor de generación; no están incrustados en este texto." : "No se adjuntó video de referencia.",
     "Dirección de voces: " + voiceDirection, "Música: " + musicDirection, "Diseño sonoro: " + soundDirection,
     "BIBLIA DE PERSONAJES (respeta su diseño y voz en todas las escenas):",
     ...characters.map(character => character.name + "\nApariencia fija: " + character.appearance + "\nPersonalidad: " + character.personality + "\nVoz: " + character.voice),
     "ELEMENTOS QUE DEBES EVITAR: " + negativePrompt,
     "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Respeta cada salto de línea como una intervención separada; divide frases largas en subtítulos breves y sincronizados. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
     ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nObjetivo: " + scene.title + "\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nTransición: " + scene.transition + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
-  ].join("\n\n"), [project, topic, style, format, language, mood, duration, voiceDirection, musicDirection, soundDirection, characters, negativePrompt, scenes]);
+  ].join("\n\n"), [project, topic, style, format, language, mood, duration, voiceDirection, musicDirection, soundDirection, characters, negativePrompt, scenes, referenceVideo, referenceFrames.length]);
   async function copyPrompt() {
     try { await navigator.clipboard.writeText(prompt); setNotice("Prompt copiado."); }
     catch { setNotice("No se pudo copiar automáticamente. Selecciona y copia el texto."); }
@@ -172,6 +225,16 @@ export default function StoryboardBuilder() {
         <span className="storyboard-total">{scenes.length} escenas · {duration} s</span>
       </div>
       <p className="storyboard-intro">Organiza historias, personajes, diálogos y movimientos de cámara. Guarda tu proyecto y continúa editándolo cuando quieras.</p>
+      <div className="storyboard-reference">
+        <div className="storyboard-reference-head"><div><strong>Video de referencia visual</strong><p>Sube el video que quieres tomar como guía. El estudio puede extraer tres fotogramas para que los adjuntes como referencias en un generador compatible.</p></div><button type="button" onClick={() => referenceInputRef.current?.click()}>＋ Subir referencia</button></div>
+        <input ref={referenceInputRef} type="file" accept="video/*" hidden onChange={event => chooseReferenceVideo(event.target.files?.[0])} />
+        {referenceUrl && <div className="storyboard-reference-body">
+          <video ref={referencePlayerRef} src={referenceUrl} controls onLoadedMetadata={() => setNotice("Referencia lista: " + referenceVideo?.name)} />
+          <div className="storyboard-reference-meta"><span>{referenceVideo?.name}</span><button type="button" disabled={extractingFrames} onClick={extractReferenceFrames}>{extractingFrames ? "Extrayendo..." : "Extraer 3 fotogramas"}</button></div>
+          {referenceFrames.length > 0 && <div className="storyboard-reference-frames">{referenceFrames.map((frame, index) => <div key={frame.label}><img src={frame.dataUrl} alt={"Fotograma de referencia: " + frame.label} /><span>{frame.label}</span><button type="button" onClick={() => downloadReferenceFrame(frame, index)}>Descargar JPG</button></div>)}</div>}
+        </div>}
+        <small>El video y los fotogramas se procesan en tu navegador. No se envían a un servidor ni se guardan dentro del JSON del proyecto.</small>
+      </div>
       <div className="storyboard-project-grid">
         <label>Nombre del proyecto<input value={project} onChange={e => setProject(e.target.value)} /></label>
         <label>Tema del video<input value={topic} onChange={e => setTopic(e.target.value)} /></label>
@@ -214,7 +277,7 @@ export default function StoryboardBuilder() {
       <div className="storyboard-actions"><button onClick={copyPrompt}>Copiar prompt completo</button><button className="storyboard-secondary" onClick={downloadProject}>Descargar proyecto JSON</button><button className="storyboard-secondary" onClick={() => fileRef.current?.click()}>Abrir proyecto JSON</button><button className="storyboard-secondary" onClick={downloadDialogueScript}>Descargar guion TXT</button><button className="storyboard-secondary" onClick={exportSubtitles}>Exportar subtítulos SRT</button><button className="storyboard-secondary" onClick={clearSavedProject}>Borrar guardado local</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { loadProject(e.target.files?.[0]); e.target.value = ""; }} /></div>
       {notice && <p className="storyboard-notice" role="status">{notice}</p>}
       <details className="storyboard-preview"><summary>Ver prompt preparado</summary><pre>{prompt}</pre></details>
-      <p className="storyboard-disclaimer">Esta herramienta crea guiones y prompts exportables. Todavía no genera video ni voces por sí sola; para eso se necesita conectar un proveedor compatible.</p>
+      <p className="storyboard-disclaimer">Esta herramienta prepara guiones y referencias visuales. Todavía no envía fotogramas a un motor ni genera video o voces por sí sola; hace falta conectar y configurar un servidor de generación compatible.</p>
     </section>
   );
 }
