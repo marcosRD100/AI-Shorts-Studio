@@ -273,3 +273,8 @@ El panel de storyboard ahora puede importar un workflow API de video de ComfyUI,
 - La unión usa el ejecutable `ffmpeg` disponible en PATH y reescala los clips a 1080×1920 o 1920×1080 a 30 fps.
 - La primera versión de ensamblado conserva el video pero omite el audio. La mezcla de voces, música y efectos queda pendiente.
 - El workflow de ejemplo incluido genera imágenes, no video.
+
+
+### Audio durante el ensamblado (v0.15)
+
+El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de cada clip y lo normaliza a AAC estéreo de 48 kHz. Si un clip no incluye audio, se agrega silencio durante su duración para mantener la sincronización. Instala una distribución completa de FFmpeg que incluya tanto `ffmpeg` como `ffprobe`, ambos disponibles en PATH. Esto conserva el sonido incluido en los clips, pero todavía no crea narración, doblaje, música ni mezcla independiente.
