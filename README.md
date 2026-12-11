@@ -92,3 +92,16 @@ La aplicación incorpora un catálogo organizado de servicios y modelos para:
 - Infraestructura: OmniRoute, fal.ai, Together AI, Fireworks AI y Cloudflare Workers AI. OpenCode es una herramienta de desarrollo, no un generador de videos.
 
 **Importante:** el catálogo contiene enlaces oficiales; no significa que esas APIs ya estén conectadas. Para ejecutar generaciones desde el editor hace falta implementar adaptadores por proveedor y un backend seguro que guarde las claves API. Los servicios pueden tener límites, requisitos de edad/cuenta, listas de espera o costos.
+
+
+## Creador de videos animados desde imágenes (v0.5)
+
+El editor incluye un módulo local para crear videos animados a partir de hasta 20 imágenes:
+- Movimiento Ken Burns (zoom cinematográfico), paneo lateral, zoom suave o imagen fija.
+- Transiciones de fundido cruzado, deslizamiento o corte.
+- Título y subtítulo superpuestos.
+- Duración configurable de 2 a 8 segundos por imagen.
+- Formatos vertical 9:16 y horizontal 16:9.
+- Exportación WebM a 30 FPS con Canvas y MediaRecorder, sin enviar imágenes a un servidor.
+
+Este módulo crea una secuencia animada real desde imágenes. No es generación de escenas nuevas por IA. La generación IA de video desde texto o imagen requiere un proveedor externo y credenciales seguras; por ejemplo, Google documenta generación de video Veo en su plataforma Gemini y Runway documenta tareas de generación asíncronas. Esos servicios pueden tener costos y límites, y no están conectados automáticamente por este módulo.
