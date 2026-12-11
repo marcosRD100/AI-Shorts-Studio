@@ -1,15 +1,17 @@
 import express from "express";
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
+import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
 const port = Number(process.env.PORT || 4174);
+const renderQueue = new PQueue({ concurrency: 1 });
 const allowedOrigin = process.env.STUDIO_ORIGIN || "http://localhost:5173";
 app.use(express.json({ limit: "2mb" }));
 app.use((req, res, next) => {
@@ -48,11 +50,33 @@ function composition(data) {
 </style></head><body><main class="stage" data-composition-id="storyboard-render" data-width="${format[0]}" data-height="${format[1]}" data-fps="30" data-duration="${total}">${cards}</main></body></html>`;
 }
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, engine: "HyperFrames", mode: "local", note: "Renderizado procedural desde storyboard; no es generación de video IA." }));
+app.get("/api/health", (_req, res) => res.json({
+  ok: true,
+  engine: "HyperFrames",
+  mode: "local",
+  queue: { running: renderQueue.pending, waiting: renderQueue.size, concurrency: 1 },
+  note: "Renderizado procedural desde storyboard; no es generación de video IA."
+}));
+app.get("/api/providers/comfyui/status", async (_req, res) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 1200);
+  try {
+    const response = await fetch("http://127.0.0.1:8188/system_stats", { signal: controller.signal });
+    if (!response.ok) throw new Error("ComfyUI respondió con HTTP " + response.status);
+    const data = await response.json();
+    res.json({ available: true, provider: "ComfyUI", endpoint: "http://127.0.0.1:8188", devices: Array.isArray(data.devices) ? data.devices.length : null });
+  } catch {
+    res.json({ available: false, provider: "ComfyUI", endpoint: "http://127.0.0.1:8188", note: "ComfyUI no está iniciado. Es opcional y no se instala con npm install." });
+  } finally {
+    clearTimeout(timeout);
+  }
+});
 app.post("/api/render", async (req, res) => {
   const checked = validateStoryboard(req.body);
   if (!checked.ok) return res.status(400).json({ error: checked.error });
   const data = checked.data;
+  if (renderQueue.size >= 2) return res.status(429).json({ error: "La cola está llena. Espera a que termine un render." });
+  await renderQueue.add(async () => {
   const id = crypto.randomUUID();
   const workDir = await mkdtemp(path.join(tmpdir(), "ai-shorts-hf-"));
   const outputDir = path.join(root, "renders");
@@ -69,8 +93,8 @@ app.post("/api/render", async (req, res) => {
       child.on("error", reject);
       child.on("close", code => code === 0 ? resolve() : reject(new Error(stderr || `HyperFrames terminó con código ${code}`)));
     });
-    const stat = await import("node:fs/promises").then(fs => fs.stat(output));
-    if (!stat.size) throw new Error("HyperFrames no generó un MP4 válido.");
+    const fileInfo = await stat(output);
+    if (!fileInfo.size) throw new Error("HyperFrames no generó un MP4 válido.");
     res.download(output, `${clean(data.project || "ai-shorts", 60).replace(/[^a-z0-9-_]/gi, "-")}.mp4`, async () => {
       await rm(output, { force: true }).catch(() => {});
       await rm(workDir, { recursive: true, force: true }).catch(() => {});
@@ -80,5 +104,6 @@ app.post("/api/render", async (req, res) => {
     await rm(workDir, { recursive: true, force: true }).catch(() => {});
     res.status(500).json({ error: `No se pudo renderizar. Comprueba Node, FFmpeg, HyperFrames y ejecuta npm run video:doctor. ${clean(error.message, 900)}` });
   }
+  });
 });
 app.listen(port, "127.0.0.1", () => console.log(`AI Shorts Studio local renderer: http://127.0.0.1:${port}`));
