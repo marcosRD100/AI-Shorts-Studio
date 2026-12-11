@@ -24,16 +24,16 @@ export default function AIOrchestrator() {
   const plan = useMemo(() => {
     const lines = [
       "AI SHORTS STUDIO — PLAN DE TRABAJO MULTI-IA",
-      "Modo: " + (mode === "auto" ? "Asignación automática por especialidad" : "Asignación manual"),
+      "Modo: " + (mode === "auto" ? "Preselección recomendada por especialidad" : "Asignación manual"),
       "Máximo de tareas simultáneas: " + parallel,
       "Solicitud: " + (brief.trim() || "Pendiente de describir"),
       "",
-      ...activeRoles.map((role, index) => (index + 1) + ". " + role.title + " — " + assignments[role.id] + "\\n   Tarea: " + role.task),
+      ...activeRoles.map((role, index) => (index + 1) + ". " + role.title + " — " + assignments[role.id] + "\n   Tarea: " + role.task),
       "",
       "Regla de coordinación: cada especialista trabaja solo en su entregable; las tareas independientes pueden ejecutarse en paralelo. El editor espera los recursos necesarios y el control de calidad revisa el resultado antes de exportar.",
       "Estado: este plan organiza el trabajo, pero la ejecución automática requiere conectar las APIs y el backend seguro de cada proveedor."
     ];
-    return lines.join("\\n");
+    return lines.join("\n");
   }, [mode, parallel, brief, assignments, activeRoles]);
 
   async function copyPlan() {
@@ -49,12 +49,12 @@ export default function AIOrchestrator() {
   return (
     <section className="orchestrator-panel panel" id="ai-orchestrator">
       <div className="orchestrator-heading">
-        <div><span className="step">08</span><div><p className="eyebrow">ORQUESTADOR MULTI-IA</p><h2>Un equipo de IA trabajando en conjunto</h2></div></div>
+        <div><span className="step">08</span><div><p className="eyebrow">ORQUESTADOR MULTI-IA</p><h2>Configura tu equipo de IA</h2></div></div>
         <span className="orchestrator-pill">Distribución por especialidad</span>
       </div>
       <p className="orchestrator-intro">Organiza cada solicitud como un equipo de producción: una IA escribe, otra diseña, otra genera video, otras trabajan el audio y una revisa el resultado. Las tareas independientes se pueden programar en paralelo.</p>
       <div className="orchestrator-controls">
-        <label>Modo de asignación<select value={mode} onChange={event => setMode(event.target.value)}><option value="auto">Automático · elegir la IA recomendada por tarea</option><option value="manual">Manual · elegir cada IA</option></select></label>
+        <label>Modo de asignación<select value={mode} onChange={event => setMode(event.target.value)}><option value="auto">Recomendado · selección inicial por especialidad</option><option value="manual">Manual · elegir cada IA</option></select></label>
         <label>Máximo de tareas en paralelo <strong>{parallel}</strong><input type="range" min="1" max="8" value={parallel} onChange={event => setParallel(Number(event.target.value))} /></label>
       </div>
       <label className="orchestrator-brief">¿Qué quieres crear?<textarea value={brief} onChange={event => setBrief(event.target.value)} placeholder="Ej.: Un corto animado 3D de aventura, con dos personajes, diálogos en español y formato vertical..." rows="3" /></label>
