@@ -36,9 +36,13 @@ const groups = [
     ["Stable Audio", "Audio y efectos generativos", "https://stableaudio.com/"],
     ["Mubert", "Música para creadores", "https://mubert.com/"]
   ]},
-  { title: "Guiones, ideas y modelos de texto", note: "Para escribir guiones, resumir, traducir y preparar prompts.", items: [
-    ["OpenAI", "Modelos de texto", "https://platform.openai.com/"],
-    ["Anthropic Claude", "Modelos de texto y razonamiento", "https://www.anthropic.com/"],
+  { title: "Asistentes creativos: Claude y ChatGPT", note: "Abre las versiones normales para crear ideas, guiones, personajes, diálogos, storyboards y prompts. No son motores de renderizado de video.", items: [
+    ["Claude (versión normal)", "Asistente para guiones, escenas, diálogos y prompts", "https://claude.ai/"],
+    ["ChatGPT (versión normal)", "Asistente para ideas, guiones, storyboard y prompts", "https://chatgpt.com/"]
+  ]},
+  { title: "APIs de modelos de texto", note: "Conexiones para integrar asistentes dentro de AI Shorts Studio. Requieren claves API y backend seguro.", items: [
+    ["OpenAI API", "Integración programática de modelos de texto", "https://platform.openai.com/"],
+    ["Anthropic Claude API", "Integración programática de Claude", "https://console.anthropic.com/"],
     ["Google Gemini", "Modelos multimodales", "https://ai.google.dev/"],
     ["Mistral", "Modelos de texto", "https://mistral.ai/"],
     ["Groq", "Inferencia de modelos", "https://groq.com/"],
@@ -63,7 +67,7 @@ export default function AIProviders() {
         <div><span className="step">04</span><div><p className="eyebrow">CENTRO DE INTEGRACIONES</p><h2>Conecta tus IA favoritas</h2></div></div>
         <span className="ai-count">{groups.reduce((total, group) => total + group.items.length, 0)} herramientas catalogadas</span>
       </div>
-      <p className="ai-hub-intro">Explora proveedores con APIs para clips animados 2D/3D, voces, música y guiones. El objetivo es crear historias completas con personajes, diálogos entre ellos, voces diferenciadas, subtítulos y escenas animadas. Revisa límites y costos antes de generar.</p>
+      <p className="ai-hub-intro">Usa Claude y ChatGPT normales como asistentes creativos para desarrollar ideas, guiones, personajes, diálogos, storyboards y prompts. También explora motores especializados para generar clips 2D/3D, voces y música. Los asistentes de texto no renderizan videos por sí solos.</p>
       <div className="ai-groups">
         {groups.map(group => <section className="ai-group" key={group.title}>
           <div className="ai-group-title"><h3>{group.title}</h3><p>{group.note}</p></div>
@@ -74,7 +78,7 @@ export default function AIProviders() {
           </div>
         </section>)}
       </div>
-      <div className="ai-hub-notice"><strong>Estado: proveedores identificados; todavía no conectados.</strong><span>Objetivo: videos 2D/3D con escenas en movimiento, personajes consistentes y diálogos multi-personaje → voces por personaje y lip-sync cuando el modelo lo soporte → música, subtítulos y montaje MP4. Kling 4.0 anuncia clips de hasta 30 s por generación; otros modelos tienen límites distintos. Para activarlos hay que crear un backend seguro, guardar las claves allí y revisar el costo de cada trabajo. Nunca publiques claves API en GitHub.</span></div>
+      <div className="ai-hub-notice"><strong>Estado: accesos web añadidos; las APIs aún no están conectadas.</strong><span>Claude y ChatGPT abren sus sitios oficiales en otra pestaña para usarlos normalmente. Para llamarlos desde dentro de esta aplicación se necesita integrar sus APIs en un backend y configurar claves privadas. Para generar el archivo de video se necesita además un motor de video (por ejemplo Veo, Runway o Kling). Los asistentes de texto ayudan a planificar y escribir, pero no sustituyen ese motor. Revisa límites y posibles costos; nunca publiques claves API en GitHub.</span></div>
     </section>
   );
 }
