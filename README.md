@@ -79,3 +79,16 @@ Consulta [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) para conocer las integraci
 - Los efectos seleccionados se incluyen en el render WebM; el MP4 básico continúa exportando el recorte original sin capas.
 
 La vista previa muestra el estilo general del efecto; la exportación renderiza la animación cuadro a cuadro. La opción máquina de escribir revela el título durante los primeros segundos.
+
+
+## Centro de integraciones IA (v0.4)
+
+La aplicación incorpora un catálogo organizado de servicios y modelos para:
+- Generación de video e imagen a video: Veo, Runway, Kling, Luma, Pika, Hailuo, Firefly y otros.
+- Imágenes y personajes: FLUX, Stability AI, Midjourney, Ideogram, Leonardo, Recraft, Replicate y Hugging Face.
+- Voz y transcripción: ElevenLabs, Cartesia, PlayHT, Deepgram, AssemblyAI y Whisper.
+- Música y efectos: Suno, Udio, Stable Audio y Mubert.
+- Guiones y modelos de texto: OpenAI, Claude, Gemini, Mistral, Groq, Cohere, DeepSeek y OpenRouter.
+- Infraestructura: OmniRoute, fal.ai, Together AI, Fireworks AI y Cloudflare Workers AI. OpenCode es una herramienta de desarrollo, no un generador de videos.
+
+**Importante:** el catálogo contiene enlaces oficiales; no significa que esas APIs ya estén conectadas. Para ejecutar generaciones desde el editor hace falta implementar adaptadores por proveedor y un backend seguro que guarde las claves API. Los servicios pueden tener límites, requisitos de edad/cuenta, listas de espera o costos.
