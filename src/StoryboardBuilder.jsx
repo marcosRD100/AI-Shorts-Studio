@@ -63,7 +63,7 @@ export default function StoryboardBuilder() {
     "BIBLIA DE PERSONAJES (respeta su diseño y voz en todas las escenas):",
     ...characters.map(character => character.name + "\nApariencia fija: " + character.appearance + "\nPersonalidad: " + character.personality + "\nVoz: " + character.voice),
     "ELEMENTOS QUE DEBES EVITAR: " + negativePrompt,
-    "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
+    "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Respeta cada salto de línea como una intervención separada; divide frases largas en subtítulos breves y sincronizados. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
     ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nObjetivo: " + scene.title + "\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nTransición: " + scene.transition + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
   ].join("\n\n"), [project, topic, style, format, language, mood, duration, characters, negativePrompt, scenes]);
   async function copyPrompt() {
@@ -89,15 +89,33 @@ export default function StoryboardBuilder() {
     };
     const entries = [];
     scenes.forEach(scene => {
-      const start = cursor; const end = cursor + Number(scene.seconds || 1); cursor = end;
-      if (String(scene.dialogue || "").trim()) {
-        entries.push((entries.length + 1) + "\\n" + stamp(start) + " --> " + stamp(end) + "\\n" + (scene.speaker ? scene.speaker + ": " : "") + scene.dialogue.trim());
-      }
+      const sceneStart = cursor;
+      const sceneDuration = Math.max(1, Number(scene.seconds) || 1);
+      cursor += sceneDuration;
+      const lines = String(scene.dialogue || "")
+        .split(/\\n+/)
+        .flatMap(part => part.match(/[^.!?]+[.!?]?/g) || [])
+        .map(line => line.trim())
+        .filter(Boolean);
+      if (!lines.length) return;
+      const weights = lines.map(line => Math.max(1, line.split(/\\s+/).filter(Boolean).length));
+      const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+      let elapsedWeight = 0;
+      lines.forEach((line, index) => {
+        const lineStart = sceneStart + sceneDuration * elapsedWeight / totalWeight;
+        elapsedWeight += weights[index];
+        const lineEnd = sceneStart + sceneDuration * elapsedWeight / totalWeight;
+        entries.push((entries.length + 1) + "\\n" + stamp(lineStart) + " --> " + stamp(lineEnd) + "\\n" + (scene.speaker ? scene.speaker + ": " : "") + line);
+      });
     });
-    const blob = new Blob([entries.join("\\n\\n")], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob); const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = "subtitulos-ai-shorts.srt"; anchor.click(); URL.revokeObjectURL(url);
-    setNotice("Subtítulos SRT descargados. Revisa los tiempos y ajústalos al audio final.");
+    const blob = new Blob([entries.join("\\n\\n") + (entries.length ? "\\n" : "")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "subtitulos-ai-shorts.srt";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setNotice("Subtítulos SRT descargados, divididos por frases y distribuidos dentro de cada escena. Ajusta los tiempos al audio final.");
   }
   function clearSavedProject() {
     try { localStorage.removeItem("ai-shorts-studio-storyboard-v2"); setNotice("Guardado automático eliminado de este navegador."); }
