@@ -1,37 +1,35 @@
-# Configurar voces locales con Piper en Windows
+# Configurar voces locales en español e inglés con Piper
 
-AI Shorts Studio puede convertir texto en WAV usando Piper instalado en el mismo equipo. No requiere clave API ni envía el texto a un servidor externo.
+AI Shorts Studio permite seleccionar español o inglés en el generador local. Cada idioma utiliza su propio modelo Piper ONNX.
 
 ## Requisitos
-- Piper CLI instalado y ejecutable.
-- Un modelo de voz Piper compatible en formato ONNX y su archivo de configuración asociado.
+- Piper CLI instalado.
+- Un modelo Piper ONNX en español y/o inglés, junto con su archivo de configuración cuando la distribución lo requiera.
 - El servidor local de AI Shorts Studio.
 
-## Variables de entorno
-Configura estas variables antes de ejecutar `npm run dev:full`:
+## Variables de entorno en Windows PowerShell
 
-- `PIPER_BIN`: ruta completa al ejecutable Piper, o simplemente `piper` si está en PATH.
-- `PIPER_MODEL_PATH`: ruta completa al archivo de modelo `.onnx`.
-
-Ejemplo de PowerShell (ajusta las rutas a tu instalación):
+Configura las rutas de los idiomas que vayas a usar antes de arrancar el servidor:
 
 ```powershell
-$env:PIPER_BIN = "C:\\tools\\piper\\piper.exe"
-$env:PIPER_MODEL_PATH = "C:\\voices\\es_ES-model.onnx"
+$env:PIPER_BIN = "C:\tools\piper\piper.exe"
+$env:PIPER_MODEL_ES_PATH = "C:\voices\es-model.onnx"
+$env:PIPER_MODEL_EN_PATH = "C:\voices\en-model.onnx"
 npm run dev:full
 ```
 
-Mantén el archivo de configuración del modelo junto al ONNX cuando la distribución de voz lo requiera. Usa modelos cuya licencia permita tu uso.
+Puedes configurar solo uno de los idiomas. La variable antigua `PIPER_MODEL_PATH` se acepta como alternativa para español, no para inglés.
+
+Descarga modelos desde el catálogo de voces de Piper: https://github.com/rhasspy/piper. Revisa idioma, calidad, tamaño y licencia de cada voz antes de usarla.
 
 ## Uso
 1. Abre Centro de integraciones.
-2. Pulsa «Comprobar Piper».
-3. Escribe una narración de hasta 1500 caracteres.
-4. Pulsa «Generar y descargar WAV».
+2. Pulsa «Comprobar Piper» para ver qué idiomas están configurados.
+3. Selecciona Español o English.
+4. Escribe hasta 1500 caracteres y genera el WAV.
 
-## Seguridad y límites
-- El backend no acepta rutas ni comandos desde el navegador.
-- El texto está limitado a 1500 caracteres; el proceso tiene un límite de tiempo y el WAV un límite de tamaño.
+## Límites
+- Se necesita un modelo independiente por idioma.
 - El audio se genera localmente y se descarga como WAV.
-- Esta función no mezcla todavía el WAV en el MP4 final ni crea clonación de voz.
-- No se descarga Piper ni ningún modelo automáticamente.
+- No se descarga ningún modelo automáticamente.
+- El WAV todavía no se mezcla automáticamente en el MP4 final.
