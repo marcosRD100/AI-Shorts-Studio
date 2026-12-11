@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -152,9 +152,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
       await writeFile(localPath, bytes);
       localFiles.push(localPath);
     }
-    const portrait = !String(req.body?.format || "").includes("16:9");
-    const width = portrait ? 1080 : 1920;
-    const height = portrait ? 1920 : 1080;
+    const { width, height } = getOutputDimensions(req.body?.format);
     const probe = file => new Promise((resolve, reject) => {
       const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels", "-of", "json", file], { windowsHide: true });
       let stdout = "";
