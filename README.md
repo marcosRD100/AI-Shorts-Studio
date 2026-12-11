@@ -283,3 +283,8 @@ El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de
 ## Control técnico de calidad del montaje (v0.16)
 
 El ensamblado con ComfyUI ahora inspecciona el MP4 final mediante ffprobe antes de descargarlo. Verifica resolución vertical/horizontal, H.264, 30 FPS, audio AAC estéreo a 48 kHz y duración válida. Si no cumple, informa el problema en lugar de presentar el archivo como finalizado. Esta validación comprueba especificaciones técnicas; no juzga la calidad artística ni reemplaza una revisión visual.
+
+
+## Exportación Full HD 1080p a 30 FPS (v0.17)
+
+El montaje final normaliza el formato elegido a 1080×1920 vertical (9:16), 1920×1080 horizontal (16:9) o 1080×1080 cuadrado (1:1), a 30 FPS, H.264 y audio AAC estéreo de 48 kHz. El archivo se verifica antes de entregarse. La resolución de exportación no añade detalle real a clips generados o importados con baja resolución.
