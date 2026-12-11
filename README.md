@@ -304,3 +304,8 @@ Consulta [docs/PIPER_VOICE_SETUP.md](docs/PIPER_VOICE_SETUP.md). Puedes seleccio
 
 ### Voces bilingües (v0.19)
 El generador Piper permite elegir Español o English y utiliza modelos ONNX separados mediante `PIPER_MODEL_ES_PATH` y `PIPER_MODEL_EN_PATH`. La comprobación informa qué idiomas están configurados. Consulta [docs/PIPER_VOICE_SETUP.md](docs/PIPER_VOICE_SETUP.md).
+
+
+### Narración integrada en video (v0.20.0)
+
+El montaje del storyboard permite añadir una voz en off en español o inglés con Piper. El servidor genera la narración localmente y la mezcla con el audio original de los clips durante la exportación MP4. Requiere Piper y el modelo de voz del idioma seleccionado; consulta [la guía de Piper](docs/PIPER_VOICE_SETUP.md) y [la guía de ComfyUI](docs/COMFYUI_SETUP.md). La función no equivale todavía a doblaje por personaje ni sincronización labial.
