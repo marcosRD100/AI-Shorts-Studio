@@ -52,3 +52,14 @@ El repositorio incluye [un workflow API básico de texto a imagen](../public/wor
 - Importa el archivo en AI Shorts Studio.
 
 Este ejemplo usa nodos estándar de ComfyUI. No incluye pesos de modelos. Está pensado para probar el envío y la recepción de imágenes; no es un workflow de video.
+
+
+## Generar el storyboard completo
+
+1. En el panel **Guiones y storyboard**, importa un workflow API de ComfyUI preparado para generar clips de video.
+2. El campo de prompt positivo debe contener literalmente `{{PROMPT}}`.
+3. Comprueba que el workflow genera una salida de video y que ComfyUI tiene instalados los modelos y nodos requeridos.
+4. Pulsa **Generar clips de todas las escenas**. El estudio las procesa en orden y consulta el resultado de cada una.
+5. Cuando haya salidas de tipo video, pulsa **Unir clips y descargar MP4**.
+
+La unión requiere FFmpeg instalado y disponible como comando `ffmpeg` en PATH. Los clips se convierten a un formato común de 1080×1920 (vertical) o 1920×1080 (horizontal), 30 fps. Esta primera versión exporta el video sin audio; la mezcla de diálogos, voces, música y efectos aún no está integrada. El proceso es local y los archivos temporales se eliminan al terminar.
