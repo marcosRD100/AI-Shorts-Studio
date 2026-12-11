@@ -62,12 +62,12 @@ Este ejemplo usa nodos estándar de ComfyUI. No incluye pesos de modelos. Está 
 4. Pulsa **Generar clips de todas las escenas**. El estudio las procesa en orden y consulta el resultado de cada una.
 5. Cuando haya salidas de tipo video, pulsa **Unir clips y descargar MP4**.
 
-La unión requiere FFmpeg instalado y disponible como comando `ffmpeg` en PATH. Los clips se convierten a un formato común de 1080×1920 (vertical) o 1920×1080 (horizontal), 30 fps. Esta primera versión exporta el video sin audio; la mezcla de diálogos, voces, música y efectos aún no está integrada. El proceso es local y los archivos temporales se eliminan al terminar.
+La unión requiere FFmpeg y FFprobe instalados y disponibles en PATH. Los clips se convierten a un formato común Full HD (vertical, horizontal o cuadrado), 30 fps. El proceso es local y los archivos temporales se eliminan al terminar.
 
 
 ### Audio durante el ensamblado (v0.15)
 
-El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de cada clip y lo normaliza a AAC estéreo de 48 kHz. Si un clip no incluye audio, se agrega silencio durante su duración para mantener la sincronización. Instala una distribución completa de FFmpeg que incluya tanto `ffmpeg` como `ffprobe`, ambos disponibles en PATH. Esto conserva el sonido incluido en los clips, pero todavía no crea narración, doblaje, música ni mezcla independiente.
+El montaje final detecta las pistas de audio con `ffprobe`, conserva el audio de cada clip y lo normaliza a AAC estéreo de 48 kHz. Si un clip no incluye audio, se agrega silencio durante su duración para mantener la sincronización. Instala una distribución completa de FFmpeg que incluya tanto `ffmpeg` como `ffprobe`, ambos disponibles en PATH. Esto conserva el sonido incluido en los clips. Desde el storyboard también puedes escribir una narración opcional para mezclarla en el MP4 final; se genera con Piper, se mantiene la duración del video y se reduce el volumen del audio de los clips para priorizar la voz.
 
 
 ### Control automático de calidad del MP4 (v0.16)
@@ -78,3 +78,10 @@ Después de unir los clips, el servidor vuelve a analizar el archivo final con f
 ### Resolución Full HD y 30 FPS (v0.17)
 
 El montaje final usa por defecto Full HD: 1080×1920 para vertical (9:16), 1920×1080 para horizontal (16:9) y 1080×1080 para cuadrado (1:1). FFmpeg normaliza todos los clips a 30 FPS, H.264 y píxeles compatibles con reproducción común. Después, ffprobe comprueba la resolución y la frecuencia de cuadros del archivo exportado. Para obtener detalle real, el workflow/modelo de generación también debe producir material de calidad suficiente; ampliar un clip pequeño no recupera detalles que no existen.
+
+
+### Narración integrada en el MP4 (v0.20)
+
+En el panel del storyboard puedes escribir una narración de hasta 1.500 caracteres y elegir español o inglés. Al unir clips, el servidor genera el WAV con Piper usando el modelo del idioma seleccionado y lo mezcla con el audio de las escenas mediante FFmpeg. La pista original de los clips queda a volumen reducido; la voz se ajusta al tiempo total del video y no alarga el MP4. Si dejas el campo vacío, el montaje conserva el audio de los clips y agrega silencio donde falte.
+
+Requisitos: Piper instalado, `PIPER_BIN` si el ejecutable no está en PATH, `PIPER_MODEL_ES_PATH` para español o `PIPER_MODEL_EN_PATH` para inglés, además de FFmpeg y FFprobe. Si el modelo no está configurado, el servidor muestra un error y no crea un montaje con voz falsa. La narración es una sola voz en off; el doblaje automático separado por personaje y sincronizado con labios todavía no está implementado.
