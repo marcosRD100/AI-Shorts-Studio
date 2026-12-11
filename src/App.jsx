@@ -92,16 +92,20 @@ export default function App() {
       const engine = await loadEngine();
       setStatus("Preparando tu video...");
       await engine.writeFile("input-video", await fetchFile(file));
-      setStatus("Exportando el recorte MP4...");
+      setStatus(`Exportando MP4 en formato ${format} con reencuadre central...`);
+      const outputWidth = format === "9:16" ? 720 : 1280;
+      const outputHeight = format === "9:16" ? 1280 : 720;
+      const cropFilter = `scale=${outputWidth}:${outputHeight}:force_original_aspect_ratio=increase,crop=${outputWidth}:${outputHeight},setsar=1`;
       const result = await engine.exec([
         "-ss", String(start), "-i", "input-video", "-t", String(Math.max(0.1, end - start)),
+        "-vf", cropFilter,
         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
-        "-c:a", "aac", "-movflags", "+faststart", "short-export.mp4"
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", "short-export.mp4"
       ]);
       if (result !== 0) throw new Error("FFmpeg no pudo procesar este archivo. Prueba con un MP4.");
       const data = await engine.readFile("short-export.mp4");
       downloadBlob(new Blob([data.buffer], { type: "video/mp4" }), `${file.name.replace(/\.[^.]+$/, "")}-short.mp4`);
-      setStatus("¡Exportación MP4 terminada!");
+      setStatus(`¡MP4 exportado en ${outputWidth}×${outputHeight} (${format})!`);
       setProgress(100);
       await engine.deleteFile("input-video");
       await engine.deleteFile("short-export.mp4");
