@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -155,15 +155,31 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     const portrait = !String(req.body?.format || "").includes("16:9");
     const width = portrait ? 1080 : 1920;
     const height = portrait ? 1920 : 1080;
-    const filters = localFiles.map((_, index) =>
-      `[${index}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v${index}]`
-    );
-    filters.push(localFiles.map((_, index) => `[v${index}]`).join("") + `concat=n=${localFiles.length}:v=1:a=0[outv]`);
+    const probe = file => new Promise((resolve, reject) => {
+      const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type", "-of", "json", file], { windowsHide: true });
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", chunk => { stdout += chunk.toString(); });
+      child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2000); });
+      child.on("error", error => reject(new Error(error.code === "ENOENT" ? "No se encontró ffprobe. Instala FFmpeg completo (incluye ffprobe) y agrégalo a PATH." : error.message)));
+      child.on("close", code => {
+        if (code !== 0) return reject(new Error(stderr || "No se pudo analizar un clip."));
+        try {
+          const metadata = JSON.parse(stdout);
+          const duration = Number(metadata.format?.duration);
+          if (!Number.isFinite(duration) || duration <= 0 || duration > 600) throw new Error("Duración de clip no válida.");
+          resolve({ duration, hasAudio: metadata.streams?.some(stream => stream.codec_type === "audio") || false });
+        } catch (error) { reject(error); }
+      });
+    });
+    const metadata = [];
+    for (const file of localFiles) metadata.push(await probe(file));
+    const filters = buildConcatFilter(metadata.map(item => item.hasAudio), metadata.map(item => item.duration), width, height);
     const output = path.join(tempDir, "ai-shorts-final.mp4");
     await new Promise((resolve, reject) => {
-      const args = ["-y", ...localFiles.flatMap(file => ["-i", file]), "-filter_complex", filters.join(";"),
-        "-map", "[outv]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-        "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", output];
+      const args = ["-y", ...localFiles.flatMap(file => ["-i", file]), "-filter_complex", filters,
+        "-map", "[outv]", "-map", "[outa]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", output];
       const child = spawn("ffmpeg", args, { windowsHide: true });
       let stderr = "";
       child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-6000); });
