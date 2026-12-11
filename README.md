@@ -8,7 +8,7 @@ Editor de videos cortos de código abierto, diseñado para empezar a trabajar de
 - Importación local de videos.
 - Vista previa y controles de recorte (inicio y final).
 - Exportación del fragmento seleccionado a MP4 con FFmpeg WebAssembly.
-- Reencuadre central real y presets MP4: máxima calidad 1080p (CRF 18), equilibrada 720p (CRF 21) y rápida 720p (CRF 25).
+- Reencuadre central real y exportación MP4 fija en máxima calidad Full HD 1080p (H.264 CRF 15, preset slow, audio AAC 320 kbps).
 - Selector de formato de proyecto vertical (9:16) u horizontal (16:9).
 - Procesamiento local en el navegador: los videos no se suben a un servidor de este proyecto.
 
@@ -68,7 +68,7 @@ Consulta [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) para conocer las integraci
 - Texto secundario configurable, color y tamaño del título.
 - Vista previa de las capas de texto en la línea de tiempo.
 - Exportación de la composición como WebM mediante Canvas y MediaRecorder (incluye audio cuando el navegador permite capturarlo).
-- Exportación MP4 del recorte original mediante FFmpeg WebAssembly, sin títulos.
+- Exportación MP4 del recorte original mediante FFmpeg WebAssembly, sin títulos. La exportación MP4 usa siempre 1080p con codificación lenta de alta calidad; puede tardar más y no inventa detalle de una fuente de baja resolución.
 
 **Limitaciones actuales:** todavía no genera escenas animadas desde un prompt de texto, no crea imágenes o personajes con IA, no dispone de subtítulos automáticos ni de varias pistas de video. El render WebM requiere un navegador compatible y el formato vertical/horizontal adapta el encuadre recortando al centro. OpenCode y OmniRoute siguen documentados como integraciones futuras, no como funciones activas.
 
