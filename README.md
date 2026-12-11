@@ -154,3 +154,10 @@ La sección **Programa el estudio con IA** reúne enlaces oficiales a Claude Cod
 La sección **Guiones y storyboard inteligente** permite crear un proyecto, elegir estilo 2D/3D, formato, idioma y tono; añadir escenas; definir escenario, acciones, cámara, personaje y diálogo; calcular duración aproximada; copiar un prompt completo y descargar el storyboard como JSON. Todo se prepara localmente en el navegador.
 
 **Límite actual:** prepara el material creativo, pero no llama a modelos de video ni genera voces. Las integraciones reales siguen siendo una fase aparte.
+
+
+## Referencia visual de video
+
+El storyboard permite cargar un video de referencia local (hasta 150 MB), previsualizarlo y extraer tres fotogramas representativos (inicio, mitad y final) como JPG. Los fotogramas pueden descargarse para adjuntarlos a un generador compatible y el prompt indica que deben guiar el estilo, la composición y el movimiento. Por privacidad, el video y los fotogramas no se suben a ningún servidor ni se incrustan en el JSON; el proyecto guarda solamente los metadatos del archivo.
+
+**Límite importante:** esta función prepara referencias; no analiza automáticamente el contenido con un modelo ni envía los fotogramas a un motor de generación. La generación de video sigue pendiente de un backend/proveedor real. La guía oficial de ComfyUI documenta un flujo Wan 2.2 5B de texto e imagen a video, pero requiere descargar los modelos y disponer de hardware compatible: https://docs.comfy.org/tutorials/video/wan/wan2_2
