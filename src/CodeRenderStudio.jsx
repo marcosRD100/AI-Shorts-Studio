@@ -216,7 +216,7 @@ export default function CodeRenderStudio() {
   const [format, setFormat] = useState("9:16");
   const [title, setTitle] = useState("UNA NUEVA AVENTURA");
   const [dialogue, setDialogue] = useState("TAXISTA: ¿A dónde vamos?  PASAJERO: A donde me espera el pasado.");
-  const [busy, setBusy = useState(false);
+  const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("Elige 2D o 3D y genera tu primera escena mediante código.");
   const previewRef = useRef(null);
