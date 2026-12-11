@@ -5,6 +5,7 @@ import AIProviders from "./AIProviders.jsx";
 import DeveloperTools from "./DeveloperTools.jsx";
 import StoryboardBuilder from "./StoryboardBuilder.jsx";
 import AnimatedScenes from "./AnimatedScenes.jsx";
+import CodeRenderStudio from "./CodeRenderStudio.jsx";
 
 const CORE_VERSION = "0.12.10";
 const CORE_BASE = `https://cdn.jsdelivr.net/npm/@ffmpeg/core@${CORE_VERSION}/dist/umd`;
@@ -278,6 +279,7 @@ export default function App() {
         </aside>
       </section>
       <section className="timeline-panel panel"><div className="panel-heading"><div><span className="step">03</span><h2>Línea de tiempo</h2></div><span className="muted">{file ? "1 clip · 2 capas de texto" : "Esperando clips"}</span></div><div className="timeline-track"><div className="timeline-ruler"><span>00:00</span><span>{timeLabel(duration / 2)}</span><span>{timeLabel(duration)}</span></div><div className={file ? "clip-block active" : "clip-block"}>{file ? `▣  ${file.name}` : "Importa un video para empezar a editar"}</div>{file && <><div className="layer-block title-layer">T  Título animado: {overlayText || "Sin título"}</div>{subtitleText && <div className="layer-block subtitle-layer">T  Texto secundario: {subtitleText}</div>}</>}</div></section>
+      <CodeRenderStudio />
       <AnimatedScenes />
       <AIProviders />
       <DeveloperTools />
