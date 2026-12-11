@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -31,4 +31,16 @@ test("extracts only safe ComfyUI output filenames", () => {
   });
   assert.equal(result.length, 1);
   assert.match(result[0].url, /clip.mp4/);
+});
+
+
+test("valida una lista de clips de video para ensamblar", () => {
+  const result = validateComfyVideoOutputs([{ kind: "videos", filename: "clip-1.mp4", subfolder: "", type: "output" }]);
+  assert.equal(result.ok, true);
+  assert.equal(result.outputs.length, 1);
+});
+
+test("rechaza rutas inseguras y archivos que no son video", () => {
+  assert.equal(validateComfyVideoOutputs([{ kind: "videos", filename: "../secret.mp4", subfolder: "", type: "output" }]).ok, false);
+  assert.equal(validateComfyVideoOutputs([{ kind: "images", filename: "frame.png", subfolder: "", type: "output" }]).ok, false);
 });
