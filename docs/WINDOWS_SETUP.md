@@ -35,3 +35,7 @@ El servidor comprueba si ComfyUI responde en http://127.0.0.1:8188. No se descar
 
 ## Generación con ComfyUI
 Para generar localmente desde prompts, sigue [docs/COMFYUI_SETUP.md](COMFYUI_SETUP.md). El proyecto puede importar un workflow API, enviar la solicitud y consultar los archivos de salida. Se incluye un workflow básico de imagen de ejemplo, pero debes tener ComfyUI y un checkpoint compatible instalados. El ejemplo no genera video.
+
+
+## Voz local opcional con Piper
+Consulta [PIPER_VOICE_SETUP.md](PIPER_VOICE_SETUP.md) para instalar Piper, descargar una voz compatible y configurar `PIPER_BIN` y `PIPER_MODEL_PATH`. No es necesario para usar el editor ni HyperFrames.
