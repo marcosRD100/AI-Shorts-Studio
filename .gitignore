@@ -6,3 +6,9 @@ dist
 
 renders/
 *.log
+
+# Local generated artifacts and credentials
+renders/
+*.log
+.env.*
+!.env.example
