@@ -38,5 +38,6 @@ test("LTX prompt is chronological, scene-specific and stays within 200 words", a
   assert.ok(prompt.split(/\s+/).length <= 200);
   assert.match(prompt, /Luna camina hacia la puerta/);
   assert.match(prompt, /Cabello negro corto/);
-  assert.match(prompt, /Travelling lento desde atrás/);\n  assert.match(prompt, /Duration: 8 seconds/);
+  assert.match(prompt, /Travelling lento desde atrás/);
+  assert.match(prompt, /Duration: 8 seconds/);
 });

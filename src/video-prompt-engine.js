@@ -9,7 +9,8 @@ export function buildLtxScenePrompt({ project, topic, style, styleGuide, format,
     (index + 1) + ") " + words(character.name, 4) + ": " + words(character.appearance, 18)
   ).join("; ");
   const parts = [
-    "Duration: " + (Number(scene.seconds) || 8) + " seconds.",\n    words(scene.action || topic, 48),
+    "Duration: " + (Number(scene.seconds) || 8) + " seconds.",
+    words(scene.action || topic, 48),
     characterNotes ? "Keep these exact character designs throughout: " + words(characterNotes, 38) + "." : "",
     "Setting: " + words(scene.setting, 20) + ".",
     "Visual style: " + words(style, 5) + "; " + words(styleGuide, 14) + ".",
