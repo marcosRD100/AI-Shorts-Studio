@@ -86,6 +86,22 @@ export function validateComfyVideoOutputs(outputs) {
 }
 
 
+export function validateClipDurations(durations, maxTotalSeconds = 600) {
+  if (!Array.isArray(durations) || durations.length < 1 || durations.length > 30 ||
+      !Number.isFinite(maxTotalSeconds) || maxTotalSeconds <= 0 || maxTotalSeconds > 3600) {
+    return { ok: false, error: "La lista de duraciones no es válida." };
+  }
+  const values = durations.map(Number);
+  if (values.some(value => !Number.isFinite(value) || value <= 0 || value > 600)) {
+    return { ok: false, error: "Cada clip debe tener una duración válida de hasta 600 segundos." };
+  }
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (total > maxTotalSeconds) {
+    return { ok: false, error: "La duración total (" + total.toFixed(1) + " s) supera el límite de " + maxTotalSeconds + " segundos. Divide el proyecto en partes más cortas." };
+  }
+  return { ok: true, durations: values, total };
+}
+
 export function buildConcatFilter(audioTracks, durations, width, height) {
   if (!Array.isArray(audioTracks) || !Array.isArray(durations) || audioTracks.length < 1 ||
       audioTracks.length !== durations.length || audioTracks.length > 30 ||
