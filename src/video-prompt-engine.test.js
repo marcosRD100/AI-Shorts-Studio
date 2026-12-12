@@ -35,7 +35,7 @@ test("protege el prompt de controles y limita campos excesivos", () => {
 test("LTX prompt is chronological, scene-specific and stays within 200 words", async () => {
   const { buildLtxScenePrompt } = await import("./video-prompt-engine.js");
   const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 0 });
-  assert.ok(prompt.split(/\\s+/).length <= 200);
+  assert.ok(prompt.split(/\s+/).length <= 200);
   assert.match(prompt, /Luna camina hacia la puerta/);
   assert.match(prompt, /Cabello negro corto/);
   assert.match(prompt, /Travelling lento desde atrás/);
