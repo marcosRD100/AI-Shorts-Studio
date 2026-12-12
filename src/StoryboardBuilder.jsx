@@ -4,25 +4,50 @@ import { localApiFetch } from "./runtime.js";
 
 const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", transition: "Corte dinámico", seconds: 8 });
 const styles = [
-  "Plastilina (Claymation)", "Anime", "Pixel art", "Vector plano", "Cómic",
-  "Animación 3D", "Caricatura", "Low poly retro", "Cuento ilustrado", "Bloques de juguete",
-  "2D personalizado", "3D cinematográfico", "Motion graphics", "Realista"
+  "Anime", "Cartoon clásico", "Caricatura moderna", "Plastilina (Claymation)", "Stop motion",
+  "Pixel art", "Voxel art", "Low poly", "Bloques de juguete", "2D dibujado a mano",
+  "2D digital", "3D cinematográfico", "3D estilizado", "Realista", "Cel shading",
+  "Cómic", "Manga en blanco y negro", "Vector plano", "Motion graphics", "Infografía animada",
+  "Cuento ilustrado", "Acuarela", "Pintura al óleo", "Papel recortado", "Títeres y marionetas",
+  "Rotoscopia", "Siluetas", "2.5D parallax", "Isométrico", "Neón futurista",
+  "Fantasía pictórica", "Retro 8-bit", "Retro 16-bit", "Chalkboard", "Tipografía cinética"
 ];
 const styleGuides = {
-  "Plastilina (Claymation)": "Estética stop-motion de figuras de plastilina: materiales moldeados a mano, huellas sutiles, formas suaves y encanto artesanal. Movimiento por poses sucesivas; no imites personajes protegidos.",
-  "Anime": "Animación 2D inspirada en anime: expresiones claras, líneas limpias, fondos detallados, composición dinámica y movimiento fluido. Diseño original, sin copiar series existentes.",
-  "Pixel art": "Pixel art auténtico: resolución visual basada en píxeles, paleta limitada, siluetas legibles, sombreado por bloques y animación sprite consistente.",
-  "Vector plano": "Ilustración vectorial plana: formas geométricas limpias, colores sólidos, contornos uniformes, sombras simples y movimiento tipo motion design.",
-  "Cómic": "Estética de cómic original: tinta marcada, viñetas, colores contrastados, tramas y onomatopeyas breves cuando encajen; conserva continuidad entre planos.",
-  "Animación 3D": "Animación 3D completa: personajes y escenarios volumétricos, materiales, iluminación, profundidad, cámara y movimiento tridimensional coherente.",
-  "Caricatura": "Animación cartoon: proporciones exageradas, siluetas expresivas, gestos elásticos, timing cómico y colores vivos, con personajes originales.",
-  "Low poly retro": "Estética low-poly retro: geometría facetada de pocos polígonos, texturas sencillas, iluminación estilizada y atmósfera de videojuego clásico.",
-  "Cuento ilustrado": "Cuento ilustrado animado: fondos pictóricos, textura de papel o acuarela, composición de libro ilustrado y movimientos suaves entre escenas.",
-  "Bloques de juguete": "Mundo construido con bloques de juguete: piezas encajables, geometría modular, superficies plásticas, personajes articulados y animación stop-motion o 3D.",
-  "2D personalizado": "Animación 2D original. Define diseño, técnica, paleta y movimiento según el tema sin convertirlo en imágenes estáticas.",
-  "3D cinematográfico": "Animación 3D cinematográfica original, con iluminación cuidada, materiales detallados, profundidad de campo y movimientos de cámara suaves.",
-  "Motion graphics": "Motion graphics 2D/2.5D con tipografía animada, formas, transiciones y ritmo sincronizado.",
-  "Realista": "Estética visual realista y cinematográfica, con movimiento natural, iluminación física y continuidad de personajes."
+  "Anime": "Animación 2D estilo anime: diseño original, expresiones claras, líneas limpias, fondos detallados, poses dinámicas y continuidad de personajes.",
+  "Cartoon clásico": "Cartoon clásico dibujado: siluetas legibles, timing elástico, expresiones exageradas, contornos expresivos y movimiento fluido.",
+  "Caricatura moderna": "Caricatura moderna: formas simplificadas, actuación facial expresiva, colores vivos y movimientos ágiles.",
+  "Plastilina (Claymation)": "Stop-motion de plastilina: huellas sutiles, materiales moldeados a mano, formas suaves y poses sucesivas deliberadas.",
+  "Stop motion": "Animación stop-motion artesanal: objetos físicos, pequeñas variaciones entre fotogramas, iluminación constante y movimiento cuadro a cuadro.",
+  "Pixel art": "Pixel art auténtico: cuadrícula visible, paleta limitada, siluetas legibles, sombreado por bloques y sprites consistentes.",
+  "Voxel art": "Mundo voxel tridimensional construido con cubos, geometría modular, materiales sencillos y movimiento 3D coherente.",
+  "Low poly": "3D low-poly con geometría facetada, pocos polígonos, texturas simples, sombras limpias y composición clara.",
+  "Bloques de juguete": "Mundo original construido con bloques encajables, superficies plásticas, personajes articulados y movimiento stop-motion o 3D.",
+  "2D dibujado a mano": "Animación 2D tradicional dibujada a mano, líneas orgánicas, variación natural de trazos y movimiento cuadro a cuadro.",
+  "2D digital": "Animación 2D digital con capas, rigging o dibujo cuadro a cuadro, fondos separados y movimientos consistentes.",
+  "3D cinematográfico": "Animación 3D cinematográfica con modelos volumétricos, materiales detallados, iluminación cuidada, profundidad y cámara suave.",
+  "3D estilizado": "Animación 3D estilizada con proporciones artísticas, materiales suaves, iluminación expresiva y actuación corporal clara.",
+  "Realista": "Video de apariencia realista y cinematográfica, movimiento natural, iluminación física y continuidad visual entre planos.",
+  "Cel shading": "3D o 2D con sombreado por bandas, contornos definidos y apariencia de ilustración animada.",
+  "Cómic": "Cómic animado original: tinta marcada, viñetas, tramas, colores contrastados y transiciones entre paneles.",
+  "Manga en blanco y negro": "Estética manga monocromática original, tramas, líneas de velocidad, contraste de tinta y composición expresiva.",
+  "Vector plano": "Ilustración vectorial plana, formas geométricas limpias, colores sólidos, contornos uniformes y sombras sencillas.",
+  "Motion graphics": "Motion graphics 2D/2.5D con formas, iconos, tipografía animada y transiciones sincronizadas con el ritmo.",
+  "Infografía animada": "Infografía en movimiento con diagramas legibles, iconos consistentes, jerarquía visual y transiciones claras.",
+  "Cuento ilustrado": "Libro ilustrado animado, fondos pictóricos, textura de papel, composición narrativa y movimientos suaves.",
+  "Acuarela": "Ilustración de acuarela con pigmentos translúcidos, bordes suaves, textura de papel y animación delicada.",
+  "Pintura al óleo": "Apariencia de pintura al óleo con pinceladas visibles, capas de color, luz pictórica y movimiento cinematográfico moderado.",
+  "Papel recortado": "Animación de recortes de papel en capas, bordes visibles, sombras entre planos y movimiento articulado artesanal.",
+  "Títeres y marionetas": "Personajes tipo títere o marioneta, articulaciones visibles de forma estilizada, gestos claros y actuación teatral.",
+  "Rotoscopia": "Animación basada en movimiento de referencia real, contornos ilustrados y transiciones suaves; personajes originales.",
+  "Siluetas": "Animación de siluetas con formas oscuras legibles, fondos atmosféricos, contraluz y movimiento expresivo.",
+  "2.5D parallax": "Escena 2.5D con capas de profundidad, desplazamiento parallax, cámara controlada y elementos separados en planos.",
+  "Isométrico": "Mundo isométrico con perspectiva axonométrica constante, arquitectura modular, personajes pequeños y desplazamiento ordenado.",
+  "Neón futurista": "Estética futurista con luces neón, reflejos, arquitectura tecnológica, contraste cromático y movimiento de cámara fluido.",
+  "Fantasía pictórica": "Animación de fantasía con escenarios pintados, atmósfera envolvente, partículas sutiles y personajes originales.",
+  "Retro 8-bit": "Estética de videojuegos 8-bit, resolución visual baja, paleta muy limitada y animación sprite sencilla.",
+  "Retro 16-bit": "Estética 16-bit con sprites detallados, paleta retro, fondos por capas y animación de videojuego clásico.",
+  "Chalkboard": "Dibujos tipo pizarra con trazos de tiza, textura mate, elementos que aparecen como dibujados y alto contraste.",
+  "Tipografía cinética": "Tipografía cinética con palabras animadas, escalas, ritmo, composición tipográfica y sincronía con la narración."
 };
 const looks = ["Vertical 9:16", "Horizontal 16:9", "Cuadrado 1:1"];
 const newCharacter = (id = 1) => ({ id, name: "Personaje " + id, appearance: "Describe aquí su rostro, ropa, colores y rasgos que no deben cambiar.", personality: "Curioso y valiente", voice: "Voz juvenil, clara y expresiva" });
