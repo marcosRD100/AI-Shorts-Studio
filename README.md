@@ -309,3 +309,8 @@ El generador Piper permite elegir Español o English y utiliza modelos ONNX sepa
 ### Narración integrada en video (v0.20.0)
 
 El montaje del storyboard permite añadir una voz en off en español o inglés con Piper. El servidor genera la narración localmente y la mezcla con el audio original de los clips durante la exportación MP4. Requiere Piper y el modelo de voz del idioma seleccionado; consulta [la guía de Piper](docs/PIPER_VOICE_SETUP.md) y [la guía de ComfyUI](docs/COMFYUI_SETUP.md). La función no equivale todavía a doblaje por personaje ni sincronización labial.
+
+
+## Diagnóstico local (v0.20.1)
+
+Ejecuta `npm run doctor` desde PowerShell para revisar Node.js, FFmpeg, FFprobe, Piper, modelos de voz, ComfyUI y memoria RAM. El diagnóstico no instala nada ni descarga modelos; solo comprueba lo que ya tienes configurado. FFmpeg y FFprobe son necesarios para ensamblar los clips de ComfyUI; Piper y ComfyUI son opcionales.
