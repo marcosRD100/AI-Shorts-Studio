@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
+import { getRouterStatus, routeTextTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
 import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
 
@@ -59,6 +60,19 @@ app.get("/api/health", (_req, res) => res.json({
   queue: { running: renderQueue.pending, waiting: renderQueue.size, concurrency: 1 },
   note: "Renderizado procedural desde storyboard; no es generación de video IA."
 }));
+
+app.get("/api/models/status", async (_req, res) => {
+  res.json(await getRouterStatus());
+});
+app.post("/api/models/chat", async (req, res) => {
+  try {
+    const result = await routeTextTask(req.body);
+    res.json({ ok: true, ...result });
+  } catch (error) {
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 400;
+    res.status(status).json({ error: clean(error.message || "No se pudo completar la tarea de texto.", 800) });
+  }
+});
 
 app.get("/api/providers/piper/status", async (_req, res) => {
   const configured = {};
