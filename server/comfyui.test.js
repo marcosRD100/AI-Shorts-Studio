@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -135,4 +135,24 @@ test("supports a full 30-scene storyboard through final assembly", () => {
   assert.match(filter, /concat=n=30:v=1:a=1/);
   assert.match(buildVoiceoverMixFilter(30, 30), /\[30:a:0\]/);
   assert.throws(() => buildVoiceoverMixFilter(31, 30), /narración/);
+});
+
+
+test("genera subtítulos SRT sincronizados y limita tiempos al video", () => {
+  const srt = buildSrtContent([
+    { start: 0, end: 2.25, text: "Narrador: Hola mundo" },
+    { start: 2.25, end: 8, text: "Segunda frase" },
+    { start: 8, end: 12, text: "Fuera del video" }
+  ], 10);
+  assert.match(srt, /00:00:00,000 --> 00:00:02,250/);
+  assert.match(srt, /00:00:02,250 --> 00:00:08,000/);
+  assert.match(srt, /00:00:08,000 --> 00:00:10,000/);
+  assert.doesNotMatch(srt, /Fuera del video/);
+});
+
+test("rechaza texto de subtítulos vacío o tiempos inválidos y escapa rutas FFmpeg", () => {
+  assert.equal(buildSrtContent([{ start: -1, end: 2, text: "No" }, { start: 1, end: 1, text: "No" }], 10), "");
+  assert.throws(() => buildSrtContent([], 0), /Duración/);
+  assert.match(buildSubtitleBurnFilter("C:\\videos\\sub.srt"), /subtitles=filename=/);
+  assert.match(buildSubtitleBurnFilter("/tmp/sub.srt"), /Alignment=2/);
 });
