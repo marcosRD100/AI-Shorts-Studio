@@ -84,7 +84,8 @@ export default function StoryboardBuilder() {
   const [generatedClips, setGeneratedClips] = useState([]);
   const [assemblingClips, setAssemblingClips] = useState(false);
   const [voiceoverText, setVoiceoverText] = useState("");
-  const [voiceoverLanguage, setVoiceoverLanguage] = useState("es");\n  const [includeSubtitles, setIncludeSubtitles] = useState(true);
+  const [voiceoverLanguage, setVoiceoverLanguage] = useState("es");
+  const [includeSubtitles, setIncludeSubtitles] = useState(true);
   const comfyWorkflowRef = useRef(null);
   const [speaking, setSpeaking] = useState(false);
   const fileRef = useRef(null);
