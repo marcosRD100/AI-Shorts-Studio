@@ -25,7 +25,7 @@ These instructions apply to OpenCode and other coding agents working in this rep
 5. Keep secrets out of source, frontend bundles, logs, commits, and examples. Use environment variables and update `.env.example` with placeholders only.
 6. Validate all client input on the server. Use fixed local service endpoints where intended, timeouts, size limits, safe temporary-file handling, and cleanup.
 7. Do not introduce shell command interpolation for user input. Prefer argument arrays and `shell: false`.
-8. Preserve existing API contracts and backward compatibility unless the task explicitly calls for a breaking change.
+8. Preserve existing API contracts and backward compatibility unless a task explicitly calls for a breaking change.
 9. For media pipelines, validate outputs with FFprobe and handle missing audio, variable clip duration, and cleanup.
 10. Do not silently add paid APIs, usage-based services, large model downloads, or accounts. Explain requirements and costs before integrating them.
 11. Consider Windows paths and the project's modest-memory target. Avoid assuming a GPU or more than 8 GB RAM.
@@ -37,6 +37,15 @@ These instructions apply to OpenCode and other coding agents working in this rep
 - Lip-sync, per-character voices, character consistency, and autonomous publishing must only be marked complete after end-to-end implementation and tests.
 - Social publishing must require explicit user review/approval; never publish automatically without a clear user action.
 - Prefer local/offline options where feasible, and clearly label any optional cloud service.
+
+## Content production agent behavior
+- For channel strategy, trend research, scripts, storyboards, narration, animation direction, packaging, monetization, and analytics tasks, first load and follow `.agents/skills/youtube-growth-producer/SKILL.md`.
+- Apply the skill automatically; do not ask the user to repeat its checklist for each video.
+- Reuse the channel profile, creative decisions, and experiment history when available.
+- Trend claims must have a dated source and evidence. Do not invent viral sounds, view counts, analytics, or platform access.
+- Analyze public voice trends as delivery traits; do not clone an identifiable person's voice without authorization.
+- Never publish, spend money, or connect accounts without explicit user approval.
+- If tools or credentials are unavailable, prepare the best real deliverable possible and clearly label what remains blocked.
 
 ## Workflow
 - Summarize the intended change before substantial edits.
