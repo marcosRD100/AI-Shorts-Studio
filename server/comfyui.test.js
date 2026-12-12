@@ -141,6 +141,12 @@ test("selecciona dimensiones Full HD para vertical, horizontal y cuadrado", () =
   assert.deepEqual(getOutputDimensions("1:1"), { width: 1080, height: 1080, label: "Full HD cuadrado" });
 });
 
+test("rechaza formatos de salida no admitidos en vez de asumir vertical", () => {
+  assert.throws(() => getOutputDimensions("4:3"), /Formato de video no válido/);
+  assert.throws(() => getOutputDimensions("wide"), /Formato de video no válido/);
+  assert.equal(getOutputDimensions(undefined).width, 1080);
+});
+
 test("supports a full 30-scene storyboard through final assembly", () => {
   const clips = Array.from({ length: 30 }, (_, index) => ({
     kind: "videos", filename: "clip-" + index + ".mp4", subfolder: "", type: "output"
