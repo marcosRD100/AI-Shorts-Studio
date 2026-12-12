@@ -63,3 +63,7 @@ Before editing or generating video, load docs/VIDEO_TOOLCHAIN.md and select the 
 - Agent Video Toolkit: optional end-to-end orchestration; estimate cloud compute cost first.
 - OpusClip: optional long-to-short repurposing; API/service access and possible cost, never assume free.
 Keep the toolchain status honest: documented, skill present, installed locally, connected, or end-to-end tested. Never claim installed/connected/rendered without evidence. Do not install every dependency automatically, particularly on low-memory Windows hardware.
+
+
+## Remotion routing
+For React/code-driven animation, explainers, promos, kinetic typography and data-driven templates, prefer the official Remotion Agent Skills. In an existing Remotion project, use `npx remotion skills add`. Do not run `create-video` in this existing Git repository; it scaffolds a separate blank app. Do not assume remote GitHub edits have installed local packages or skills. Preserve HyperFrames as the current HTML-based engine and integrate a Remotion renderer only after an end-to-end sample is tested. Community Remotion skills are candidates for review, not automatic additions.

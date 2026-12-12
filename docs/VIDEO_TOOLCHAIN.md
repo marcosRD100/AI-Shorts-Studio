@@ -49,3 +49,43 @@ Use exactly one status per tool:
 - **End-to-end tested** — a real sample was rendered and output inspected.
 
 Do not promote a tool from one status to another based on a README, star count, prompt, or placeholder UI. Keep source links and last review date current.
+
+
+## Remotion — official code-animation workflow
+
+Remotion is an additional primary option for React/code-driven animation, explainers, promos, kinetic typography and repeatable video templates. Official agent skills support Claude Code, Codex and OpenCode. Prefer the official Remotion skill set over copying multiple overlapping community skills.
+
+Official references:
+- Agent Skills: https://www.remotion.dev/docs/agents/skills
+- CLI: https://www.remotion.dev/docs/cli/skills
+- Create project: https://www.remotion.dev/docs/cli/create-video
+- Claude Code plugin: https://www.remotion.dev/docs/agents/claude-code-plugin
+
+Correct clean-project bootstrap (run in a new folder, not inside this existing Git repository):
+```bash
+npx create-video@latest --yes --blank --skills my-video
+cd my-video
+npm run dev
+```
+For an already-created Remotion project, install/update the official skills from that project's root:
+```bash
+npx remotion skills add
+```
+For this existing AI Shorts Studio repository, do not scaffold a second blank app into the repo root. First implement and test a dedicated Remotion composition/renderer integration, keeping the existing Vite app and HyperFrames workflow intact. Only then add Remotion as a project dependency and wire a renderer script/API route. Do not claim that the CLI skill command was executed: this repo is being updated remotely and no local terminal is attached.
+
+Claude Code official plugin (optional; Claude-specific, not required for OpenCode):
+```bash
+claude plugin marketplace add remotion-dev/claude-code-plugin
+claude plugin install remotion@remotion
+```
+Restart Claude Code after installation. In OpenCode, use the official shared Agent Skills via `npx remotion skills add`; do not assume Claude's plugin marketplace commands work in OpenCode.
+
+### Community skills to evaluate, not blindly stack
+- `davila7/claude-code-templates` (Remotion skill)
+- `affaan-m/ecc` (remotion-video-creation)
+- `digitalsamba/agent-video-toolkit` (includes FFmpeg-oriented workflows)
+
+Treat these as alternatives/reference material. Review source, license, maintenance, dependencies, overlap and security before adopting. Keep one canonical Remotion skill set to avoid conflicting instructions. Agent Video Toolkit is already listed in VIDEO_TOOLCHAIN.md; avoid duplicating its FFmpeg skill if ffmpeg-skill is already selected.
+
+### Remotion job-selection rules
+Use Remotion when the video needs precise React-driven scene layouts, animated text, charts, explainers, transitions or data-fed templates. Use HyperFrames for HTML/CSS overlay-centric timelines when that path is simpler. Use Manim for math/science visuals. Use FFmpeg for final muxing, audio normalization, subtitles and export validation. A Remotion composition is not a text-to-video model: it renders authored code/assets and does not itself generate photorealistic AI footage or voices.

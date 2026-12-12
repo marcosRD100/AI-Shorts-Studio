@@ -337,3 +337,7 @@ El flujo también contempla investigación proactiva de tendencias públicas: te
 
 ## Video production toolchain
 The agent's tool-selection matrix is documented in [docs/VIDEO_TOOLCHAIN.md](docs/VIDEO_TOOLCHAIN.md). It covers Remotion, HyperFrames, video-use, ffmpeg-skill, Manim, Agent Video Toolkit (renamed from Claude Code Video Toolkit), and optional OpusClip integration. These are documented choices, not all pre-installed dependencies. Paid APIs, cloud GPU use, account connections, and third-party media transcription require explicit approval.
+
+
+### Remotion support
+The video toolchain now documents Remotion's official agent skills, CLI and optional Claude Code plugin, including the safe bootstrap process for a separate new project and the integration path for this existing repository. See [VIDEO_TOOLCHAIN.md](docs/VIDEO_TOOLCHAIN.md). Documentation does not mean Remotion has been installed or end-to-end tested in this repo.
