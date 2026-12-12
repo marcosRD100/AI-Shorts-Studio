@@ -10,7 +10,7 @@ import { validateStoryboard } from "./validation.js";
 import { collectDiagnostics } from "../scripts/doctor.js";
 import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations, getComfyJobState } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -208,12 +208,11 @@ app.get("/api/providers/comfyui/jobs/:promptId", async (req, res) => {
     const history = await response.json();
     const entry = history?.[promptId];
     if (!entry) return res.json({ promptId, status: "running", outputs: [] });
-    const completed = Boolean(entry.status?.completed);
+    const jobState = getComfyJobState(entry);
     res.json({
       promptId,
-      status: completed ? "completed" : "running",
-      outputs: flattenComfyOutputs(entry),
-      error: entry.status?.status_str === "error" ? "ComfyUI informó un error al ejecutar el workflow. Revisa la consola de ComfyUI." : null
+      ...jobState,
+      outputs: jobState.status === "completed" ? flattenComfyOutputs(entry) : []
     });
   } catch {
     res.status(503).json({ error: "No se pudo consultar ComfyUI. Comprueba que siga encendido." });
