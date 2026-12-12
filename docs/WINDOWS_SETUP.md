@@ -39,3 +39,13 @@ Para generar localmente desde prompts, sigue [docs/COMFYUI_SETUP.md](COMFYUI_SET
 
 ## Voz local opcional con Piper
 Consulta [PIPER_VOICE_SETUP.md](PIPER_VOICE_SETUP.md) para instalar Piper, descargar una voz compatible y configurar `PIPER_BIN` y `PIPER_MODEL_PATH`. No es necesario para usar el editor ni HyperFrames.
+
+
+## Diagnóstico rápido
+Desde PowerShell, en la carpeta del proyecto, ejecuta:
+
+```powershell
+npm run doctor
+```
+
+El informe muestra qué componentes están disponibles. No instala software ni descarga modelos. Si falta Node.js, FFmpeg o FFprobe, el comando termina con error; Piper y ComfyUI son opcionales. Con 8 GB de RAM o menos, utiliza modelos ligeros y procesa una escena a la vez.
