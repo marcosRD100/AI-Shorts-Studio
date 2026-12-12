@@ -67,3 +67,9 @@ Keep the toolchain status honest: documented, skill present, installed locally, 
 
 ## Remotion routing
 For React/code-driven animation, explainers, promos, kinetic typography and data-driven templates, prefer the official Remotion Agent Skills. In an existing Remotion project, use `npx remotion skills add`. Do not run `create-video` in this existing Git repository; it scaffolds a separate blank app. Do not assume remote GitHub edits have installed local packages or skills. Preserve HyperFrames as the current HTML-based engine and integrate a Remotion renderer only after an end-to-end sample is tested. Community Remotion skills are candidates for review, not automatic additions.
+
+
+## Agent orchestration
+When the task is substantial, use focused subagents if the runtime supports them: trend research, script/storyboard, visual motion direction, and video QC. Give each a narrow brief and require evidence or concrete deliverables. The producer remains accountable for synthesis and correctness. If subagents are unavailable, perform the same stages sequentially. Do not claim subagents ran unless they actually ran.
+
+Use Claude Code's root `CLAUDE.md` for Claude-specific persistent guidance; keep `AGENTS.md` as the cross-agent instructions. MCP servers and hooks are optional and must be reviewed/tested before being described as connected or active. Hooks may run local validation only; never silently publish, spend money, upload or transmit user media.
