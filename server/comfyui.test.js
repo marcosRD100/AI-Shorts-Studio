@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -70,6 +70,14 @@ test("rechaza rutas inseguras y archivos que no son video", () => {
   assert.equal(validateComfyVideoOutputs([{ kind: "images", filename: "frame.png", subfolder: "", type: "output" }]).ok, false);
 });
 
+
+test("valida la duración total antes de descargar y renderizar clips", () => {
+  assert.deepEqual(validateClipDurations([4, 5, 6]), { ok: true, durations: [4, 5, 6], total: 15 });
+  assert.equal(validateClipDurations([]).ok, false);
+  assert.equal(validateClipDurations([4, 0]).ok, false);
+  assert.equal(validateClipDurations(Array(30).fill(30)).ok, false);
+  assert.match(validateClipDurations([301, 300]).error, /Divide el proyecto/);
+});
 
 test("construye montaje con audio y silencio cuando un clip no tiene pista", () => {
   const filter = buildConcatFilter([true, false], [4.5, 3], 1080, 1920);
