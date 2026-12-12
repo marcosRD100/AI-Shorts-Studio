@@ -501,7 +501,7 @@ export default function StoryboardBuilder() {
         <input ref={comfyWorkflowRef} type="file" accept="application/json,.json" hidden onChange={event => { importComfyWorkflow(event.target.files?.[0]); event.target.value = ""; }} />
         <button type="button" className="storyboard-comfy-import" onClick={() => comfyWorkflowRef.current?.click()}>＋ Importar workflow API JSON</button>
         <label className="storyboard-comfy-label">Workflow API JSON
-          <textarea rows="5" value={comfyWorkflowText} onChange={event => setComfyWorkflowText(event.target.value)} placeholder='Usa {{PROMPT}} en el prompt positivo. Opcionales: {{DURATION_SECONDS}}, {{FRAMES}}, {{FPS}}, {{WIDTH}}, {{HEIGHT}} en los nodos de duración/resolución.' />
+          <textarea rows="5" value={comfyWorkflowText} onChange={event => setComfyWorkflowText(event.target.value)} placeholder='Usa {{PROMPT}} en el prompt positivo. Opcionales: {{DURATION_SECONDS}}, {{FRAMES}}, {{LTX_FRAMES}} (LTX-2.5), {{FPS}}, {{WIDTH}}, {{HEIGHT}} en los nodos de duración/resolución.' />
         </label>
         <div className="storyboard-audio-grid">
           <label> Narración opcional para el video final

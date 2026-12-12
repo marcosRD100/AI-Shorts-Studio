@@ -16,14 +16,14 @@ test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
 test("replaces duration, frame rate and resolution markers with typed workflow values", () => {
   const result = prepareComfyWorkflow({
     "1": { class_type: "LTXVEmptyLatentVideo", inputs: {
-      positive: "{{PROMPT}}", length: "{{FRAMES}}", frame_rate: "{{FPS}}",
+      positive: "{{PROMPT}}", length: "{{FRAMES}}", ltx_length: "{{LTX_FRAMES}}", frame_rate: "{{FPS}}",
       width: "{{WIDTH}}", height: "{{HEIGHT}}", seconds: "{{DURATION_SECONDS}}",
       note: "Target {{WIDTH}}x{{HEIGHT}} at {{FPS}} fps"
     } }
   }, "A continuous cinematic shot", { seconds: 6, format: "16:9" });
   assert.equal(result.ok, true);
-  assert.equal(result.parameterReplacements, 8);
-  assert.equal(result.workflow["1"].inputs.length, 180);
+  assert.equal(result.parameterReplacements, 9);
+  assert.equal(result.workflow["1"].inputs.length, 180);\n  assert.equal(result.workflow["1"].inputs.ltx_length, 185);
   assert.equal(result.workflow["1"].inputs.frame_rate, 30);
   assert.equal(result.workflow["1"].inputs.width, 1920);
   assert.equal(result.workflow["1"].inputs.height, 1080);

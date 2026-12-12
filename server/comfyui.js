@@ -1,5 +1,5 @@
 const PROMPT_MARKER = "{{PROMPT}}";
-const WORKFLOW_PARAMETERS = ["DURATION_SECONDS", "FRAMES", "FPS", "WIDTH", "HEIGHT"];
+const WORKFLOW_PARAMETERS = ["DURATION_SECONDS", "FRAMES", "LTX_FRAMES", "FPS", "WIDTH", "HEIGHT"];
 
 export function prepareComfyWorkflow(workflow, prompt, options = {}) {
   if (!workflow || typeof workflow !== "object" || Array.isArray(workflow)) {
@@ -11,7 +11,7 @@ export function prepareComfyWorkflow(workflow, prompt, options = {}) {
   if (!Number.isFinite(seconds) || seconds < 1 || seconds > 60) return { ok: false, error: "La duración de escena debe estar entre 1 y 60 segundos." };
   const fps = 30;
   const { width, height } = getOutputDimensions(options.format);
-  const parameters = { DURATION_SECONDS: seconds, FRAMES: Math.max(1, Math.round(seconds * fps)), FPS: fps, WIDTH: width, HEIGHT: height };
+  const parameters = { DURATION_SECONDS: seconds, FRAMES: Math.max(1, Math.round(seconds * fps)), LTX_FRAMES: Math.max(1, Math.ceil((seconds * fps - 1) / 8) * 8 + 1), FPS: fps, WIDTH: width, HEIGHT: height };
   let serialized;
   try { serialized = JSON.stringify(workflow); } catch { return { ok: false, error: "El workflow no es JSON válido." }; }
   if (serialized.length > 4 * 1024 * 1024) return { ok: false, error: "El workflow supera el límite de 4 MB." };
