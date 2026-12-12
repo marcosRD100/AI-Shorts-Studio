@@ -219,7 +219,7 @@ export function getGeminiConfig(env = process.env) {
     provider: "gemini",
     baseUrl: GEMINI_BASE,
     apiKey: env.GEMINI_API_KEY || "",
-    model: env.GEMINI_MODEL || "gemini-2.5-flash-lite"
+    model: env.GEMINI_MODEL || "gemini-3.5-flash-lite"
   };
 }
 
