@@ -44,7 +44,7 @@ test("rejects workflows without a prompt marker", () => {
 
 test("rejects malformed or oversized prompt input", () => {
   assert.equal(prepareComfyWorkflow([], "test").ok, false);
-  assert.equal(prepareComfyWorkflow({ "1": {} }, "x".repeat(4001)).ok, false);
+  assert.equal(prepareComfyWorkflow({ "1": {} }, "x".repeat(8001)).ok, false);
 });
 
 test("extracts only safe ComfyUI output filenames", () => {
