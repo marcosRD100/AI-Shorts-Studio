@@ -5,6 +5,8 @@ The repository can publish its Vite frontend to GitHub Pages using
 
 ## One-time repository setting
 
+El workflow comprueba si Pages ya está habilitado. Si no lo está, deja una advertencia y omite el paso de despliegue en lugar de fallar. Esta activación solo puede hacerla alguien con permisos de administrador del repositorio.
+
 1. Open the repository Settings.
 2. Select Pages.
 3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
