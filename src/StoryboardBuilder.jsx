@@ -84,7 +84,7 @@ export default function StoryboardBuilder() {
   const [generatedClips, setGeneratedClips] = useState([]);
   const [assemblingClips, setAssemblingClips] = useState(false);
   const [voiceoverText, setVoiceoverText] = useState("");
-  const [voiceoverLanguage, setVoiceoverLanguage] = useState("es");
+  const [voiceoverLanguage, setVoiceoverLanguage] = useState("es");\n  const [includeSubtitles, setIncludeSubtitles] = useState(true);
   const comfyWorkflowRef = useRef(null);
   const [speaking, setSpeaking] = useState(false);
   const fileRef = useRef(null);
@@ -337,6 +337,30 @@ export default function StoryboardBuilder() {
     }
   }
 
+  function buildTimedSubtitles() {
+    let cursor = 0;
+    const entries = [];
+    scenes.forEach(scene => {
+      const start = cursor;
+      const length = Math.max(1, Number(scene.seconds) || 1);
+      cursor += length;
+      const lines = String(scene.dialogue || "").split(/\\n+/)
+        .flatMap(part => part.match(/[^.!?]+[.!?]?/g) || [])
+        .map(line => line.trim()).filter(Boolean);
+      if (!lines.length) return;
+      const weights = lines.map(line => Math.max(1, line.split(/\\s+/).filter(Boolean).length));
+      const total = weights.reduce((sum, value) => sum + value, 0);
+      let elapsed = 0;
+      lines.forEach((line, index) => {
+        const lineStart = start + length * elapsed / total;
+        elapsed += weights[index];
+        const lineEnd = start + length * elapsed / total;
+        entries.push({ start: lineStart, end: lineEnd, text: (scene.speaker ? scene.speaker + ": " : "") + line });
+      });
+    });
+    return entries;
+  }
+
   async function assembleStoryboardClips() {
     const videos = generatedClips.filter(output => output.kind === "videos");
     if (!videos.length) { setNotice("Todavía no hay clips de video para unir."); return; }
@@ -345,7 +369,7 @@ export default function StoryboardBuilder() {
     try {
       const response = await localApiFetch("/api/providers/comfyui/assemble", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ outputs: videos, format, voiceoverText: voiceoverText.trim(), voiceoverLanguage })
+        body: JSON.stringify({ outputs: videos, format, voiceoverText: voiceoverText.trim(), voiceoverLanguage, subtitles: includeSubtitles ? buildTimedSubtitles() : [] })
       });
       if (!response.ok) {
         const problem = await response.json().catch(() => ({}));
@@ -359,7 +383,7 @@ export default function StoryboardBuilder() {
       anchor.download = (project || "ai-shorts-studio").replace(/[^a-z0-9-_]/gi, "-") + "-final.mp4";
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
-      setNotice("¡Video final unido y descargado! " + (voiceoverText.trim() ? "Narración " + (voiceoverLanguage === "en" ? "en inglés" : "en español") + " mezclada con el audio de las escenas." : "Se conservó el audio de las escenas; donde no había audio se añadió silencio."));
+      setNotice("¡Video final descargado! " + (includeSubtitles ? "Subtítulos sincronizados integrados en la imagen. " : "Sin subtítulos. ") + (voiceoverText.trim() ? "Narración " + (voiceoverLanguage === "en" ? "en inglés" : "en español") + " mezclada con el audio." : "Se conservó el audio de las escenas."));
     } catch (error) {
       setNotice("No se pudo unir el video: " + error.message + " Comprueba que FFmpeg esté instalado y disponible en PATH.");
     } finally {
@@ -637,7 +661,7 @@ export default function StoryboardBuilder() {
           </label>
           <small>La voz se genera con Piper instalado en tu PC. La narración se ajusta a la duración del montaje; el sonido original de los clips baja de volumen para que se entienda mejor.</small>
         </div>
-        <div className="storyboard-comfy-actions">
+        <label className="storyboard-subtitle-toggle"><input type="checkbox" checked={includeSubtitles} onChange={event => setIncludeSubtitles(event.target.checked)} /> Incluir subtítulos sincronizados dentro del MP4 (activado por defecto)</label>\n        <div className="storyboard-comfy-actions">
           <button type="button" onClick={generateStoryboardClips} disabled={comfyBusy || !comfyWorkflowText.trim()}>{comfyBusy ? "Generando escenas..." : "✦ Generar clips de todas las escenas"}</button>
           <button type="button" className="storyboard-secondary" onClick={assembleStoryboardClips} disabled={comfyBusy || assemblingClips || !generatedClips.some(output => output.kind === "videos")}>{assemblingClips ? "Uniendo clips..." : "⇩ Unir clips y descargar MP4"}</button>
         </div>
