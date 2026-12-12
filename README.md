@@ -345,3 +345,17 @@ The agent's tool-selection matrix is documented in [docs/VIDEO_TOOLCHAIN.md](doc
 
 ### Remotion support
 The video toolchain now documents Remotion's official agent skills, CLI and optional Claude Code plugin, including the safe bootstrap process for a separate new project and the integration path for this existing repository. See [VIDEO_TOOLCHAIN.md](docs/VIDEO_TOOLCHAIN.md). Documentation does not mean Remotion has been installed or end-to-end tested in this repo.
+
+
+## Subtítulos sincronizados en el MP4 (v0.21.1)
+
+El ensamblado de clips de ComfyUI ahora genera subtítulos temporizados a partir de los diálogos de cada escena y los quema dentro de la imagen del MP4 final mediante el filtro de subtítulos de FFmpeg. La opción está activada por defecto y puede desactivarse antes de unir los clips. También se mantiene el botón para exportar un archivo SRT separado.
+
+- Los subtítulos se dividen por frases y se distribuyen según la duración de cada escena.
+- Se incluye el nombre del personaje/narrador antes de su diálogo.
+- El MP4 conserva la salida Full HD elegida, 30 FPS, H.264 y audio AAC estéreo a 48 kHz.
+- Los tiempos se estiman con la duración configurada de las escenas; revisa el resultado si el audio real tiene pausas o diálogos distintos.
+- Esto no es reconocimiento automático de voz (ASR): todavía no transcribe palabras pronunciadas que no estén escritas en el storyboard.
+- Requiere FFmpeg compilado con el filtro `subtitles`/libass disponible.
+
+La compilación y pruebas de esta última modificación deben terminar en GitHub Actions antes de considerarla verificada. No se ha inspeccionado todavía un MP4 real generado con subtítulos en este equipo.
