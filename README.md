@@ -30,7 +30,9 @@ npm install
 npm run dev
 ```
 
-5. Abre la dirección local que Vite muestra en la terminal.\n6. Para revisar si el equipo tiene los componentes de video necesarios, ejecuta `npm run doctor` en otra terminal.\n7. Con `npm run dev:full`, se inician la interfaz y el servidor local; el diagnóstico también queda disponible en `http://127.0.0.1:4174/api/diagnostics`.
+5. Abre la dirección local que Vite muestra en la terminal.
+6. Para revisar si el equipo tiene los componentes de video necesarios, ejecuta `npm run doctor` en otra terminal.
+7. Con `npm run dev:full`, se inician la interfaz y el servidor local; el diagnóstico también queda disponible en `http://127.0.0.1:4174/api/diagnostics`.
 
 Para compilar una versión de producción:
 
@@ -55,7 +57,8 @@ npm run preview
 - [x] Reencuadre central real a 9:16 y 16:9 en exportación MP4.
 - [ ] Reencuadre inteligente con seguimiento de rostros y sujetos.
 - [ ] Línea de tiempo multipista.
-- [x] Subtítulos temporizados del diálogo escrito y exportación SRT/MP4.\n- [ ] Transcripción automática del audio (ASR) y subtítulos para voz que no esté en el guion.
+- [x] Subtítulos temporizados del diálogo escrito y exportación SRT/MP4.
+- [ ] Transcripción automática del audio (ASR) y subtítulos para voz que no esté en el guion.
 - [ ] Conectores opcionales de IA.
 - [ ] Generación de video mediante un proveedor compatible.
 
