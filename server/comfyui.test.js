@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations, getComfyJobState } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations, getComfyJobState, validateSourceClipMetadata } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -191,3 +191,18 @@ test("alinea subtítulos con la duración real de cada clip, no con segundos est
   ]);
   assert.deepEqual(alignSubtitlesToClipDurations([{ sceneIndex: 4, startRatio: 0, endRatio: 1, text: "Fuera" }], [4]), []);
 });
+
+
+test("rechaza clips de ComfyUI sin pista de video o con metadatos inválidos", () => {
+  assert.deepEqual(validateSourceClipMetadata({
+    format: { duration: "4.5" },
+    streams: [
+      { codec_type: "video", codec_name: "h264", width: 1280, height: 720 },
+      { codec_type: "audio", codec_name: "aac" }
+    ]
+  }), { ok: true, duration: 4.5, hasAudio: true, width: 1280, height: 720, codec: "h264" });
+  assert.equal(validateSourceClipMetadata({ format: { duration: "4" }, streams: [{ codec_type: "audio" }] }).ok, false);
+  assert.equal(validateSourceClipMetadata({ format: { duration: "4" }, streams: [{ codec_type: "video", codec_name: "h264", width: 0, height: 720 }] }).ok, false);
+  assert.equal(validateSourceClipMetadata({ format: { duration: "0" }, streams: [{ codec_type: "video", codec_name: "h264", width: 1280, height: 720 }] }).ok, false);
+});
+
