@@ -9,7 +9,7 @@ import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
 import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -259,7 +259,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     const metadata = [];
     for (const file of localFiles) metadata.push(await probe(file));
     let filters = buildConcatFilter(metadata.map(item => item.hasAudio), metadata.map(item => item.duration), width, height);
-    const totalDuration = metadata.reduce((sum, item) => sum + item.duration, 0);
+    const totalDuration = metadata.reduce((sum, item) => sum + item.duration, 0);\n    const subtitleContent = buildSrtContent(req.body?.subtitles || [], totalDuration);\n    let subtitlePath = null;\n    if (subtitleContent) { subtitlePath = path.join(tempDir, "subtitles.srt"); await writeFile(subtitlePath, subtitleContent, "utf8"); filters += ";[outv]" + buildSubtitleBurnFilter(subtitlePath) + "[captioned]"; }
     let narrationPath = null;
     if (narrationRequest) {
       const modelPath = resolvePiperModel(narrationRequest.language);
@@ -287,7 +287,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
       const inputArgs = localFiles.flatMap(file => ["-i", file]);
       if (narrationPath) inputArgs.push("-i", narrationPath);
       const args = ["-y", ...inputArgs, "-filter_complex", filters,
-        "-map", "[outv]", "-map", narrationPath ? "[mixed]" : "[outa]", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+        "-map", subtitlePath ? "[captioned]" : "[outv]", "-map", narrationPath ? "[mixed]" : "[outa]", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", output];
       const child = spawn("ffmpeg", args, { windowsHide: true });
       let stderr = "";
@@ -313,7 +313,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     if (!quality.ok) throw new Error(quality.error);
     res.setHeader("X-AI-Shorts-Quality-Check", "passed");
     res.setHeader("X-AI-Shorts-Duration", quality.duration.toFixed(2));
-    res.setHeader("X-AI-Shorts-Voiceover", narrationRequest ? narrationRequest.language : "none");
+    res.setHeader("X-AI-Shorts-Voiceover", narrationRequest ? narrationRequest.language : "none");\n    res.setHeader("X-AI-Shorts-Subtitles", subtitleContent ? "burned-in" : "none");
     res.download(output, "ai-shorts-studio-final.mp4", () => rm(tempDir, { recursive: true, force: true }).catch(() => {}));
   } catch (error) {
     await rm(tempDir, { recursive: true, force: true }).catch(() => {});
