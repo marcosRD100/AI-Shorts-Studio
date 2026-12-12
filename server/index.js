@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
-import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask } from "./model-router.js";
+import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
 import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions } from "./comfyui.js";
 
@@ -71,6 +71,26 @@ app.post("/api/models/chat", async (req, res) => {
   } catch (error) {
     const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 400;
     res.status(status).json({ error: clean(error.message || "No se pudo completar la tarea de texto.", 800) });
+  }
+});
+
+app.get("/api/models/gemini/status", (_req, res) => {
+  res.json(getGeminiStatus());
+});
+app.post("/api/models/gemini", async (req, res) => {
+  try {
+    res.json({ ok: true, ...await routeGeminiTask(req.body) });
+  } catch (error) {
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 400;
+    res.status(status).json({ error: clean(error.message || "No se pudo completar la tarea con Gemini.", 800) });
+  }
+});
+app.post("/api/models/gemini/collaborate", async (req, res) => {
+  try {
+    res.json({ ok: true, ...await collaborateGeminiTask(req.body) });
+  } catch (error) {
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 400;
+    res.status(status).json({ error: clean(error.message || "No se pudo completar la colaboración con Gemini.", 800) });
   }
 });
 
