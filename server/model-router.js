@@ -131,7 +131,7 @@ export async function getClaudeStatus(env = process.env) {
   const config = getClaudeConfig(env);
   if (!config.apiKey) return {
     configured: false, available: false, provider: "anthropic", model: config.model,
-    note: "Falta ANTHROPIC_API_KEY. La cuenta web normal de Claude no proporciona por sí sola acceso a la API."
+    note: "Falta ANTHROPIC_API_KEY. La cuenta web normal y la suscripción normal de Claude no proporcionan por sí solas acceso a la API."
   };
   try {
     const controller = new AbortController();
