@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { getWalkPose, getCameraSmoothingAlpha } from "./animation-motion.js";
+import { getWalkPose, getCameraSmoothingAlpha, getFrameWaitMs } from "./animation-motion.js";
 import "./code-render-studio.css";
 
 const W = 1080;
@@ -358,6 +358,7 @@ export default function CodeRenderStudio() {
       const cameraLookGoal = new THREE.Vector3(0, 1.4, -7);
       recorder.start(250);
       for (let frame = 0; frame < totalFrames && !stopRef.current; frame++) {
+        const frameStartedAt = performance.now();
         const t = frame / 30;
         if (mode === "3D") {
           if (taxi) {
@@ -411,7 +412,7 @@ export default function CodeRenderStudio() {
         out.fillText(line, width / 2, height * 0.91, width * 0.84);
         if (previewRef.current) previewRef.current.getContext("2d").drawImage(output, 0, 0, previewRef.current.width, previewRef.current.height);
         setProgress(Math.round(((frame + 1) / totalFrames) * 100));
-        await new Promise(resolve => setTimeout(resolve, 1000 / 30));
+        await new Promise(resolve => setTimeout(resolve, getFrameWaitMs(performance.now() - frameStartedAt, 30)));
       }
       recorder.stop();
       await done;

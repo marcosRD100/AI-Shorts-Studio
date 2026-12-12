@@ -13,3 +13,10 @@ export function getCameraSmoothingAlpha(deltaSeconds, responsiveness = 5) {
   const speed = Math.max(0.1, Number(responsiveness) || 5);
   return 1 - Math.exp(-speed * delta);
 }
+
+export function getFrameWaitMs(elapsedMilliseconds, targetFps = 30) {
+  const elapsed = Math.max(0, Number(elapsedMilliseconds) || 0);
+  const fps = Number(targetFps);
+  const frameBudget = 1000 / (Number.isFinite(fps) && fps > 0 ? fps : 30);
+  return Math.max(0, frameBudget - elapsed);
+}
