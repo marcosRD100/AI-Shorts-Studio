@@ -259,7 +259,10 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     const metadata = [];
     for (const file of localFiles) metadata.push(await probe(file));
     let filters = buildConcatFilter(metadata.map(item => item.hasAudio), metadata.map(item => item.duration), width, height);
-    const totalDuration = metadata.reduce((sum, item) => sum + item.duration, 0);\n    const subtitleContent = buildSrtContent(req.body?.subtitles || [], totalDuration);\n    let subtitlePath = null;\n    if (subtitleContent) { subtitlePath = path.join(tempDir, "subtitles.srt"); await writeFile(subtitlePath, subtitleContent, "utf8"); filters += ";[outv]" + buildSubtitleBurnFilter(subtitlePath) + "[captioned]"; }
+    const totalDuration = metadata.reduce((sum, item) => sum + item.duration, 0);
+    const subtitleContent = buildSrtContent(req.body?.subtitles || [], totalDuration);
+    let subtitlePath = null;
+    if (subtitleContent) { subtitlePath = path.join(tempDir, "subtitles.srt"); await writeFile(subtitlePath, subtitleContent, "utf8"); filters += ";[outv]" + buildSubtitleBurnFilter(subtitlePath) + "[captioned]"; }
     let narrationPath = null;
     if (narrationRequest) {
       const modelPath = resolvePiperModel(narrationRequest.language);
@@ -313,7 +316,8 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     if (!quality.ok) throw new Error(quality.error);
     res.setHeader("X-AI-Shorts-Quality-Check", "passed");
     res.setHeader("X-AI-Shorts-Duration", quality.duration.toFixed(2));
-    res.setHeader("X-AI-Shorts-Voiceover", narrationRequest ? narrationRequest.language : "none");\n    res.setHeader("X-AI-Shorts-Subtitles", subtitleContent ? "burned-in" : "none");
+    res.setHeader("X-AI-Shorts-Voiceover", narrationRequest ? narrationRequest.language : "none");
+    res.setHeader("X-AI-Shorts-Subtitles", subtitleContent ? "burned-in" : "none");
     res.download(output, "ai-shorts-studio-final.mp4", () => rm(tempDir, { recursive: true, force: true }).catch(() => {}));
   } catch (error) {
     await rm(tempDir, { recursive: true, force: true }).catch(() => {});
