@@ -262,7 +262,7 @@ export async function routeGeminiTask(input, env = process.env) {
   const timer = setTimeout(() => controller.abort(), 90000);
   try {
     const body = { contents, generationConfig: { maxOutputTokens: 2048 } };
-    if (systemMessages.length) body.systemInstruction = { parts: [{ text: systemMessages.join("\\n\\n") }] };
+    if (systemMessages.length) body.systemInstruction = { parts: [{ text: systemMessages.join("\n\n") }] };
     const response = await fetch(config.baseUrl + "/models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST",
       headers: { "x-goog-api-key": config.apiKey, "Content-Type": "application/json" },
@@ -277,7 +277,7 @@ export async function routeGeminiTask(input, env = process.env) {
       throw error;
     }
     const content = Array.isArray(data.candidates?.[0]?.content?.parts)
-      ? data.candidates[0].content.parts.map(part => part.text || "").join("\\n")
+      ? data.candidates[0].content.parts.map(part => part.text || "").join("\n")
       : "";
     if (!content.trim()) throw new Error("Gemini no devolvió texto. Puede que la respuesta se haya bloqueado o que no haya candidatos.");
     return { provider: "gemini", model, content, usage: data.usageMetadata || null, requestId: response.headers.get("x-request-id") || null };
