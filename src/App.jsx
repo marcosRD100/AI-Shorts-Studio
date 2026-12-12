@@ -38,6 +38,8 @@ export default function App() {
   const [fontSize, setFontSize] = useState(64);
   const [titlePosition, setTitlePosition] = useState("lower");
   const [outline, setOutline] = useState(true);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
   const ffmpegRef = useRef(null);
   const videoRef = useRef(null);
   const inputRef = useRef(null);
@@ -240,15 +242,15 @@ export default function App() {
     }
   }
 
-  const canExport = Boolean(file && duration > 0 && end > start && !busy);
+  const canExport = Boolean(file && duration > 0 && end > start && !busy);\n\n  async function installApp() {\n    if (!installPrompt) { setShowInstallHelp(value => !value); return; }\n    installPrompt.prompt();\n    await installPrompt.userChoice;\n    setInstallPrompt(null);\n  }
 
   return (
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-mark">✦</span><span>AI Shorts <b>Studio</b></span></a>
-        <div className="top-actions"><span className="local-pill"><i /> Procesamiento local</span><a className="github-link" href="https://github.com/marcosRD100/AI-Shorts-Studio" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+        <div className="top-actions"><span className="local-pill"><i /> Procesamiento local</span><button className="install-button" type="button" onClick={installApp}>{installPrompt ? "＋ Instalar app" : "＋ Cómo instalar"}</button><a className="github-link" href="https://github.com/marcosRD100/AI-Shorts-Studio" target="_blank" rel="noreferrer">GitHub ↗</a></div>
       </header>
-      {isPublicWeb && <aside role="status" style={{ margin: "14px auto", maxWidth: 1180, padding: "12px 16px", border: "1px solid rgba(130,216,255,.35)", borderRadius: 12, background: "rgba(35,95,130,.16)", color: "#d9f2ff", fontSize: 14, lineHeight: 1.5 }}><strong>Versión web pública:</strong> puedes usar las herramientas que funcionan en tu navegador. La generación con ComfyUI, las voces Piper y el renderizado HyperFrames necesitan un backend privado; no están alojados en GitHub Pages.</aside>}
+      {showInstallHelp && <aside className="install-help" role="status"><strong>Instalar AI Shorts Studio</strong><span>En Android: abre esta página en Chrome, toca ⋮ y elige “Instalar aplicación” o “Añadir a pantalla de inicio”. En iPhone: abre el sitio en Safari, toca Compartir y luego “Añadir a pantalla de inicio”.</span></aside>}\n      {isPublicWeb && <aside className="mobile-capability-note" role="status"><strong>También funciona desde el celular.</strong> Puedes importar videos desde tu galería y editar en el navegador. La exportación Full HD puede tardar o quedarse sin memoria en algunos teléfonos; para generar videos con IA hace falta conectar el servidor de generación.</aside>}\n      {isPublicWeb && <aside role="status" style={{ margin: "14px auto", maxWidth: 1180, padding: "12px 16px", border: "1px solid rgba(130,216,255,.35)", borderRadius: 12, background: "rgba(35,95,130,.16)", color: "#d9f2ff", fontSize: 14, lineHeight: 1.5 }}><strong>Versión web pública:</strong> puedes usar las herramientas que funcionan en tu navegador. La generación con ComfyUI, las voces Piper y el renderizado HyperFrames necesitan un backend privado; no están alojados en GitHub Pages.</aside>}
       <section className="welcome">
         <div><p className="eyebrow">ESTUDIO DE VIDEO CREATIVO</p><h1>Crea videos que <span>cuentan historias.</span></h1><p className="subheading">Edita clips, añade títulos animados y exporta desde tu navegador.</p></div>
         <button className="primary-button" onClick={() => inputRef.current?.click()}>＋ Importar video</button>
