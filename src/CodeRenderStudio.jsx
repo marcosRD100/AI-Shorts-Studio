@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { getWalkPose } from "./animation-motion.js";
 import "./code-render-studio.css";
 
 const W = 1080;
@@ -9,39 +10,63 @@ function makeCharacter() {
   const group = new THREE.Group();
   const mat = (color, roughness = 0.65, metalness = 0.05) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const dark = mat("#18253a", 0.42, 0.25);
-  const light = mat("#e6b78d");
+  const skin = mat("#e6b78d");
   const accent = mat("#f4b942", 0.35, 0.2);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.15, 0.48), dark);
-  body.position.y = 1.85;
-  group.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 18), light);
-  head.position.y = 2.72;
-  group.add(head);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.15, 0.48), dark);
+  torso.position.y = 1.85;
+  group.add(torso);
+  const headPivot = new THREE.Group();
+  headPivot.position.set(0, 2.43, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 18), skin);
+  head.position.y = 0.29;
+  headPivot.add(head);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.37, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), dark);
-  hair.position.y = 2.84;
-  group.add(hair);
+  hair.position.y = 0.39;
+  headPivot.add(hair);
   const eyeMat = new THREE.MeshStandardMaterial({ color: "#152033", emissive: "#18243b" });
   [-0.13, 0.13].forEach(x => {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), eyeMat);
-    eye.position.set(x, 2.73, 0.315);
-    group.add(eye);
+    eye.position.set(x, 0.28, 0.315);
+    headPivot.add(eye);
   });
-  const limbs = [];
-  [-0.28, 0.28].forEach((x, i) => {
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.65, 4, 8), dark);
-    arm.position.set(x * 1.8, 1.9, 0);
-    arm.rotation.z = x < 0 ? -0.12 : 0.12;
-    group.add(arm);
-    limbs.push(arm);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.62, 4, 8), i ? dark : accent);
-    leg.position.set(x, 0.68, 0);
-    group.add(leg);
-    limbs.push(leg);
-  });
+  group.add(headPivot);
+  const arms = [];
+  const legs = [];
+  for (const side of [-1, 1]) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.5, 2.28, 0);
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.48, 4, 10), dark);
+    upperArm.position.y = -0.3;
+    shoulder.add(upperArm);
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.59;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.42, 4, 10), dark);
+    forearm.position.y = -0.27;
+    elbow.add(forearm);
+    shoulder.add(elbow);
+    group.add(shoulder);
+    arms.push({ shoulder, elbow });
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.27, 1.23, 0);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.43, 4, 10), side < 0 ? accent : dark);
+    thigh.position.y = -0.29;
+    hip.add(thigh);
+    const knee = new THREE.Group();
+    knee.position.y = -0.58;
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.42, 4, 10), dark);
+    shin.position.y = -0.27;
+    knee.add(shin);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.12, 0.38), dark);
+    foot.position.set(0, -0.55, 0.09);
+    knee.add(foot);
+    hip.add(knee);
+    group.add(hip);
+    legs.push({ hip, knee });
+  }
   const badge = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.2, 0.035), accent);
   badge.position.set(0, 2.05, 0.25);
   group.add(badge);
-  group.userData.limbs = limbs;
+  group.userData.rig = { torso, headPivot, arms, legs };
   return group;
 }
 
@@ -341,13 +366,26 @@ export default function CodeRenderStudio() {
           } else {
             character.position.x = Math.sin(t * 0.7) * 0.55;
             character.position.z = 1.4 - Math.min(t * 0.9, 8);
-            character.position.y = Math.abs(Math.sin(t * 7)) * 0.055;
-            character.rotation.y = Math.sin(t * 0.45) * 0.12;
-            character.userData.limbs.forEach((limb, i) => {
-              limb.rotation.x = Math.sin(t * 7 + (i % 2) * Math.PI) * 0.42;
+            const pose = getWalkPose(t);
+            const rig = character.userData.rig;
+            character.position.y = pose.bob;
+            character.rotation.y = Math.sin(t * 0.45) * 0.08;
+            rig.torso.rotation.z = Math.sin(t * 3.5) * 0.025;
+            rig.headPivot.rotation.x = pose.headNod;
+            rig.legs.forEach((leg, index) => {
+              const stride = pose.stride * (index === 0 ? 1 : -1);
+              leg.hip.rotation.x = stride * 0.52;
+              leg.knee.rotation.x = Math.max(0, stride) * 0.72;
             });
-            camera.position.x = Math.sin(t * 0.22) * 1.2;
-            camera.position.z = 10.5 - Math.min(t * 0.12, 1.5);
+            rig.arms.forEach((arm, index) => {
+              const swing = pose.stride * (index === 0 ? -1 : 1);
+              arm.shoulder.rotation.x = swing * 0.38;
+              arm.elbow.rotation.x = 0.12 + Math.max(0, -swing) * 0.22;
+            });
+            const desiredCameraX = Math.sin(t * 0.22) * 0.8;
+            camera.position.x += (desiredCameraX - camera.position.x) * 0.12;
+            const desiredCameraZ = 10.5 - Math.min(t * 0.12, 1.5);
+            camera.position.z += (desiredCameraZ - camera.position.z) * 0.12;
             camera.lookAt(0, 1.4, -7);
           }
           renderer.render(scene, camera);
