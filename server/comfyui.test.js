@@ -204,5 +204,7 @@ test("rechaza clips de ComfyUI sin pista de video o con metadatos inválidos", (
   assert.equal(validateSourceClipMetadata({ format: { duration: "4" }, streams: [{ codec_type: "audio" }] }).ok, false);
   assert.equal(validateSourceClipMetadata({ format: { duration: "4" }, streams: [{ codec_type: "video", codec_name: "h264", width: 0, height: 720 }] }).ok, false);
   assert.equal(validateSourceClipMetadata({ format: { duration: "0" }, streams: [{ codec_type: "video", codec_name: "h264", width: 1280, height: 720 }] }).ok, false);
+  assert.equal(validateSourceClipMetadata({ format: { duration: "4" }, streams: [{ codec_type: "video", codec_name: "h264", width: 16000, height: 9000 }] }).ok, false);
+  assert.equal(validateSourceClipMetadata({ format: { duration: "4" }, streams: [{ codec_type: "video", codec_name: "h264", width: 7680, height: 4320 }] }).ok, true);
 });
 
