@@ -64,3 +64,34 @@ test("Gemini validates tasks and missing keys before network access", async () =
     /entre 1 y 30/
   );
 });
+
+
+test("Gemini sends real newline-separated system instructions and joins text parts with newlines", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestBody;
+  globalThis.fetch = async (_url, options) => {
+    requestBody = JSON.parse(options.body);
+    return {
+      ok: true,
+      headers: { get: () => "test-request" },
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: "Primera parte" }, { text: "Segunda parte" }] } }],
+        usageMetadata: { totalTokenCount: 12 }
+      })
+    };
+  };
+  try {
+    const result = await routeGeminiTask({
+      messages: [
+        { role: "system", content: "Regla uno" },
+        { role: "system", content: "Regla dos" },
+        { role: "user", content: "Crea un guion" }
+      ]
+    }, { GEMINI_API_KEY: "test-key", GEMINI_MODEL: "test-model" });
+    assert.equal(requestBody.systemInstruction.parts[0].text, "Regla uno\n\nRegla dos");
+    assert.equal(result.content, "Primera parte\nSegunda parte");
+    assert.equal(result.requestId, "test-request");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
