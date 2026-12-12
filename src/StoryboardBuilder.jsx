@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./storyboard-builder.css";
 import { localApiFetch } from "./runtime.js";
-import { buildCinematicScenePrompt } from "./video-prompt-engine.js";
+import { buildCinematicScenePrompt, buildLtxScenePrompt } from "./video-prompt-engine.js";
 
 const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", transition: "Corte dinámico", seconds: 8 });
 const styles = [
@@ -189,10 +189,13 @@ export default function StoryboardBuilder() {
     try {
       for (let index = 0; index < scenes.length; index += 1) {
         const scene = scenes[index];
-        const scenePrompt = buildCinematicScenePrompt({
+        const promptOptions = {
           project, topic, style, styleGuide: styleGuides[style], format, language, mood,
           negativePrompt, characters, scenes, sceneIndex: index
-        });
+        };
+        const scenePrompt = /ltx/i.test(comfyWorkflowText)
+          ? buildLtxScenePrompt(promptOptions)
+          : buildCinematicScenePrompt(promptOptions);
         setComfyProgress("Escena " + (index + 1) + "/" + scenes.length + ": enviando a ComfyUI...");
         const queued = await localApiFetch("/api/providers/comfyui/queue", {
           method: "POST", headers: { "Content-Type": "application/json" },
