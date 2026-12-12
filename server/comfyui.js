@@ -9,8 +9,10 @@ export function prepareComfyWorkflow(workflow, prompt, options = {}) {
   if (prompt.length > 8000) return { ok: false, error: "La descripción no puede superar 8.000 caracteres." };
   const seconds = Number(options.seconds ?? 8);
   if (!Number.isFinite(seconds) || seconds < 1 || seconds > 60) return { ok: false, error: "La duración de escena debe estar entre 1 y 60 segundos." };
+  const format = String(options.format ?? "9:16");
+  if (!["9:16", "16:9", "1:1"].includes(format)) return { ok: false, error: "Formato de video no válido. Usa 9:16, 16:9 o 1:1." };
   const fps = 30;
-  const { width, height } = getOutputDimensions(options.format);
+  const { width, height } = getOutputDimensions(format);
   const parameters = { DURATION_SECONDS: seconds, FRAMES: Math.max(1, Math.round(seconds * fps)), LTX_FRAMES: Math.max(1, Math.ceil((seconds * fps - 1) / 8) * 8 + 1), FPS: fps, WIDTH: width, HEIGHT: height };
   let serialized;
   try { serialized = JSON.stringify(workflow); } catch { return { ok: false, error: "El workflow no es JSON válido." }; }
