@@ -153,6 +153,35 @@ export function getOutputDimensions(format) {
 
 
 
+export function alignSubtitlesToClipDurations(subtitles, clipDurations) {
+  if (!Array.isArray(subtitles) || !Array.isArray(clipDurations) || clipDurations.length > 30) {
+    throw new Error("No se pudieron alinear los subtítulos con las escenas.");
+  }
+  const durations = clipDurations.map(Number);
+  if (durations.some(value => !Number.isFinite(value) || value <= 0 || value > 600)) {
+    throw new Error("Duración de escena no válida para sincronizar subtítulos.");
+  }
+  const offsets = [];
+  let cursor = 0;
+  for (const duration of durations) {
+    offsets.push(cursor);
+    cursor += duration;
+  }
+  return subtitles.map(item => {
+    const index = Number(item?.sceneIndex);
+    const startRatio = Number(item?.startRatio);
+    const endRatio = Number(item?.endRatio);
+    if (!Number.isInteger(index) || index < 0 || index >= durations.length ||
+        !Number.isFinite(startRatio) || !Number.isFinite(endRatio) ||
+        startRatio < 0 || endRatio > 1 || endRatio <= startRatio) return null;
+    return {
+      start: offsets[index] + durations[index] * startRatio,
+      end: offsets[index] + durations[index] * endRatio,
+      text: item.text
+    };
+  }).filter(Boolean);
+}
+
 export function buildSrtContent(subtitles, duration) {
   if (!Array.isArray(subtitles) || subtitles.length > 500) throw new Error("La lista de subtítulos no es válida.");
   const total = Number(duration);
