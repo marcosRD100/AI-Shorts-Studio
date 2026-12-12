@@ -1,6 +1,6 @@
 > **Estado real del proyecto (12 dic 2026):** La compilación y las pruebas automáticas pasan en GitHub Actions. El módulo de escenas 2D/3D crea animaciones procedurales; el storyboard puede enviar workflows configurados a una instalación local de ComfyUI y ensamblar clips con FFmpeg/Piper. La integración Gemini requiere una clave local y el servidor activo. **No** hay todavía generación de video IA lista para usar sin configurar un proveedor/modelo, ni una colaboración autónoma real entre varios agentes. GitHub Pages requiere activación manual en Settings > Pages; además aloja solo la interfaz estática, no el backend local ni ComfyUI.
 >
-> **Próximas piezas pendientes:** generador real con proveedor de video conectado, línea de tiempo multipista completa, subtítulos automáticos sincronizados, voces separadas por personaje y lip-sync, backend remoto seguro si se quiere usar desde el teléfono, y pruebas visuales/audio de videos exportados.
+> **Próximas piezas pendientes:** generador real con proveedor de video conectado, línea de tiempo multipista completa, transcripción automática del audio (ASR), voces separadas por personaje y lip-sync, backend remoto seguro si se quiere usar desde el teléfono, y pruebas visuales/audio de videos exportados. Los subtítulos del diálogo escrito ya se sincronizan con la duración real de cada clip.
 >
 # AI Shorts Studio
 
@@ -55,7 +55,7 @@ npm run preview
 - [x] Reencuadre central real a 9:16 y 16:9 en exportación MP4.
 - [ ] Reencuadre inteligente con seguimiento de rostros y sujetos.
 - [ ] Línea de tiempo multipista.
-- [ ] Subtítulos y audio.
+- [x] Subtítulos temporizados del diálogo escrito y exportación SRT/MP4.\n- [ ] Transcripción automática del audio (ASR) y subtítulos para voz que no esté en el guion.
 - [ ] Conectores opcionales de IA.
 - [ ] Generación de video mediante un proveedor compatible.
 
@@ -354,8 +354,15 @@ El ensamblado de clips de ComfyUI ahora genera subtítulos temporizados a partir
 - Los subtítulos se dividen por frases y se distribuyen según la duración de cada escena.
 - Se incluye el nombre del personaje/narrador antes de su diálogo.
 - El MP4 conserva la salida Full HD elegida, 30 FPS, H.264 y audio AAC estéreo a 48 kHz.
-- Los tiempos se estiman con la duración configurada de las escenas; revisa el resultado si el audio real tiene pausas o diálogos distintos.
+- Los tiempos se ajustan a la duración real medida por `ffprobe` de cada clip; dentro de cada escena se reparten según la longitud de las frases del guion.
 - Esto no es reconocimiento automático de voz (ASR): todavía no transcribe palabras pronunciadas que no estén escritas en el storyboard.
 - Requiere FFmpeg compilado con el filtro `subtitles`/libass disponible.
 
-La compilación y pruebas de esta última modificación deben terminar en GitHub Actions antes de considerarla verificada. No se ha inspeccionado todavía un MP4 real generado con subtítulos en este equipo.
+Verificación automática: GitHub Actions completó correctamente las pruebas y la compilación para el commit `7816ced`. La exportación real requiere una instalación de ComfyUI con clips, FFmpeg con el filtro `subtitles`/libass y Piper si se activa narración; todavía falta inspeccionar un MP4 real generado en un equipo configurado.
+
+
+## Verificación y publicación
+
+- La última ejecución CI completó las pruebas y la compilación correctamente.
+- El flujo de GitHub Pages pudo compilar y subir el artefacto; la publicación se omitió porque GitHub Pages aún no está habilitado en los ajustes del repositorio.
+- Para publicar la interfaz: abre Settings → Pages y selecciona GitHub Actions como fuente. La página publicada será solo el frontend estático; el backend de IA, ComfyUI y FFmpeg seguirán necesitando un servidor aparte.
