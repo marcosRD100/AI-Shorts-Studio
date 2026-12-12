@@ -351,7 +351,7 @@ The video toolchain now documents Remotion's official agent skills, CLI and opti
 
 El ensamblado de clips de ComfyUI ahora genera subtítulos temporizados a partir de los diálogos de cada escena y los quema dentro de la imagen del MP4 final mediante el filtro de subtítulos de FFmpeg. La opción está activada por defecto y puede desactivarse antes de unir los clips. También se mantiene el botón para exportar un archivo SRT separado.
 
-- Los subtítulos se dividen por frases y se distribuyen según la duración de cada escena.
+- Los subtítulos se dividen por frases y se distribuyen según la duración real de cada escena; también se incluyen los textos de narración aparte, repartidos entre los clips.
 - Se incluye el nombre del personaje/narrador antes de su diálogo.
 - El MP4 conserva la salida Full HD elegida, 30 FPS, H.264 y audio AAC estéreo a 48 kHz.
 - Los tiempos se ajustan a la duración real medida por `ffprobe` de cada clip; dentro de cada escena se reparten según la longitud de las frases del guion.
