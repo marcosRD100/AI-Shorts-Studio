@@ -22,3 +22,14 @@ Keys stay on the server and must never use a `VITE_` prefix or be committed. Thi
 
 ## OpenCode
 The repository contains OpenCode-compatible project instructions and a reusable skill. That is not the same as installing the OpenCode CLI or launching it on the user's computer. Install and run it locally when available; use this repository as its workspace. Do not put provider secrets in the repository.
+
+
+## Claude collaboration (optional, disabled by default)
+The server includes an optional direct Anthropic Messages API adapter and a two-model review endpoint:
+1. Set `ANTHROPIC_API_KEY` locally in `.env` and choose `ANTHROPIC_MODEL`.
+2. Configure the existing OmniRoute/OpenRouter text router separately as the independent reviewer.
+3. Check `GET /api/models/claude/status`.
+4. Send an explicit task to `POST /api/models/collaborate` with JSON `{"task":"Review the storyboard validation module and suggest a safe improvement."}`.
+5. The endpoint asks Claude for a proposal, then asks the configured router to critique it. It returns both texts; it does not edit files or run commands.
+
+**Billing and account note:** this uses the Anthropic API, not a Claude web subscription or Claude Code. API usage may be billed separately. Keep the key only in the local `.env`; do not commit it, put it in frontend code, or enable paid usage without the account owner's approval. The collaboration endpoint is opt-in per request and is not called automatically.
