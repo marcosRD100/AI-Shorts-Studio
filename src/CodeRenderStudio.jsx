@@ -49,10 +49,12 @@ function makeCity(scene) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshStandardMaterial({ color: "#111a2b", roughness: 0.9 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.08;
+  ground.receiveShadow = true;
   scene.add(ground);
   const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 90), new THREE.MeshStandardMaterial({ color: "#20283a", roughness: 0.95 }));
   road.rotation.x = -Math.PI / 2;
   road.position.set(0, -0.055, -20);
+  road.receiveShadow = true;
   scene.add(road);
   const lineMat = new THREE.MeshBasicMaterial({ color: "#f5c75e" });
   for (let z = -55; z < 20; z += 7) {
@@ -73,12 +75,15 @@ function makeCity(scene) {
       new THREE.MeshStandardMaterial({ color: colors[i % colors.length], roughness: 0.8, metalness: 0.12 })
     );
     building.position.set(side * (7 + (row % 3) * 4), height / 2 - 0.05, -row * 4 - 3);
+    building.castShadow = true;
+    building.receiveShadow = true;
     scene.add(building);
     const windowMat = new THREE.MeshBasicMaterial({ color: i % 3 ? "#f2c879" : "#76d7e8" });
     for (let y = 1.3; y < height - 0.5; y += 1.8) {
       for (let x = -width / 2 + 0.45; x < width / 2; x += 0.8) {
         const windowMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.42), windowMat);
         windowMesh.position.set(building.position.x + x, y, building.position.z + depth / 2 + 0.012);
+        windowMesh.castShadow = false;
         scene.add(windowMesh);
       }
     }
@@ -248,6 +253,9 @@ export default function CodeRenderStudio() {
         renderer.setPixelRatio(1);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.autoUpdate = true;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         scene = new THREE.Scene();
         scene.background = new THREE.Color("#10182e");
@@ -259,6 +267,11 @@ export default function CodeRenderStudio() {
         const key = new THREE.DirectionalLight("#ffe1b0", 3.2);
         key.position.set(-6, 12, 8);
         key.castShadow = true;
+        key.shadow.mapSize.set(2048, 2048);
+        key.shadow.camera.near = 1;
+        key.shadow.camera.far = 65;
+        key.shadow.bias = -0.00015;
+        key.shadow.normalBias = 0.025;
         scene.add(key);
         const rim = new THREE.PointLight("#6b8cff", 55, 35);
         rim.position.set(5, 5, -8);
@@ -267,10 +280,16 @@ export default function CodeRenderStudio() {
         if (sceneType === "taxi") {
           taxi = makeTaxi();
           taxi.position.set(0, 0, -7);
+          taxi.traverse(object => {
+            if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
+          });
           scene.add(taxi);
         } else {
           character = makeCharacter();
           character.position.set(0, 0, 1.4);
+          character.traverse(object => {
+            if (object.isMesh) { object.castShadow = true; object.receiveShadow = true; }
+          });
           scene.add(character);
         }
         const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 24, 20), new THREE.MeshBasicMaterial({ color: "#e6a8b9" }));
