@@ -9,6 +9,7 @@ import CodeRenderStudio from "./CodeRenderStudio.jsx";
 import SocialAccounts from "./SocialAccounts.jsx";
 import AIOrchestrator from "./AIOrchestrator.jsx";
 import AutopilotStudio from "./AutopilotStudio.jsx";
+import { isPublicWeb } from "./runtime.js";
 
 const CORE_VERSION = "0.12.10";
 const CORE_BASE = `https://cdn.jsdelivr.net/npm/@ffmpeg/core@${CORE_VERSION}/dist/umd`;
@@ -247,6 +248,7 @@ export default function App() {
         <a className="brand" href="#"><span className="brand-mark">✦</span><span>AI Shorts <b>Studio</b></span></a>
         <div className="top-actions"><span className="local-pill"><i /> Procesamiento local</span><a className="github-link" href="https://github.com/marcosRD100/AI-Shorts-Studio" target="_blank" rel="noreferrer">GitHub ↗</a></div>
       </header>
+      {isPublicWeb && <aside role="status" style={{ margin: "14px auto", maxWidth: 1180, padding: "12px 16px", border: "1px solid rgba(130,216,255,.35)", borderRadius: 12, background: "rgba(35,95,130,.16)", color: "#d9f2ff", fontSize: 14, lineHeight: 1.5 }}><strong>Versión web pública:</strong> puedes usar las herramientas que funcionan en tu navegador. La generación con ComfyUI, las voces Piper y el renderizado HyperFrames necesitan un backend privado; no están alojados en GitHub Pages.</aside>}
       <section className="welcome">
         <div><p className="eyebrow">ESTUDIO DE VIDEO CREATIVO</p><h1>Crea videos que <span>cuentan historias.</span></h1><p className="subheading">Edita clips, añade títulos animados y exporta desde tu navegador.</p></div>
         <button className="primary-button" onClick={() => inputRef.current?.click()}>＋ Importar video</button>
