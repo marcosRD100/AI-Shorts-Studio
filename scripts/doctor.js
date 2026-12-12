@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export function parseNodeVersion(version) {
-  const match = String(version).match(/^v?(\\d+)\\.(\\d+)\\.(\\d+)/);
+  const match = String(version).match(/^v?(\d+)\.(\d+)\.(\d+)/);
   return match ? match.slice(1).map(Number) : null;
 }
 
@@ -54,18 +54,18 @@ export async function collectDiagnostics(options = {}) {
 
 function print(label, ok, detail = "") {
   const mark = ok ? "OK" : "FALTA";
-  console.log(`[${mark}] ${label}${detail ? " — " + detail : ""}`);
+  console.log(\`[\${mark}] \${label}\${detail ? " — " + detail : ""}\`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const result = await collectDiagnostics();
-  print("Node.js", result.node.ok, `${result.node.version} (necesita ${result.node.required})`);
+  print("Node.js", result.node.ok, \`\${result.node.version} (necesita \${result.node.required})\`);
   print("FFmpeg", result.ffmpeg.ok, "necesario para unir y exportar clips");
   print("FFprobe", result.ffprobe.ok, "necesario para verificar el MP4");
   print("Piper", result.piper.ok, "opcional para voces locales");
   print("Voz española", result.voices.es, "modelo ONNX configurado");
   print("Voz inglesa", result.voices.en, "modelo ONNX configurado");
   print("ComfyUI", result.comfyui.ok, "opcional para generación local");
-  print("Memoria RAM", !result.memory.lowMemory, `${result.memory.gb} GB; con 8 GB o menos usa modelos ligeros y una escena a la vez`);
+  print("Memoria RAM", !result.memory.lowMemory, \`\${result.memory.gb} GB; con 8 GB o menos usa modelos ligeros y una escena a la vez\`);
   if (!result.node.ok || !result.ffmpeg.ok || !result.ffprobe.ok) process.exitCode = 1;
 }
