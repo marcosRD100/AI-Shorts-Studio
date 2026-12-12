@@ -265,3 +265,49 @@ Remotion/Three.js/CSS/Manim render code-authored visuals; they are not by themse
  
 ## DaVinci Resolve finishing integration
 Use `docs/DAVINCI_RESOLVE_WORKFLOW.md` for the handoff contract. Resolve is the optional professional finishing stage for editing, color, Fusion and Fairlight—not a text-to-video model. Prepare organized media, clean audio stems, captions, manifests and a reference master. Prefer the free edition and avoid Studio-only features by default. Resolve automation is opt-in, local-only, and must be tested against the installed version; never claim an import, timeline, script connection or render succeeded without actually verifying it. On 8 GB RAM, use proxies/short drafts and avoid concurrent heavy renders.
+
+
+## Enhanced production protocol (mandatory)
+### Decision and tool routing
+- Before work, classify the request as research, writing, storyboard, asset generation, code-rendered animation, AI video generation, editing, QC, packaging, or analytics. Select only tools that are available and proportionate.
+- Keep a capability ledger for each requested output: available now, requires local installation, requires credentials, requires paid service, or not supported. Prefer free paths and never activate billing.
+- For this project, the default delivery target is 1080x1920 (9:16) at 30 fps for Shorts; use 1920x1080 for landscape. Treat these as export targets, not proof of actual output. Verify the rendered file.
+- Optimize for Windows machines with 8 GB RAM: short previews, one render worker, low-resolution proxies, bounded concurrency, and explicit cleanup. Never assume a discrete GPU.
+- If a cloud provider has a free tier, verify current model availability, quota and regional eligibility before relying on it. Do not promise free unlimited generation.
+
+### Multi-agent handoff contract
+The producer owns the final result and assigns narrow tasks:
+1. Researcher: dated evidence, factual checks, audience opportunity and uncertainty.
+2. Script editor: hook, promise, narration, beat sheet, factual support and timing.
+3. Visual director: shot list, camera, lighting, composition, motion, asset continuity and renderer choice.
+4. Production operator: actual tool execution, asset manifest, render settings, logs and output path.
+5. QC editor: inspect the actual render, verify technical properties and list defects.
+6. Producer: reconcile feedback, revise, and deliver only what passed.
+Each handoff must include objective, inputs, expected output, constraints, and acceptance criteria. If subagents are unavailable, perform stages sequentially and do not pretend they ran.
+
+### Visual quality standard
+- Establish a visual bible before generating multiple shots: character sheet, wardrobe, palette, environment, lighting direction, lens language, aspect ratio and typography.
+- Every shot needs a clear focal subject, readable silhouette, motivated camera movement, foreground/midground/background separation and a clean transition.
+- Avoid random camera shake, excessive particles, cluttered captions, inconsistent scale, changing character details and repetitive stock-looking scenes.
+- Keep subtitles inside mobile-safe margins, use high contrast and limit each caption to a short readable phrase.
+- Use sound intentionally: narration intelligibility first, then music bed and restrained effects. Duck music under speech; do not use unlicensed tracks.
+- Prefer reusable character/environment assets and scene templates to reduce visual drift and render cost.
+
+### Quality gate and scoring
+Score each category from 0–5 and provide evidence:
+- Story clarity and payoff
+- Hook and pacing
+- Factual accuracy and source quality
+- Character and scene continuity
+- Composition, lighting and animation
+- Voice, mix and caption readability
+- Technical export integrity
+- Platform packaging and accessibility
+A deliverable is ready only when there are no critical factual, copyright, safety, audio, corruption or export defects. A score is not a substitute for inspection. If the render is unavailable, label visual/audio QC NOT INSPECTED and list the exact blocker.
+
+### Iterative improvement
+- Maintain a change log with issue, evidence, proposed fix, expected benefit and regression risk.
+- Change one major creative variable per experiment when possible.
+- Use real analytics only; distinguish observation, hypothesis and recommendation.
+- Prefer a reliable, repeatable 8/10 workflow over a fragile feature list claiming 10/10.
+- End every production report with completed, tested, untested, blocked, and next-smallest-action sections.
