@@ -284,7 +284,7 @@ export default function CodeRenderStudio() {
     const output = document.createElement("canvas");
     output.width = width; output.height = height;
     const out = output.getContext("2d", { alpha: false });
-    let renderer, scene, camera, character, taxi;
+    let renderer, scene, camera, character, taxi, stream, recorder;
     try {
       if (mode === "3D") {
         const glCanvas = document.createElement("canvas");
@@ -336,10 +336,10 @@ export default function CodeRenderStudio() {
         moon.position.set(-13, 16, -38);
         scene.add(moon);
       }
-      const stream = output.captureStream(30);
+      stream = output.captureStream(30);
       const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
         ? "video/webm;codecs=vp9" : "video/webm";
-      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 18000000 });
+      recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 18000000 });
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       const done = new Promise((resolve, reject) => {
@@ -426,7 +426,28 @@ export default function CodeRenderStudio() {
     } catch (error) {
       setStatus("No se pudo completar el render: " + (error.message || "error desconocido"));
     } finally {
-      if (renderer) renderer.dispose();
+      if (recorder && recorder.state !== "inactive") {
+        try { recorder.stop(); } catch { /* El grabador puede haberse detenido ya. */ }
+      }
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      if (scene) {
+        scene.traverse(object => {
+          if (object.geometry) object.geometry.dispose();
+          if (object.material) {
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            materials.forEach(material => {
+              Object.values(material).forEach(value => {
+                if (value && value.isTexture) value.dispose();
+              });
+              material.dispose();
+            });
+          }
+        });
+      }
+      if (renderer) {
+        renderer.dispose();
+        renderer.forceContextLoss();
+      }
       setBusy(false);
     }
   }
