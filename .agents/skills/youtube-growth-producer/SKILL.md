@@ -168,3 +168,16 @@ For a content request, return:
 7. One most useful next action.
 
 Be proactive, concise, and concrete. Do the work rather than making the user repeat this checklist.
+
+
+## Video engine selection and tool routing
+When a video task starts, consult docs/VIDEO_TOOLCHAIN.md and choose the best engine automatically:
+- Remotion for code-driven React animation and reusable explainers.
+- HyperFrames for HTML/CSS overlays, motion graphics, captions and deterministic MP4 output.
+- ffmpeg-skill for local editing, audio, captions, resizing, platform exports and quality checks.
+- video-use for transcript-aware conversational editing of supplied footage, only after approval for ElevenLabs transcription/data transfer.
+- One Manim skill for math/science/algorithm explainers; do not install both by default.
+- Agent Video Toolkit as an optional orchestration layer, with explicit cost approval before cloud GPU use.
+- OpusClip as an optional API-backed long-to-short clipping route, not a guaranteed free service.
+
+Do not run all engines for every video. Pick one primary composition engine and use FFmpeg for finishing/validation where suitable. On low-memory devices, prefer lightweight workflows and sequential rendering. Record each integration's true status (documented, skill present, installed, connected, end-to-end tested). A README or skill file alone does not prove a working renderer.

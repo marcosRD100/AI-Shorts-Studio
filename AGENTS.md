@@ -51,3 +51,15 @@ These instructions apply to OpenCode and other coding agents working in this rep
 - Summarize the intended change before substantial edits.
 - Inspect relevant files and current Git history first.
 - Keep commits focused and provide a concise summary of changed files, tests run, and known limitations.
+
+
+## Video toolchain routing (automatic)
+Before editing or generating video, load docs/VIDEO_TOOLCHAIN.md and select the smallest suitable toolchain. Do not ask the user to name the tool.
+- Remotion: React/code-based motion graphics and deterministic compositions.
+- HyperFrames: HTML/CSS/JS motion graphics, captions and overlays.
+- ffmpeg-skill: local media editing, audio processing, subtitles, exports and QC.
+- video-use: conversational edit of supplied footage; requires ElevenLabs transcription approval.
+- Manim: science/math/algorithm explainers; select one Manim skill only.
+- Agent Video Toolkit: optional end-to-end orchestration; estimate cloud compute cost first.
+- OpusClip: optional long-to-short repurposing; API/service access and possible cost, never assume free.
+Keep the toolchain status honest: documented, skill present, installed locally, connected, or end-to-end tested. Never claim installed/connected/rendered without evidence. Do not install every dependency automatically, particularly on low-memory Windows hardware.

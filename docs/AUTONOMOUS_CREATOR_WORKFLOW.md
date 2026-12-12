@@ -94,3 +94,7 @@ Until those exist, label each step as one of: available locally, prepared as a w
 - A quality checklist is completed before approval.
 - The system learns from actual analytics rather than generic guesses.
 - No public post or paid action occurs without explicit authorization.
+
+
+## Video engine selection
+For every production job, consult VIDEO_TOOLCHAIN.md. Select Remotion, HyperFrames, FFmpeg, video-use, Manim, Agent Video Toolkit or OpusClip according to the actual task and dependencies. Do not install all tools indiscriminately. Obtain explicit approval before cloud GPU use, paid APIs, account authorization, or transferring source footage to a third-party transcription service. Record actual integration status and verify a rendered sample before claiming success.
