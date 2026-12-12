@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -155,4 +155,17 @@ test("rechaza texto de subtítulos vacío o tiempos inválidos y escapa rutas FF
   assert.throws(() => buildSrtContent([], 0), /Duración/);
   assert.match(buildSubtitleBurnFilter("C:\\videos\\sub.srt"), /subtitles=filename=/);
   assert.match(buildSubtitleBurnFilter("/tmp/sub.srt"), /Alignment=2/);
+});
+
+
+test("alinea subtítulos con la duración real de cada clip, no con segundos estimados", () => {
+  const aligned = alignSubtitlesToClipDurations([
+    { sceneIndex: 0, startRatio: 0, endRatio: 0.5, text: "Primera escena" },
+    { sceneIndex: 1, startRatio: 0.25, endRatio: 1, text: "Segunda escena" }
+  ], [4, 6]);
+  assert.deepEqual(aligned, [
+    { start: 0, end: 2, text: "Primera escena" },
+    { start: 5.5, end: 10, text: "Segunda escena" }
+  ]);
+  assert.deepEqual(alignSubtitlesToClipDurations([{ sceneIndex: 4, startRatio: 0, endRatio: 1, text: "Fuera" }], [4]), []);
 });
