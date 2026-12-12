@@ -228,7 +228,8 @@ export function getGeminiStatus(env = process.env) {
   return {
     provider: "gemini",
     configured: Boolean(config.apiKey),
-    available: Boolean(config.apiKey),
+    available: config.apiKey ? null : false,
+    connection: config.apiKey ? "untested" : "not_configured",
     model: config.model,
     note: config.apiKey
       ? "Clave configurada. La disponibilidad real depende de la cuota gratuita de Google."
