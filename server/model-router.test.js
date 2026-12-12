@@ -51,7 +51,12 @@ test("Gemini is disabled until a local API key is configured", () => {
   const status = getGeminiStatus({});
   assert.equal(status.configured, false);
   assert.equal(status.available, false);
-  assert.match(status.note, /nivel gratuito/);
+  assert.equal(status.connection, "not_configured");
+  const configured = getGeminiStatus({ GEMINI_API_KEY: "placeholder" });
+  assert.equal(configured.configured, true);
+  assert.equal(configured.available, null);
+  assert.equal(configured.connection, "untested");
+  assert.match(configured.note, /disponibilidad real/);
 });
 
 test("Gemini validates tasks and missing keys before network access", async () => {
