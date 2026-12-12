@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./storyboard-builder.css";
 import { localApiFetch } from "./runtime.js";
+import { buildCinematicScenePrompt } from "./video-prompt-engine.js";
 
 const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", transition: "Corte dinámico", seconds: 8 });
 const styles = [
@@ -188,20 +189,10 @@ export default function StoryboardBuilder() {
     try {
       for (let index = 0; index < scenes.length; index += 1) {
         const scene = scenes[index];
-        const characterBible = characters.map(character => character.name + ": " + character.appearance + ". Personalidad: " + character.personality).join("\\n");
-        const scenePrompt = [
-          "Genera un clip de video animado, no una imagen estática.",
-          "Proyecto: " + project + ". Tema: " + topic + ".",
-          "Estilo visual: " + style + ". Guía técnica: " + styleGuides[style] + ". Formato: " + format + ".",
-          "Idioma: " + language + ". Ambiente: " + mood + ".",
-          "Continuidad de personajes: " + characterBible,
-          "Escena " + (index + 1) + " de " + scenes.length + ": " + scene.title + ".",
-          "Lugar: " + scene.setting + ". Acción y movimiento: " + scene.action + ".",
-          "Cámara: " + scene.camera + ". Duración objetivo: " + scene.seconds + " segundos.",
-          "Diálogo de " + scene.speaker + ": " + scene.dialogue + ".",
-          "Transición: " + scene.transition + ".",
-          "Evitar: " + negativePrompt + ". Mantén el mismo diseño, ropa y rasgos de los personajes entre clips."
-        ].join("\\n");
+        const scenePrompt = buildCinematicScenePrompt({
+          project, topic, style, styleGuide: styleGuides[style], format, language, mood,
+          negativePrompt, characters, scenes, sceneIndex: index
+        });
         setComfyProgress("Escena " + (index + 1) + "/" + scenes.length + ": enviando a ComfyUI...");
         const queued = await localApiFetch("/api/providers/comfyui/queue", {
           method: "POST", headers: { "Content-Type": "application/json" },
