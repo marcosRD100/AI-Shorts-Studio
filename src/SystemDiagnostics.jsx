@@ -10,12 +10,12 @@ const labels = [
   ["comfyui", "ComfyUI", () => "Servidor opcional de generación local"]
 ];
 
-function StatusRow({ label, ok, detail, warning = false }) {
-  const state = ok ? "ready" : warning ? "optional" : "missing";
+function StatusRow({ label, ok, detail, warning = false, attention = false, readyLabel = "Listo", warningLabel = "Opcional" }) {
+  const state = attention && !ok ? "attention" : ok ? "ready" : warning ? "optional" : "missing";
   return <div className="diagnostic-row">
     <span className={"diagnostic-indicator " + state} aria-hidden="true" />
     <div><strong>{label}</strong><small>{detail}</small></div>
-    <span className={"diagnostic-state " + state}>{ok ? "Listo" : warning ? "Opcional" : "Falta"}</span>
+    <span className={"diagnostic-state " + state}>{ok ? readyLabel : attention ? "Atención" : warning ? warningLabel : "Falta"}</span>
   </div>;
 }
 
@@ -49,8 +49,8 @@ export default function SystemDiagnostics() {
         {labels.map(([key, label, detail]) => <StatusRow key={key} label={label} ok={result.diagnostics?.[key]?.ok} warning={key === "piper" || key === "comfyui"} detail={detail(result.diagnostics?.[key] || {})} />)}
         <StatusRow label="Voz española" ok={result.diagnostics?.voices?.es} warning detail="Modelo Piper en español configurado" />
         <StatusRow label="Voz inglesa" ok={result.diagnostics?.voices?.en} warning detail="Modelo Piper en inglés configurado" />
-        <StatusRow label="RAM" ok={!result.diagnostics?.memory?.lowMemory} warning detail={result.diagnostics?.memory?.gb + " GB detectados; con 8 GB o menos conviene trabajar escena por escena"} />
-        <StatusRow label="Gemini API" ok={result.gemini?.configured} warning detail={result.gemini?.configured ? "Clave detectada en el servidor; conexión no probada aquí" : "No hay clave configurada en el servidor"} />
+        <StatusRow label="RAM" ok={!result.diagnostics?.memory?.lowMemory} attention detail={result.diagnostics?.memory?.gb + " GB detectados; con 8 GB o menos conviene trabajar escena por escena"} />
+        <StatusRow label="Configuración Gemini" ok={result.gemini?.configured} warning readyLabel="Clave detectada" warningLabel="Sin configurar" detail={result.gemini?.configured ? "La clave está en el servidor; la conexión y la cuota no se han probado" : "Opcional: configura GEMINI_API_KEY en .env para usar Gemini"} />
         <p className="diagnostic-summary">{result.ok ? "Herramientas básicas detectadas. Aún debes probar una exportación real." : "Faltan herramientas obligatorias para el render local."}</p>
       </div>}</>}
   </section>;
