@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { access } from "node:fs/promises";
 import { totalmem } from "node:os";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 export function parseNodeVersion(version) {
   const match = String(version).match(/^v?(\\d+)\\.(\\d+)\\.(\\d+)/);
@@ -55,7 +57,7 @@ function print(label, ok, detail = "") {
   console.log(`[${mark}] ${label}${detail ? " — " + detail : ""}`);
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1].replaceAll("\\\\", "/")}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const result = await collectDiagnostics();
   print("Node.js", result.node.ok, `${result.node.version} (necesita ${result.node.required})`);
   print("FFmpeg", result.ffmpeg.ok, "necesario para unir y exportar clips");
