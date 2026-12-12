@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./storyboard-builder.css";
+import { localApiFetch } from "./runtime.js";
 
 const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", transition: "Corte dinámico", seconds: 8 });
 const styles = ["2D vectorial", "2D dibujado a mano", "Anime / manga", "Motion graphics", "Pixel art", "3D caricaturesco", "3D cinematográfico", "Low-poly", "Stop motion / plastilina", "Realista"];
@@ -157,7 +158,7 @@ export default function StoryboardBuilder() {
           "Evitar: " + negativePrompt + ". Mantén el mismo diseño, ropa y rasgos de los personajes entre clips."
         ].join("\\n");
         setComfyProgress("Escena " + (index + 1) + "/" + scenes.length + ": enviando a ComfyUI...");
-        const queued = await fetch("http://127.0.0.1:4174/api/providers/comfyui/queue", {
+        const queued = await localApiFetch("/api/providers/comfyui/queue", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ workflow, prompt: scenePrompt })
         });
@@ -166,7 +167,7 @@ export default function StoryboardBuilder() {
         let finished = false;
         for (let attempt = 0; attempt < 480; attempt += 1) {
           await new Promise(resolve => setTimeout(resolve, 2500));
-          const statusResponse = await fetch("http://127.0.0.1:4174/api/providers/comfyui/jobs/" + encodeURIComponent(queueData.promptId));
+          const statusResponse = await localApiFetch("/api/providers/comfyui/jobs/" + encodeURIComponent(queueData.promptId));
           const statusData = await statusResponse.json().catch(() => ({}));
           if (!statusResponse.ok) throw new Error(statusData.error || "No se pudo consultar el trabajo de ComfyUI.");
           if (statusData.error) throw new Error(statusData.error);
@@ -201,7 +202,7 @@ export default function StoryboardBuilder() {
     setAssemblingClips(true);
     setNotice("Descargando y uniendo los clips con FFmpeg...");
     try {
-      const response = await fetch("http://127.0.0.1:4174/api/providers/comfyui/assemble", {
+      const response = await localApiFetch("/api/providers/comfyui/assemble", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ outputs: videos, format, voiceoverText: voiceoverText.trim(), voiceoverLanguage })
       });
@@ -244,7 +245,7 @@ export default function StoryboardBuilder() {
     setRenderingHyperFrames(true);
     setNotice("Preparando el render local con HyperFrames...");
     try {
-      const response = await fetch("http://127.0.0.1:4174/api/render", {
+      const response = await localApiFetch("/api/render", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
