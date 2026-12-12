@@ -4,6 +4,9 @@ import { mkdir, mkdtemp, rm, writeFile, stat, access, readFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { createWriteStream } from "node:fs";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
@@ -241,18 +244,33 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
   const localFiles = [];
   try {
     let totalBytes = 0;
+    const maxClipBytes = 150 * 1024 * 1024;
+    const maxProjectBytes = 350 * 1024 * 1024;
     for (let index = 0; index < checked.outputs.length; index += 1) {
       const item = checked.outputs[index];
       const params = new URLSearchParams({ filename: item.filename, subfolder: item.subfolder, type: item.type });
-      const response = await fetch("http://127.0.0.1:8188/view?" + params.toString(), { signal: AbortSignal.timeout(60000) });
+      const response = await fetch("http://127.0.0.1:8188/view?" + params.toString(), { signal: AbortSignal.timeout(120000) });
       if (!response.ok) throw new Error("ComfyUI no pudo entregar el clip " + (index + 1) + ".");
-      const bytes = Buffer.from(await response.arrayBuffer());
-      totalBytes += bytes.length;
-      if (!bytes.length || bytes.length > 250 * 1024 * 1024 || totalBytes > 700 * 1024 * 1024) {
-        throw new Error("Los clips superan el límite de tamaño permitido para unirlos.");
+      if (!response.body) throw new Error("ComfyUI devolvió un clip sin contenido.");
+      const declaredLength = Number(response.headers.get("content-length") || 0);
+      if (declaredLength > maxClipBytes || (declaredLength && totalBytes + declaredLength > maxProjectBytes)) {
+        throw new Error("Los clips superan el límite de tamaño permitido (150 MB por clip y 350 MB por proyecto).");
       }
       const localPath = path.join(tempDir, "clip-" + String(index + 1).padStart(2, "0") + ".mp4");
-      await writeFile(localPath, bytes);
+      let clipBytes = 0;
+      const limiter = new Transform({
+        transform(chunk, _encoding, callback) {
+          clipBytes += chunk.length;
+          if (clipBytes > maxClipBytes || totalBytes + clipBytes > maxProjectBytes) {
+            callback(new Error("Los clips superan el límite de tamaño permitido (150 MB por clip y 350 MB por proyecto)."));
+            return;
+          }
+          callback(null, chunk);
+        }
+      });
+      await pipeline(Readable.fromWeb(response.body), limiter, createWriteStream(localPath, { flags: "wx" }));
+      if (!clipBytes) throw new Error("ComfyUI devolvió un clip vacío.");
+      totalBytes += clipBytes;
       localFiles.push(localPath);
     }
     const { width, height } = outputDimensions;
