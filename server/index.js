@@ -225,6 +225,9 @@ app.get("/api/providers/comfyui/jobs/:promptId", async (req, res) => {
 app.post("/api/providers/comfyui/assemble", async (req, res) => {
   const checked = validateComfyVideoOutputs(req.body?.outputs);
   if (!checked.ok) return res.status(400).json({ error: checked.error });
+  let outputDimensions;
+  try { outputDimensions = getOutputDimensions(req.body?.format); }
+  catch (error) { return res.status(400).json({ error: clean(error.message, 300) }); }
   const narrationText = typeof req.body?.voiceoverText === "string" ? req.body.voiceoverText.trim() : "";
   let narrationRequest = null;
   if (narrationText) {
@@ -252,7 +255,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
       await writeFile(localPath, bytes);
       localFiles.push(localPath);
     }
-    const { width, height } = getOutputDimensions(req.body?.format);
+    const { width, height } = outputDimensions;
     const probe = file => new Promise((resolve, reject) => {
       const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels", "-of", "json", file], { windowsHide: true });
       let stdout = "";
