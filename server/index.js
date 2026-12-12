@@ -9,7 +9,7 @@ import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
 import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -260,7 +260,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     for (const file of localFiles) metadata.push(await probe(file));
     let filters = buildConcatFilter(metadata.map(item => item.hasAudio), metadata.map(item => item.duration), width, height);
     const totalDuration = metadata.reduce((sum, item) => sum + item.duration, 0);
-    const subtitleContent = buildSrtContent(req.body?.subtitles || [], totalDuration);
+    const alignedSubtitles = alignSubtitlesToClipDurations(req.body?.subtitles || [], metadata.map(item => item.duration));\n    const subtitleContent = buildSrtContent(alignedSubtitles, totalDuration);
     let subtitlePath = null;
     if (subtitleContent) { subtitlePath = path.join(tempDir, "subtitles.srt"); await writeFile(subtitlePath, subtitleContent, "utf8"); filters += ";[outv]" + buildSubtitleBurnFilter(subtitlePath) + "[captioned]"; }
     let narrationPath = null;
