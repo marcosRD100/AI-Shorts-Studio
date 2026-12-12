@@ -134,7 +134,18 @@ export async function getClaudeStatus(env = process.env) {
     note: "Falta ANTHROPIC_API_KEY. La cuenta web normal de Claude no proporciona por sí sola acceso a la API."
   };
   try {
-    const data = await requestClaude("/models", { limit: 20 }, env);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    let response;
+    try {
+      response = await fetch(config.baseUrl + "/models?limit=20", {
+        method: "GET",
+        headers: { "x-api-key": config.apiKey, "anthropic-version": "2023-06-01" },
+        signal: controller.signal
+      });
+    } finally { clearTimeout(timer); }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data?.error?.message || `Claude API respondió HTTP ${response.status}.`);
     const models = Array.isArray(data.data) ? data.data : [];
     return {
       configured: true, available: true, provider: "anthropic", model: config.model,
@@ -142,7 +153,7 @@ export async function getClaudeStatus(env = process.env) {
       models: models.slice(0, 20).map(item => ({ id: String(item.id || ""), name: String(item.display_name || item.id || "") }))
     };
   } catch (error) {
-    return { configured: true, available: false, provider: "anthropic", model: config.model, error: error.message };
+    return { configured: true, available: false, provider: "anthropic", model: config.model, error: error.name === "AbortError" ? "Claude API tardó demasiado en responder." : error.message };
   }
 }
 
