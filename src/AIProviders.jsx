@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./ai-providers.css";
+import { localApiFetch } from "./runtime.js";
 
 const groups = [
   { title: "Video e imagen a video", note: "APIs reales para texto-a-video, imagen-a-video y referencias. Requieren backend y créditos del proveedor.", items: [
@@ -92,8 +93,8 @@ export default function AIProviders() {
     setChecking(true);
     try {
       const [healthResponse, comfyResponse] = await Promise.all([
-        fetch("http://127.0.0.1:4174/api/health"),
-        fetch("http://127.0.0.1:4174/api/providers/comfyui/status")
+        localApiFetch("/api/health"),
+        localApiFetch("/api/providers/comfyui/status")
       ]);
       if (!healthResponse.ok || !comfyResponse.ok) throw new Error("El servidor local respondió con un error.");
       const [health, comfy] = await Promise.all([healthResponse.json(), comfyResponse.json()]);
@@ -105,14 +106,14 @@ export default function AIProviders() {
     }
   }
   async function checkPiper() {
-    try { const response = await fetch("http://127.0.0.1:4174/api/providers/piper/status"); const data = await response.json(); setVoiceStatus(data); }
+    try { const response = await localApiFetch("/api/providers/piper/status"); const data = await response.json(); setVoiceStatus(data); }
     catch { setVoiceStatus({ available: false, note: "No se pudo consultar el servidor local." }); }
   }
   async function createVoice() {
     if (!voiceText.trim()) { setVoiceMessage("Escribe un texto para generar la voz."); return; }
     setVoiceBusy(true); setVoiceMessage("Generando voz local con Piper...");
     try {
-      const response = await fetch("http://127.0.0.1:4174/api/providers/piper/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: voiceText, language: voiceLanguage }) });
+      const response = await localApiFetch("/api/providers/piper/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: voiceText, language: voiceLanguage }) });
       if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || "No se pudo generar la voz."); }
       const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "ai-shorts-voice-" + voiceLanguage + ".wav"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url); setVoiceMessage("Voz WAV generada y descargada.");
     } catch (error) { setVoiceMessage(error.message || "Error al generar la voz."); }
@@ -138,7 +139,7 @@ export default function AIProviders() {
     setJob(null);
     setJobMessage("Enviando el trabajo a ComfyUI...");
     try {
-      const response = await fetch("http://127.0.0.1:4174/api/providers/comfyui/queue", {
+      const response = await localApiFetch("/api/providers/comfyui/queue", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ workflow, prompt: generationPrompt })
       });
@@ -153,7 +154,7 @@ export default function AIProviders() {
     if (!job?.promptId) return;
     setJobMessage("Consultando el trabajo...");
     try {
-      const response = await fetch("http://127.0.0.1:4174/api/providers/comfyui/jobs/" + encodeURIComponent(job.promptId));
+      const response = await localApiFetch("/api/providers/comfyui/jobs/" + encodeURIComponent(job.promptId));
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo consultar el trabajo.");
       setJob(data);
