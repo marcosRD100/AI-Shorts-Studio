@@ -64,6 +64,8 @@ export default function StoryboardBuilder() {
   const [scenes, setScenes] = useState([initialScene()]);
   const [characters, setCharacters] = useState([newCharacter()]);
   const [notice, setNotice] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiStatus, setAiStatus] = useState(null);
   const [voiceDirection, setVoiceDirection] = useState("Voces naturales, expresivas y diferentes para cada personaje");
   const [musicDirection, setMusicDirection] = useState("Música original cinematográfica, volumen bajo bajo los diálogos");
   const [soundDirection, setSoundDirection] = useState("Efectos ambientales y sonidos sincronizados con las acciones");
@@ -176,6 +178,83 @@ export default function StoryboardBuilder() {
     "Mantén continuidad visual de personajes, vestuario, paleta y escenarios entre escenas. Anima las acciones; no uses una presentación de imágenes estáticas. Los diálogos deben sonar naturales, con voces distinguibles, pausas y reacciones. Respeta cada salto de línea como una intervención separada; divide frases largas en subtítulos breves y sincronizados. Sincroniza labios cuando el motor lo permita. Añade música y subtítulos sincronizados cuando el sistema de generación lo permita.",
     ...scenes.map((scene, index) => "ESCENA " + (index + 1) + " (" + scene.seconds + " s)\nObjetivo: " + scene.title + "\nLugar: " + scene.setting + "\nAcción: " + scene.action + "\nCámara: " + scene.camera + "\nTransición: " + scene.transition + "\nDiálogo de " + scene.speaker + ": " + scene.dialogue)
   ].join("\n\n"), [project, topic, style, format, language, mood, duration, voiceDirection, musicDirection, soundDirection, characters, negativePrompt, scenes, referenceVideo, referenceFrames.length]);
+
+  async function checkModelRouter() {
+    try {
+      const response = await localApiFetch("/api/models/status");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "No se pudo comprobar el proveedor.");
+      setAiStatus(data);
+      setNotice(data.available
+        ? "IA conectada mediante " + data.provider + ". Modelos detectados: " + (data.modelsCount ?? 0) + "."
+        : data.note || data.error || "El proveedor todavía no está disponible. Revisa la configuración local.");
+    } catch (error) {
+      setAiStatus({ available: false, error: error.message });
+      setNotice(error.message);
+    }
+  }
+
+  async function generateStoryboardWithAI() {
+    if (!topic.trim()) { setNotice("Escribe primero el tema del video."); return; }
+    setAiBusy(true);
+    setNotice("La IA está creando el guion y el storyboard...");
+    try {
+      const system = [
+        "Eres el guionista y director de producción de AI Shorts Studio.",
+        "Diseña una historia original, atractiva y producible. Devuelve SOLO JSON válido, sin markdown ni explicaciones.",
+        "Esquema exacto: {\"project\":string,\"mood\":string,\"characters\":[{\"name\":string,\"appearance\":string,\"personality\":string,\"voice\":string}],\"scenes\":[{\"title\":string,\"setting\":string,\"action\":string,\"dialogue\":string,\"speaker\":string,\"camera\":string,\"transition\":string,\"seconds\":number}]}",
+        "Crea entre 3 y 5 escenas. Cada escena debe durar entre 4 y 12 segundos. Diálogos breves y naturales. Mantén continuidad exacta de personajes, ropa, colores y lugares. La primera escena debe tener un gancho inmediato y la última un cierre memorable.",
+        "No incluyas instrucciones peligrosas, datos inventados presentados como hechos ni personajes protegidos existentes. Usa nombres y diseños originales."
+      ].join(" ");
+      const user = [
+        "Tema: " + topic, "Estilo: " + style + " (" + styleGuides[style] + ")",
+        "Formato: " + format, "Idioma: " + language, "Tono: " + mood,
+        "Duración objetivo aproximada: " + Math.max(15, Math.min(60, duration || 30)) + " segundos.",
+        "Dirección de voces: " + voiceDirection,
+        "Personajes existentes que se pueden conservar o mejorar: " + JSON.stringify(characters.map(({name,appearance,personality,voice}) => ({name,appearance,personality,voice}))),
+        "Crea un guion completo, visual y fácil de producir."
+      ].join("\n");
+      const response = await localApiFetch("/api/models/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0.75, max_tokens: 2400 })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "El modelo no pudo generar el storyboard.");
+      let raw = String(data.content || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+      const first = raw.indexOf("{");
+      const last = raw.lastIndexOf("}");
+      if (first < 0 || last <= first) throw new Error("La IA no devolvió un JSON de storyboard válido. Inténtalo de nuevo.");
+      const result = JSON.parse(raw.slice(first, last + 1));
+      if (!Array.isArray(result.scenes) || result.scenes.length < 1) throw new Error("La respuesta no contiene escenas.");
+      const nextCharacters = (Array.isArray(result.characters) ? result.characters : []).slice(0, 8).map((item, index) => ({
+        id: index + 1,
+        name: String(item.name || "Personaje " + (index + 1)).slice(0, 80),
+        appearance: String(item.appearance || "Diseño original consistente").slice(0, 1200),
+        personality: String(item.personality || "Expresivo").slice(0, 300),
+        voice: String(item.voice || "Voz clara y natural").slice(0, 300)
+      }));
+      const safeCharacters = nextCharacters.length ? nextCharacters : [newCharacter()];
+      const nextScenes = result.scenes.slice(0, 12).map((item, index) => ({
+        id: index + 1,
+        title: String(item.title || "Escena " + (index + 1)).slice(0, 120),
+        setting: String(item.setting || "").slice(0, 500),
+        action: String(item.action || "").slice(0, 1200),
+        dialogue: String(item.dialogue || "").slice(0, 1200),
+        speaker: String(item.speaker || "Narrador").slice(0, 80),
+        camera: String(item.camera || "Plano medio").slice(0, 300),
+        transition: String(item.transition || "Corte").slice(0, 160),
+        seconds: Math.max(4, Math.min(12, Number(item.seconds) || 8))
+      }));
+      setProject(String(result.project || project).slice(0, 120));
+      setMood(String(result.mood || mood).slice(0, 240));
+      setCharacters(safeCharacters);
+      setScenes(nextScenes);
+      setAiStatus({ available: true, provider: data.provider, model: data.model, usage: data.usage || null });
+      setNotice("Storyboard creado con " + (data.model || data.provider) + ": " + nextScenes.length + " escenas. Revísalo y edítalo antes de generar video.");
+    } catch (error) {
+      setNotice(error.message || "No se pudo crear el storyboard con IA.");
+    } finally { setAiBusy(false); }
+  }
 
   async function generateStoryboardClips() {
     let workflow;
@@ -446,6 +525,14 @@ export default function StoryboardBuilder() {
         <span className="storyboard-total">{scenes.length} escenas · {duration} s</span>
       </div>
       <p className="storyboard-intro">Organiza historias, personajes, diálogos y movimientos de cámara. Guarda tu proyecto y continúa editándolo cuando quieras.</p>
+      <div className="storyboard-ai-panel">
+        <div><strong>Director IA · OmniRoute / OpenRouter</strong><p>Conecta el router de modelos para crear automáticamente personajes, guion y escenas. La IA genera el storyboard; tú revisas y decides cuándo producir el video.</p></div>
+        <div className="storyboard-ai-actions">
+          <button type="button" className="storyboard-ai-check" onClick={checkModelRouter}>Comprobar conexión</button>
+          <button type="button" onClick={generateStoryboardWithAI} disabled={aiBusy}>{aiBusy ? "Creando storyboard..." : "✦ Crear guion y escenas con IA"}</button>
+        </div>
+        {aiStatus && <small role="status">{aiStatus.available ? "Conectado: " + (aiStatus.provider || "router") + (aiStatus.model ? " · " + aiStatus.model : "") : "No conectado todavía. " + (aiStatus.note || aiStatus.error || "Configura el proveedor en .env.")}</small>}
+      </div>
       <div className="storyboard-reference">
         <div className="storyboard-reference-head"><div><strong>Video de referencia visual</strong><p>Sube el video que quieres tomar como guía. El estudio puede extraer tres fotogramas para que los adjuntes como referencias en un generador compatible.</p></div><button type="button" onClick={() => referenceInputRef.current?.click()}>＋ Subir referencia</button></div>
         <input ref={referenceInputRef} type="file" accept="video/*" hidden onChange={event => chooseReferenceVideo(event.target.files?.[0])} />
