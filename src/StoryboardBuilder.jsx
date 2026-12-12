@@ -66,7 +66,7 @@ export default function StoryboardBuilder() {
         const data = JSON.parse(saved);
         if (Array.isArray(data.scenes) && data.scenes.length) {
           setProject(data.project || "Mi nuevo video"); setTopic(data.topic || "");
-          setStyle(data.visualStyle || styles[0]); setFormat(data.format || looks[0]);
+          setStyle(styles.includes(data.visualStyle) ? data.visualStyle : styles[0]); setFormat(data.format || looks[0]);
           setLanguage(data.language || "Español latino"); setMood(data.mood || "");
           setNegativePrompt(data.negativePrompt || "");
           setScenes(data.scenes); setCharacters(Array.isArray(data.characters) && data.characters.length ? data.characters : [newCharacter()]);
