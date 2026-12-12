@@ -13,7 +13,7 @@ import { validateStoryboard } from "./validation.js";
 import { collectDiagnostics } from "../scripts/doctor.js";
 import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations, getComfyJobState } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations, getComfyJobState, validateSourceClipMetadata } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -285,9 +285,9 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
         if (code !== 0) return reject(new Error(stderr || "No se pudo analizar un clip."));
         try {
           const metadata = JSON.parse(stdout);
-          const duration = Number(metadata.format?.duration);
-          if (!Number.isFinite(duration) || duration <= 0 || duration > 600) throw new Error("Duración de clip no válida.");
-          resolve({ duration, hasAudio: metadata.streams?.some(stream => stream.codec_type === "audio") || false });
+          const checked = validateSourceClipMetadata(metadata);
+          if (!checked.ok) throw new Error(checked.error);
+          resolve({ duration: checked.duration, hasAudio: checked.hasAudio });
         } catch (error) { reject(error); }
       });
     });
