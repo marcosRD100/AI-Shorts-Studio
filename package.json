@@ -15,7 +15,7 @@
     "video:doctor": "hyperframes doctor",
     "server": "node server/index.js",
     "dev:full": "concurrently -k \"npm:server\" \"npm:dev\"",
-    "test": "node --test",
+    "test": "node --check server/index.js && node --test",
     "doctor": "node scripts/doctor.js"
   },
   "dependencies": {
