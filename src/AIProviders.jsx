@@ -73,6 +73,63 @@ const groups = [
     ["vLLM", "Servidor de inferencia de alto rendimiento para modelos abiertos", "https://docs.vllm.ai/"],
     ["Portkey", "Gateway y observabilidad para APIs de modelos", "https://portkey.ai/" ]
   ]}
+
+  { title: "Directorio añadido · generación de video (18)", note: "Plataformas de generación de video, modelos y laboratorios creativos. Son accesos al servicio; todavía no implican conexión API dentro de AI Shorts Studio.", items: [
+    ["Runway", "Generación y edición de video con IA", "https://runwayml.com/"],
+    ["Kling", "Generación de video e imagen con IA", "https://klingai.com/"],
+    ["Seedance", "Modelo de generación de video de ByteDance", "https://seed.bytedance.com/"],
+    ["Google Veo", "Generación de video de Google DeepMind", "https://deepmind.google/models/veo/"],
+    ["Luma Dream Machine", "Generación de video e imagen", "https://lumalabs.ai/dream-machine"],
+    ["Pika", "Generación y efectos de video", "https://pika.art/"],
+    ["Hailuo (MiniMax)", "Generación de video con IA", "https://hailuoai.video/"],
+    ["Higgsfield", "Herramientas de video y cámara con IA", "https://higgsfield.ai/"],
+    ["Wan (Alibaba)", "Familia de modelos abiertos de video", "https://github.com/Wan-Video/Wan2.2"],
+    ["PixVerse", "Generación de video y efectos", "https://pixverse.ai/"],
+    ["Vidu", "Generación de video con referencias", "https://www.vidu.com/"],
+    ["Moonvalley", "Investigación y generación de video", "https://moonvalley.com/"],
+    ["Midjourney Video", "Funciones de video del ecosistema Midjourney", "https://www.midjourney.com/"],
+    ["Adobe Firefly Video", "Generación de video de Adobe Firefly", "https://firefly.adobe.com/"],
+    ["Meta Vibes", "Experiencias de video creativo de Meta", "https://www.meta.ai/"],
+    ["Grok Imagine", "Generación de imágenes y videos de xAI", "https://grok.com/imagine"],
+    ["LTX Studio", "Planificación y producción audiovisual con IA", "https://ltx.studio/"],
+    ["Hunyuan Video", "Modelo abierto de generación de video de Tencent", "https://github.com/Tencent-Hunyuan/HunyuanVideo"]
+  ]},
+  { title: "Directorio añadido · avatares y presentadores (10)", note: "Creación de presentadores, personajes parlantes, portavoces y videos con avatar. Las voces, idiomas y funciones dependen de cada plan.", items: [
+    ["HeyGen", "Avatares, traducción y videos con presentadores", "https://www.heygen.com/"],
+    ["Synthesia", "Videos de formación con avatares", "https://www.synthesia.io/"],
+    ["Colossyan", "Videos explicativos y de capacitación", "https://www.colossyan.com/"],
+    ["D-ID", "Avatares parlantes y video desde imágenes", "https://www.d-id.com/"],
+    ["Hour One", "Presentadores virtuales y videos", "https://hourone.ai/"],
+    ["Elai.io", "Videos con avatares y texto a video", "https://elai.io/"],
+    ["Captions", "Edición, doblaje y herramientas para creadores", "https://www.captions.ai/"],
+    ["Argil", "Avatares y creación de videos con IA", "https://www.argil.ai/"],
+    ["Hedra", "Personajes expresivos y video generado", "https://www.hedra.com/"],
+    ["Arcads", "Videos publicitarios con actores generados por IA", "https://www.arcads.ai/"]
+  ]},
+  { title: "Directorio añadido · creación, edición y redes (22)", note: "Herramientas para montar videos, reutilizar clips, subtitular, crear anuncios, diseños y contenido para redes.", items: [
+    ["invideo AI", "Creación y edición de videos desde instrucciones", "https://invideo.io/"],
+    ["Pictory", "Conversión de guiones y contenido en videos", "https://pictory.ai/"],
+    ["Fliki", "Video con narración y voces sintéticas", "https://fliki.ai/"],
+    ["VEED", "Editor de video en línea y herramientas de IA", "https://www.veed.io/"],
+    ["Google Vids", "Creación colaborativa de videos en Google Workspace", "https://workspace.google.com/products/vids/"],
+    ["Lumen5", "Conversión de texto y artículos en videos", "https://lumen5.com/"],
+    ["Revid.ai", "Creación de videos cortos para redes", "https://www.revid.ai/"],
+    ["Creatify", "Creación de anuncios y videos de producto", "https://creatify.ai/"],
+    ["Vidnoz", "Videos con avatares y herramientas de IA", "https://www.vidnoz.com/"],
+    ["Predis.ai", "Creación de contenido para redes sociales", "https://predis.ai/"],
+    ["CapCut", "Edición de video y herramientas creativas", "https://www.capcut.com/"],
+    ["Descript", "Edición de audio y video basada en texto", "https://www.descript.com/"],
+    ["Opus Clip", "Conversión de videos largos en clips cortos", "https://www.opus.pro/"],
+    ["Wondershare Filmora", "Editor de video con herramientas de IA", "https://filmora.wondershare.com/"],
+    ["Kapwing", "Editor colaborativo de video en línea", "https://www.kapwing.com/"],
+    ["Canva", "Diseño y edición de videos y piezas para redes", "https://www.canva.com/"],
+    ["Vizard", "Recorte y reutilización de videos largos", "https://vizard.ai/"],
+    ["Submagic", "Subtítulos y edición de videos cortos", "https://www.submagic.co/"],
+    ["Adobe Premiere", "Edición profesional de video", "https://www.adobe.com/products/premiere.html"],
+    ["Wisecut", "Edición automática y limpieza de pausas", "https://www.wisecut.video/"],
+    ["Krea", "Herramientas creativas de imagen y video con IA", "https://www.krea.ai/"],
+    ["Freepik", "Recursos creativos y herramientas generativas", "https://www.freepik.com/"]
+  ]},
 ];
 
 export default function AIProviders() {
@@ -167,7 +224,7 @@ export default function AIProviders() {
         <div><span className="step">04</span><div><p className="eyebrow">CENTRO DE INTEGRACIONES</p><h2>Conecta tus IA favoritas</h2></div></div>
         <span className="ai-count">{groups.reduce((total, group) => total + group.items.length, 0)} herramientas catalogadas</span>
       </div>
-      <p className="ai-hub-intro">Usa Claude y ChatGPT normales como asistentes creativos para desarrollar ideas, guiones, personajes, diálogos, storyboards y prompts. También explora motores especializados para generar clips 2D/3D, voces y música. Los asistentes de texto no renderizan videos por sí solos.</p>
+      <p className="ai-hub-intro">Usa Claude y ChatGPT normales como asistentes creativos para desarrollar ideas, guiones, personajes, diálogos, storyboards y prompts. También explora un directorio ampliado de 50 plataformas de video, avatares, edición y diseño. Los enlaces abren los servicios oficiales; no significan que sus motores estén conectados ni que sean gratuitos. Los asistentes de texto no renderizan videos por sí solos.</p>
       <div className="local-engine-check">
         <div>
           <strong>Comprobar motores locales</strong>
@@ -240,7 +297,7 @@ export default function AIProviders() {
           </div>
         </section>)}
       </div>
-      <div className="ai-hub-notice"><strong>Estado: catálogo de herramientas actualizado; HyperFrames está añadido como herramienta CLI en el proyecto. Los modelos externos y sus APIs aún requieren configuración.</strong><span>Claude y ChatGPT abren sus sitios oficiales en otra pestaña para usarlos normalmente. Para llamarlos desde dentro de esta aplicación se necesita integrar sus APIs en un backend y configurar claves privadas. Para generar el archivo de video se necesita además un motor de video (por ejemplo Veo, Runway o Kling). Los asistentes de texto ayudan a planificar y escribir, pero no sustituyen ese motor. Revisa límites y posibles costos; nunca publiques claves API en GitHub.</span></div>
+      <div className="ai-hub-notice"><strong>Estado: directorio de 50 plataformas añadido. Los enlaces están catalogados, pero sus APIs no quedan conectadas automáticamente; HyperFrames sigue siendo una herramienta de composición/render, no un modelo generativo.</strong><span>Claude y ChatGPT abren sus sitios oficiales en otra pestaña para usarlos normalmente. Para llamarlos desde dentro de esta aplicación se necesita integrar sus APIs en un backend y configurar claves privadas. Para generar el archivo de video se necesita además un motor de video (por ejemplo Veo, Runway o Kling). Los asistentes de texto ayudan a planificar y escribir, pero no sustituyen ese motor. Revisa límites y posibles costos; nunca publiques claves API en GitHub.</span></div>
     </section>
   );
 }
