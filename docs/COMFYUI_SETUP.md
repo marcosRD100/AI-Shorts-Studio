@@ -62,7 +62,7 @@ Este ejemplo usa nodos estándar de ComfyUI. No incluye pesos de modelos. Está 
 4. Pulsa **Generar clips de todas las escenas**. El estudio las procesa en orden y consulta el resultado de cada una.
 5. Cuando haya salidas de tipo video, pulsa **Unir clips y descargar MP4**.
 
-La unión requiere FFmpeg y FFprobe instalados y disponibles en PATH. Los clips se convierten a un formato común Full HD (vertical, horizontal o cuadrado), 30 fps. El proceso es local y los archivos temporales se eliminan al terminar.
+La unión requiere FFmpeg y FFprobe instalados y disponibles en PATH. Los clips se convierten a un formato común Full HD (vertical, horizontal o cuadrado), 30 fps. El proceso es local y los archivos temporales se eliminan al terminar. Antes de procesarlos, el servidor comprueba que cada archivo tenga una pista de video válida, duración de hasta 10 minutos y resolución de origen no superior a 8K (límite de 33.177.600 píxeles por fotograma), para reducir el riesgo de bloquear el equipo con archivos desproporcionados.
 
 
 ### Audio durante el ensamblado (v0.15)
