@@ -1,3 +1,7 @@
+> **Estado real del proyecto (12 dic 2026):** La compilación y las pruebas automáticas pasan en GitHub Actions. El módulo de escenas 2D/3D crea animaciones procedurales; el storyboard puede enviar workflows configurados a una instalación local de ComfyUI y ensamblar clips con FFmpeg/Piper. La integración Gemini requiere una clave local y el servidor activo. **No** hay todavía generación de video IA lista para usar sin configurar un proveedor/modelo, ni una colaboración autónoma real entre varios agentes. GitHub Pages requiere activación manual en Settings > Pages; además aloja solo la interfaz estática, no el backend local ni ComfyUI.
+>
+> **Próximas piezas pendientes:** generador real con proveedor de video conectado, línea de tiempo multipista completa, subtítulos automáticos sincronizados, voces separadas por personaje y lip-sync, backend remoto seguro si se quiere usar desde el teléfono, y pruebas visuales/audio de videos exportados.
+>
 # AI Shorts Studio
 
 Editor de videos cortos de código abierto, diseñado para empezar a trabajar desde el navegador.
