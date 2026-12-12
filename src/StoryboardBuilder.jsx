@@ -3,7 +3,27 @@ import "./storyboard-builder.css";
 import { localApiFetch } from "./runtime.js";
 
 const initialScene = (id = 1) => ({ id, title: "Escena 1", setting: "Una ciudad futurista al atardecer", action: "El personaje principal entra en escena y mira a cámara", dialogue: "¿Estás listo para descubrir lo que viene?", speaker: "Narrador", camera: "Plano medio con acercamiento suave", transition: "Corte dinámico", seconds: 8 });
-const styles = ["2D vectorial", "2D dibujado a mano", "Anime / manga", "Motion graphics", "Pixel art", "3D caricaturesco", "3D cinematográfico", "Low-poly", "Stop motion / plastilina", "Realista"];
+const styles = [
+  "Plastilina (Claymation)", "Anime", "Pixel art", "Vector plano", "Cómic",
+  "Animación 3D", "Caricatura", "Low poly retro", "Cuento ilustrado", "Bloques de juguete",
+  "2D personalizado", "3D cinematográfico", "Motion graphics", "Realista"
+];
+const styleGuides = {
+  "Plastilina (Claymation)": "Estética stop-motion de figuras de plastilina: materiales moldeados a mano, huellas sutiles, formas suaves y encanto artesanal. Movimiento por poses sucesivas; no imites personajes protegidos.",
+  "Anime": "Animación 2D inspirada en anime: expresiones claras, líneas limpias, fondos detallados, composición dinámica y movimiento fluido. Diseño original, sin copiar series existentes.",
+  "Pixel art": "Pixel art auténtico: resolución visual basada en píxeles, paleta limitada, siluetas legibles, sombreado por bloques y animación sprite consistente.",
+  "Vector plano": "Ilustración vectorial plana: formas geométricas limpias, colores sólidos, contornos uniformes, sombras simples y movimiento tipo motion design.",
+  "Cómic": "Estética de cómic original: tinta marcada, viñetas, colores contrastados, tramas y onomatopeyas breves cuando encajen; conserva continuidad entre planos.",
+  "Animación 3D": "Animación 3D completa: personajes y escenarios volumétricos, materiales, iluminación, profundidad, cámara y movimiento tridimensional coherente.",
+  "Caricatura": "Animación cartoon: proporciones exageradas, siluetas expresivas, gestos elásticos, timing cómico y colores vivos, con personajes originales.",
+  "Low poly retro": "Estética low-poly retro: geometría facetada de pocos polígonos, texturas sencillas, iluminación estilizada y atmósfera de videojuego clásico.",
+  "Cuento ilustrado": "Cuento ilustrado animado: fondos pictóricos, textura de papel o acuarela, composición de libro ilustrado y movimientos suaves entre escenas.",
+  "Bloques de juguete": "Mundo construido con bloques de juguete: piezas encajables, geometría modular, superficies plásticas, personajes articulados y animación stop-motion o 3D.",
+  "2D personalizado": "Animación 2D original. Define diseño, técnica, paleta y movimiento según el tema sin convertirlo en imágenes estáticas.",
+  "3D cinematográfico": "Animación 3D cinematográfica original, con iluminación cuidada, materiales detallados, profundidad de campo y movimientos de cámara suaves.",
+  "Motion graphics": "Motion graphics 2D/2.5D con tipografía animada, formas, transiciones y ritmo sincronizado.",
+  "Realista": "Estética visual realista y cinematográfica, con movimiento natural, iluminación física y continuidad de personajes."
+};
 const looks = ["Vertical 9:16", "Horizontal 16:9", "Cuadrado 1:1"];
 const newCharacter = (id = 1) => ({ id, name: "Personaje " + id, appearance: "Describe aquí su rostro, ropa, colores y rasgos que no deben cambiar.", personality: "Curioso y valiente", voice: "Voz juvenil, clara y expresiva" });
 
@@ -112,7 +132,7 @@ export default function StoryboardBuilder() {
   const moveScene = (index, direction) => setScenes(current => { const target = index + direction; if (target < 0 || target >= current.length) return current; const next = [...current]; [next[index], next[target]] = [next[target], next[index]]; return next; });
   const duplicateScene = (scene) => setScenes(current => [...current, { ...scene, id: Math.max(0, ...current.map(item => item.id)) + 1, title: scene.title + " (copia)" }]);
   const addCharacter = () => setCharacters(current => [...current, newCharacter(Math.max(0, ...current.map(character => character.id)) + 1)]);
-  const payload = { version: 4, project, topic, visualStyle: style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, estimatedSeconds: duration, referenceVideo: referenceVideo ? { name: referenceVideo.name, size: referenceVideo.size, type: referenceVideo.type, extractedFrames: referenceFrames.length } : null, characters, scenes };
+  const payload = { version: 5, project, topic, visualStyle: style, visualStyleGuide: styleGuides[style], format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, estimatedSeconds: duration, referenceVideo: referenceVideo ? { name: referenceVideo.name, size: referenceVideo.size, type: referenceVideo.type, extractedFrames: referenceFrames.length } : null, characters, scenes };
   useEffect(() => {
     if (!ready) return;
     try { localStorage.setItem("ai-shorts-studio-storyboard-v2", JSON.stringify(payload)); }
@@ -120,7 +140,7 @@ export default function StoryboardBuilder() {
   }, [ready, project, topic, style, format, language, mood, negativePrompt, voiceDirection, musicDirection, soundDirection, duration, characters, scenes, referenceVideo, referenceFrames.length]);
   const prompt = useMemo(() => [
     "Crea un video animado original con estas especificaciones.",
-    "Proyecto: " + project, "Tema: " + topic, "Estilo visual: " + style, "Formato: " + format,
+    "Proyecto: " + project, "Tema: " + topic, "Estilo visual: " + style, "Guía técnica del estilo: " + styleGuides[style], "Formato: " + format,
     "Idioma de voces: " + language, "Tono: " + mood, "Duración objetivo: " + duration + " segundos.",
     referenceVideo ? "VIDEO DE REFERENCIA: " + referenceVideo.name + ". Usa los fotogramas de referencia extraídos para orientar paleta, diseño, composición, ritmo y tipo de movimiento. Los archivos de fotogramas deben adjuntarse por separado al motor de generación; no están incrustados en este texto." : "No se adjuntó video de referencia.",
     "Dirección de voces: " + voiceDirection, "Música: " + musicDirection, "Diseño sonoro: " + soundDirection,
@@ -147,7 +167,7 @@ export default function StoryboardBuilder() {
         const scenePrompt = [
           "Genera un clip de video animado, no una imagen estática.",
           "Proyecto: " + project + ". Tema: " + topic + ".",
-          "Estilo visual: " + style + ". Formato: " + format + ".",
+          "Estilo visual: " + style + ". Guía técnica: " + styleGuides[style] + ". Formato: " + format + ".",
           "Idioma: " + language + ". Ambiente: " + mood + ".",
           "Continuidad de personajes: " + characterBible,
           "Escena " + (index + 1) + " de " + scenes.length + ": " + scene.title + ".",
@@ -420,7 +440,7 @@ export default function StoryboardBuilder() {
       <div className="storyboard-project-grid">
         <label>Nombre del proyecto<input value={project} onChange={e => setProject(e.target.value)} /></label>
         <label>Tema del video<input value={topic} onChange={e => setTopic(e.target.value)} /></label>
-        <label>Estilo de animación<select value={style} onChange={e => setStyle(e.target.value)}>{styles.map(item => <option key={item}>{item}</option>)}</select></label>
+        <label>Estilo de animación<select value={style} onChange={e => setStyle(e.target.value)}>{styles.map(item => <option key={item}>{item}</option>)}</select><small className="storyboard-style-help">{styleGuides[style]}</small></label>
         <label>Formato<select value={format} onChange={e => setFormat(e.target.value)}>{looks.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Idioma de voces<input value={language} onChange={e => setLanguage(e.target.value)} /></label>
         <label>Ambiente / tono<input value={mood} onChange={e => setMood(e.target.value)} /></label>
