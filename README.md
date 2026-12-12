@@ -321,3 +321,8 @@ Ejecuta `npm run doctor` desde PowerShell para revisar Node.js, FFmpeg, FFprobe,
 El repositorio incluye un flujo de GitHub Actions para publicar la interfaz en GitHub Pages. Consulta [docs/PUBLIC_WEB_DEPLOYMENT.md](docs/PUBLIC_WEB_DEPLOYMENT.md) y configura **Settings → Pages → Source: GitHub Actions** una sola vez.
 
 La web pública ofrece la interfaz y las funciones que se ejecutan dentro del navegador. GitHub Pages no ejecuta el servidor Express, ComfyUI, Piper, FFmpeg ni HyperFrames; esas funciones necesitan un backend separado. La versión pública bloquea las llamadas al servidor local y muestra esta limitación en pantalla. Por tanto, publicar la interfaz no significa que la generación IA remota ya esté desplegada.
+
+
+## Instalación como aplicación web
+
+La interfaz incluye manifiesto PWA, icono y caché ligera del shell para abrir la aplicación instalada y recuperar la interfaz básica sin conexión después de una primera visita. Los archivos de video del usuario y las llamadas al backend no se guardan en esa caché. La edición, los modelos IA y la generación de video no se vuelven offline por instalar la PWA.
