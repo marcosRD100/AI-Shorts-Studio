@@ -15,7 +15,8 @@
     "video:doctor": "hyperframes doctor",
     "server": "node server/index.js",
     "dev:full": "concurrently -k \"npm:server\" \"npm:dev\"",
-    "test": "node --test"
+    "test": "node --test",
+    "doctor": "node scripts/doctor.js"
   },
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
@@ -36,4 +37,4 @@
   "engines": {
     "node": ">=22.19.0"
   }
-}
+}\n
