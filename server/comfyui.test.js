@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations, getComfyJobState } from "./comfyui.js";
 
 test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   const result = prepareComfyWorkflow({
@@ -46,6 +46,13 @@ test("rejects workflows without a prompt marker", () => {
 test("rejects malformed or oversized prompt input", () => {
   assert.equal(prepareComfyWorkflow([], "test").ok, false);
   assert.equal(prepareComfyWorkflow({ "1": {} }, "x".repeat(8001)).ok, false);
+});
+
+test("detecta trabajos de ComfyUI completados, en ejecución y fallidos", () => {
+  assert.deepEqual(getComfyJobState({ status: { completed: true, status_str: "success" } }), { status: "completed", error: null });
+  assert.deepEqual(getComfyJobState({ status: { completed: false, status_str: "running" } }), { status: "running", error: null });
+  assert.equal(getComfyJobState({ status: { completed: false, status_str: "error" } }).status, "failed");
+  assert.equal(getComfyJobState({ status: { messages: [["execution_error", {}]] } }).status, "failed");
 });
 
 test("extracts only safe ComfyUI output filenames", () => {
