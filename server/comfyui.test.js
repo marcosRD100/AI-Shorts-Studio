@@ -22,7 +22,7 @@ test("replaces duration, frame rate and resolution markers with typed workflow v
     } }
   }, "A continuous cinematic shot", { seconds: 6, format: "16:9" });
   assert.equal(result.ok, true);
-  assert.equal(result.parameterReplacements, 6);
+  assert.equal(result.parameterReplacements, 8);
   assert.equal(result.workflow["1"].inputs.length, 180);
   assert.equal(result.workflow["1"].inputs.frame_rate, 30);
   assert.equal(result.workflow["1"].inputs.width, 1920);
