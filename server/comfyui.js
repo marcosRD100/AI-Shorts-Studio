@@ -106,10 +106,14 @@ export function validateSourceClipMetadata(metadata) {
   const streams = Array.isArray(metadata.streams) ? metadata.streams : [];
   const video = streams.find(stream => stream?.codec_type === "video");
   const duration = Number(metadata.format?.duration);
+  const width = Number(video?.width);
+  const height = Number(video?.height);
   if (!video || typeof video.codec_name !== "string" || !video.codec_name ||
-      !Number.isInteger(Number(video.width)) || Number(video.width) <= 0 ||
-      !Number.isInteger(Number(video.height)) || Number(video.height) <= 0) {
+      !Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
     return { ok: false, error: "El archivo seleccionado no contiene una pista de video válida." };
+  }
+  if (width > 7680 || height > 7680 || width * height > 33_177_600) {
+    return { ok: false, error: "La resolución del clip supera el límite seguro de 8K para el ensamblado." };
   }
   if (!Number.isFinite(duration) || duration <= 0 || duration > 600) {
     return { ok: false, error: "Duración de clip no válida." };
@@ -118,8 +122,8 @@ export function validateSourceClipMetadata(metadata) {
     ok: true,
     duration,
     hasAudio: streams.some(stream => stream?.codec_type === "audio"),
-    width: Number(video.width),
-    height: Number(video.height),
+    width,
+    height,
     codec: video.codec_name
   };
 }
