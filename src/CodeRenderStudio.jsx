@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { getWalkPose } from "./animation-motion.js";
+import { getWalkPose, getCameraSmoothingAlpha } from "./animation-motion.js";
 import "./code-render-studio.css";
 
 const W = 1080;
@@ -353,6 +353,9 @@ export default function CodeRenderStudio() {
         pctx.fillStyle = "#10182e"; pctx.fillRect(0, 0, width, height);
       }
       const totalFrames = duration * 30;
+      const cameraEase = getCameraSmoothingAlpha(1 / 30, 4);
+      const cameraLookTarget = new THREE.Vector3(0, 1.4, -7);
+      const cameraLookGoal = new THREE.Vector3(0, 1.4, -7);
       recorder.start(250);
       for (let frame = 0; frame < totalFrames && !stopRef.current; frame++) {
         const t = frame / 30;
@@ -361,8 +364,11 @@ export default function CodeRenderStudio() {
             taxi.position.x = Math.sin(t * 0.42) * 1.1;
             taxi.position.z = -7 + Math.sin(t * 0.24) * 1.8;
             taxi.userData.wheels.forEach(wheel => { wheel.rotation.x = t * 3.8; });
-            camera.position.x = Math.sin(t * 0.18) * 0.65;
-            camera.lookAt(taxi.position.x * 0.25, 1.1, -6.5);
+            const desiredCameraX = Math.sin(t * 0.18) * 0.65;
+            camera.position.x += (desiredCameraX - camera.position.x) * cameraEase;
+            cameraLookGoal.set(taxi.position.x * 0.25, 1.1, -6.5);
+            cameraLookTarget.lerp(cameraLookGoal, cameraEase);
+            camera.lookAt(cameraLookTarget);
           } else {
             character.position.x = Math.sin(t * 0.7) * 0.55;
             character.position.z = 1.4 - Math.min(t * 0.9, 8);
@@ -383,10 +389,12 @@ export default function CodeRenderStudio() {
               arm.elbow.rotation.x = 0.12 + Math.max(0, -swing) * 0.22;
             });
             const desiredCameraX = Math.sin(t * 0.22) * 0.8;
-            camera.position.x += (desiredCameraX - camera.position.x) * 0.12;
+            camera.position.x += (desiredCameraX - camera.position.x) * cameraEase;
             const desiredCameraZ = 10.5 - Math.min(t * 0.12, 1.5);
-            camera.position.z += (desiredCameraZ - camera.position.z) * 0.12;
-            camera.lookAt(0, 1.4, -7);
+            camera.position.z += (desiredCameraZ - camera.position.z) * cameraEase;
+            cameraLookGoal.set(character.position.x * 0.22, 1.4, -7);
+            cameraLookTarget.lerp(cameraLookGoal, cameraEase);
+            camera.lookAt(cameraLookTarget);
           }
           renderer.render(scene, camera);
           out.drawImage(renderer.domElement, 0, 0, width, height);
