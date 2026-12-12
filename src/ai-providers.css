@@ -46,3 +46,19 @@
 @media(max-width:620px){.piper-heading{display:grid}.piper-heading button{width:100%}.piper-actions{align-items:stretch;flex-direction:column}.piper-actions button{width:100%}}
 
 .piper-language{width:100%;max-width:320px;border:1px solid var(--border,#34394a);border-radius:8px;padding:10px;background:#171923;color:var(--text,#eee);font:inherit}
+
+.recommended-stack{margin:22px 0;padding:18px;border:1px solid var(--border,#34394a);border-radius:15px;background:linear-gradient(145deg,rgba(117,89,216,.10),rgba(255,255,255,.018))}
+.recommended-stack-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.recommended-stack-heading .eyebrow{margin:0 0 5px;color:#b9a8ff;font-size:10px;letter-spacing:.16em;font-weight:800}
+.recommended-stack-heading h3{margin:0;font-size:19px}
+.recommended-stack-heading>span{font-size:11px;color:var(--muted,#a1a1aa)}
+.recommended-stack-intro{max-width:780px;color:var(--muted,#a1a1aa);font-size:12px;line-height:1.55}
+.recommended-stack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.recommended-tool{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:13px;border:1px solid var(--border,#34394a);border-radius:11px;background:rgba(10,12,20,.34)}
+.recommended-tool strong{font-size:14px}
+.recommended-tool p{margin:0;flex:1;color:var(--muted,#a1a1aa);font-size:11px;line-height:1.5}
+.recommended-tool a{font-size:11px;color:#b9a8ff;text-decoration:underline}
+.recommended-tag{font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#a9dfff}
+.recommended-primary{border-color:rgba(117,89,216,.7);background:rgba(117,89,216,.09)}
+.recommended-stack-warning{margin:13px 0 0;padding-top:12px;border-top:1px solid var(--border,#34394a);font-size:11px;line-height:1.55;color:var(--muted,#a1a1aa)}
+@media(max-width:620px){.recommended-stack{padding:14px}.recommended-stack-heading{display:block}.recommended-stack-heading>span{display:block;margin-top:7px}.recommended-stack-grid{grid-template-columns:1fr}}
