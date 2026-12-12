@@ -349,7 +349,7 @@ export default function StoryboardBuilder() {
         .flatMap(part => part.match(/[^.!?]+[.!?]?/g) || [])
         .map(line => line.trim()).filter(Boolean);
       if (!lines.length) return;
-      const weights = lines.map(line => Math.max(1, line.split(/\\s+/).filter(Boolean).length));
+      const weights = lines.map(line => Math.max(1, line.split(/\s+/).filter(Boolean).length));
       const total = weights.reduce((sum, value) => sum + value, 0);
       let elapsed = 0;
       lines.forEach((line, index) => {
