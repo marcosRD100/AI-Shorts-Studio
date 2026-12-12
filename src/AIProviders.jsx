@@ -72,7 +72,7 @@ const groups = [
     ["LM Studio", "Descargar y ejecutar modelos locales con servidor compatible", "https://lmstudio.ai/"],
     ["vLLM", "Servidor de inferencia de alto rendimiento para modelos abiertos", "https://docs.vllm.ai/"],
     ["Portkey", "Gateway y observabilidad para APIs de modelos", "https://portkey.ai/" ]
-  ]}
+  ]},
 
   { title: "Directorio añadido · generación de video (18)", note: "Plataformas de generación de video, modelos y laboratorios creativos. Son accesos al servicio; todavía no implican conexión API dentro de AI Shorts Studio.", items: [
     ["Runway", "Generación y edición de video con IA", "https://runwayml.com/"],
