@@ -66,6 +66,9 @@ export default function StoryboardBuilder() {
   const [notice, setNotice] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [aiStatus, setAiStatus] = useState(null);
+  const [aiProvider, setAiProvider] = useState("gemini");
+  const [collaborationBusy, setCollaborationBusy] = useState(false);
+  const [collaborationResult, setCollaborationResult] = useState(null);
   const [voiceDirection, setVoiceDirection] = useState("Voces naturales, expresivas y diferentes para cada personaje");
   const [musicDirection, setMusicDirection] = useState("Música original cinematográfica, volumen bajo bajo los diálogos");
   const [soundDirection, setSoundDirection] = useState("Efectos ambientales y sonidos sincronizados con las acciones");
@@ -181,16 +184,36 @@ export default function StoryboardBuilder() {
 
   async function checkModelRouter() {
     try {
-      const response = await localApiFetch("/api/models/status");
+      const response = await localApiFetch(aiProvider === "gemini" ? "/api/models/gemini/status" : "/api/models/status");
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "No se pudo comprobar el proveedor.");
       setAiStatus(data);
       setNotice(data.available
-        ? "IA conectada mediante " + data.provider + ". Modelos detectados: " + (data.modelsCount ?? 0) + "."
+        ? "IA configurada mediante " + data.provider + ". Modelo: " + (data.model || "automático") + "."
         : data.note || data.error || "El proveedor todavía no está disponible. Revisa la configuración local.");
     } catch (error) {
       setAiStatus({ available: false, error: error.message });
       setNotice(error.message);
+    }
+  }
+
+  async function reviewStoryboardWithModels() {
+    setCollaborationBusy(true);
+    setCollaborationResult(null);
+    setNotice("Gemini está preparando una propuesta y el segundo modelo la está revisando...");
+    try {
+      const response = await localApiFetch("/api/models/gemini/collaborate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task: "Revisa este proyecto de video y propón mejoras concretas para su guion, continuidad visual, ritmo, diálogos y facilidad de producción. No cambies el objetivo del creador.\n\n" + prompt })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "No se pudo completar la revisión de dos modelos.");
+      setCollaborationResult(data);
+      setNotice("Revisión terminada: Gemini propuso mejoras y el segundo modelo hizo una crítica independiente. Lee el resultado antes de aplicarlo.");
+    } catch (error) {
+      setNotice(error.message || "No se pudo completar la colaboración.");
+    } finally {
+      setCollaborationBusy(false);
     }
   }
 
@@ -214,7 +237,7 @@ export default function StoryboardBuilder() {
         "Personajes existentes que se pueden conservar o mejorar: " + JSON.stringify(characters.map(({name,appearance,personality,voice}) => ({name,appearance,personality,voice}))),
         "Crea un guion completo, visual y fácil de producir."
       ].join("\n");
-      const response = await localApiFetch("/api/models/chat", {
+      const response = await localApiFetch(aiProvider === "gemini" ? "/api/models/gemini" : "/api/models/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0.75, max_tokens: 2400 })
       });
@@ -526,12 +549,24 @@ export default function StoryboardBuilder() {
       </div>
       <p className="storyboard-intro">Organiza historias, personajes, diálogos y movimientos de cámara. Guarda tu proyecto y continúa editándolo cuando quieras.</p>
       <div className="storyboard-ai-panel">
-        <div><strong>Director IA · OmniRoute / OpenRouter</strong><p>Conecta el router de modelos para crear automáticamente personajes, guion y escenas. La IA genera el storyboard; tú revisas y decides cuándo producir el video.</p></div>
+        <div><strong>Director IA · Gemini + modelos auxiliares</strong><p>Elige Gemini para crear el guion. También puedes pedir una revisión independiente usando el segundo proveedor configurado. Las respuestas son sugerencias: tú revisas y decides qué aplicar.</p></div>
+        <label>Modelo para crear el storyboard
+          <select value={aiProvider} onChange={event => { setAiProvider(event.target.value); setAiStatus(null); }}>
+            <option value="gemini">Google Gemini (nivel gratuito, sujeto a cuota)</option>
+            <option value="router">OmniRoute / OpenRouter (según proveedor y cuota)</option>
+          </select>
+        </label>
         <div className="storyboard-ai-actions">
           <button type="button" className="storyboard-ai-check" onClick={checkModelRouter}>Comprobar conexión</button>
           <button type="button" onClick={generateStoryboardWithAI} disabled={aiBusy}>{aiBusy ? "Creando storyboard..." : "✦ Crear guion y escenas con IA"}</button>
+          <button type="button" className="storyboard-ai-check" onClick={reviewStoryboardWithModels} disabled={collaborationBusy}>{collaborationBusy ? "Revisando..." : "Gemini + revisión independiente"}</button>
         </div>
-        {aiStatus && <small role="status">{aiStatus.available ? "Conectado: " + (aiStatus.provider || "router") + (aiStatus.model ? " · " + aiStatus.model : "") : "No conectado todavía. " + (aiStatus.note || aiStatus.error || "Configura el proveedor en .env.")}</small>}
+        {aiStatus && <small role="status">{aiStatus.available ? "Configurado: " + (aiStatus.provider || "modelo") + (aiStatus.model ? " · " + aiStatus.model : "") : "No conectado todavía. " + (aiStatus.note || aiStatus.error || "Configura el proveedor en .env.")}</small>}
+        {collaborationResult && <details className="storyboard-collaboration-result">
+          <summary>Ver propuesta de Gemini y revisión independiente</summary>
+          <strong>Propuesta de Gemini</strong><p>{collaborationResult.gemini?.content || "Sin propuesta."}</p>
+          <strong>Revisión del segundo modelo</strong><p>{collaborationResult.review?.content || "Sin revisión."}</p>
+        </details>}
       </div>
       <div className="storyboard-reference">
         <div className="storyboard-reference-head"><div><strong>Video de referencia visual</strong><p>Sube el video que quieres tomar como guía. El estudio puede extraer tres fotogramas para que los adjuntes como referencias en un generador compatible.</p></div><button type="button" onClick={() => referenceInputRef.current?.click()}>＋ Subir referencia</button></div>
