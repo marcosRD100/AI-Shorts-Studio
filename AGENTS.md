@@ -1,0 +1,44 @@
+# AI Shorts Studio — Agent instructions
+
+These instructions apply to OpenCode and other coding agents working in this repository.
+
+## Project goals
+- Build a practical, Windows-friendly video creation and editing studio.
+- Prefer free, local-first tools when they are realistic on consumer hardware.
+- Keep real capabilities separate from mockups, catalogs, plans, and provider links.
+- Never claim a model/provider is connected or a feature works unless the integration and tests prove it.
+
+## Environment and commands
+- Required Node.js: >=22.19.0.
+- Install: `npm install`.
+- Tests: `npm test`.
+- Production build: `npm run build`.
+- Full local development: `npm run dev:full`.
+- HyperFrames checks/rendering are optional and require its browser/FFmpeg prerequisites.
+- Keep the app bound to localhost unless a task explicitly requires otherwise.
+
+## Engineering rules
+1. Inspect the existing implementation and tests before editing.
+2. Make the smallest coherent change; avoid broad rewrites and unrelated formatting.
+3. Add or update automated tests for every server-side behavior and important validation path.
+4. Run `npm test` and `npm run build` after changes. Report failures honestly; do not claim they passed if they were not run.
+5. Keep secrets out of source, frontend bundles, logs, commits, and examples. Use environment variables and update `.env.example` with placeholders only.
+6. Validate all client input on the server. Use fixed local service endpoints where intended, timeouts, size limits, safe temporary-file handling, and cleanup.
+7. Do not introduce shell command interpolation for user input. Prefer argument arrays and `shell: false`.
+8. Preserve existing API contracts and backward compatibility unless the task explicitly calls for a breaking change.
+9. For media pipelines, validate outputs with FFprobe and handle missing audio, variable clip duration, and cleanup.
+10. Do not silently add paid APIs, usage-based services, large model downloads, or accounts. Explain requirements and costs before integrating them.
+11. Consider Windows paths and the project's modest-memory target. Avoid assuming a GPU or more than 8 GB RAM.
+12. Do not add fake buttons or placeholder controls that imply working functionality.
+
+## AI/video feature honesty
+- A provider listed in the UI or documentation is not an integration.
+- A workflow JSON file is not a working video model unless its required models and custom nodes are installed and tested.
+- Lip-sync, per-character voices, character consistency, and autonomous publishing must only be marked complete after end-to-end implementation and tests.
+- Social publishing must require explicit user review/approval; never publish automatically without a clear user action.
+- Prefer local/offline options where feasible, and clearly label any optional cloud service.
+
+## Workflow
+- Summarize the intended change before substantial edits.
+- Inspect relevant files and current Git history first.
+- Keep commits focused and provide a concise summary of changed files, tests run, and known limitations.
