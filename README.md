@@ -314,3 +314,10 @@ El montaje del storyboard permite añadir una voz en off en español o inglés c
 ## Diagnóstico local (v0.20.1)
 
 Ejecuta `npm run doctor` desde PowerShell para revisar Node.js, FFmpeg, FFprobe, Piper, modelos de voz, ComfyUI y memoria RAM. El diagnóstico no instala nada ni descarga modelos; solo comprueba lo que ya tienes configurado. FFmpeg y FFprobe son necesarios para ensamblar los clips de ComfyUI; Piper y ComfyUI son opcionales.
+
+
+## Aplicación web pública (v0.21.0)
+
+El repositorio incluye un flujo de GitHub Actions para publicar la interfaz en GitHub Pages. Consulta [docs/PUBLIC_WEB_DEPLOYMENT.md](docs/PUBLIC_WEB_DEPLOYMENT.md) y configura **Settings → Pages → Source: GitHub Actions** una sola vez.
+
+La web pública ofrece la interfaz y las funciones que se ejecutan dentro del navegador. GitHub Pages no ejecuta el servidor Express, ComfyUI, Piper, FFmpeg ni HyperFrames; esas funciones necesitan un backend separado. La versión pública bloquea las llamadas al servidor local y muestra esta limitación en pantalla. Por tanto, publicar la interfaz no significa que la generación IA remota ya esté desplegada.
