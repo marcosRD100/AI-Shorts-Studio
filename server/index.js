@@ -10,7 +10,7 @@ import { validateStoryboard } from "./validation.js";
 import { collectDiagnostics } from "../scripts/doctor.js";
 import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
-import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations } from "./comfyui.js";
+import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const app = express();
@@ -273,8 +273,10 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     });
     const metadata = [];
     for (const file of localFiles) metadata.push(await probe(file));
-    let filters = buildConcatFilter(metadata.map(item => item.hasAudio), metadata.map(item => item.duration), width, height);
-    const totalDuration = metadata.reduce((sum, item) => sum + item.duration, 0);
+    const durationCheck = validateClipDurations(metadata.map(item => item.duration));
+    if (!durationCheck.ok) throw new Error(durationCheck.error);
+    let filters = buildConcatFilter(metadata.map(item => item.hasAudio), durationCheck.durations, width, height);
+    const totalDuration = durationCheck.total;
     const alignedSubtitles = alignSubtitlesToClipDurations(req.body?.subtitles || [], metadata.map(item => item.duration));
     const subtitleContent = buildSrtContent(alignedSubtitles, totalDuration);
     let subtitlePath = null;
