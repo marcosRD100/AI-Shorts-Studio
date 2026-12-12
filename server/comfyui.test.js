@@ -35,6 +35,7 @@ test("replaces duration, frame rate and resolution markers with typed workflow v
 test("rejects invalid scene durations for workflow parameters", () => {
   assert.equal(prepareComfyWorkflow({ "1": { text: "{{PROMPT}}" } }, "clip", { seconds: 0 }).ok, false);
   assert.equal(prepareComfyWorkflow({ "1": { text: "{{PROMPT}}" } }, "clip", { seconds: 61 }).ok, false);
+  assert.equal(prepareComfyWorkflow({ "1": { text: "{{PROMPT}}" } }, "clip", { format: "4:3" }).ok, false);
 });
 
 test("rejects workflows without a prompt marker", () => {
