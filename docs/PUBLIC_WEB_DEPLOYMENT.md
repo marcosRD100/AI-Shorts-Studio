@@ -16,7 +16,7 @@ The expected site URL is:
 
 GitHub assigns the final Pages URL after the first successful deployment.
 
-## What the public site can do
+## Use it from a phone\n\nAfter the first successful Pages deployment, open the site URL on Android in Chrome. Use the browser menu (⋮) and choose **Install app** or **Add to Home screen**. On iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**. The app layout adapts to small screens, and you can select videos from your phone's gallery.\n\nPhone browsers have less available memory than many computers. Full HD editing/export can be slow or fail for long or large files; try short clips and keep the browser open while exporting.\n\n## What the public site can do
 
 The public static site can load the React interface and use browser-side features:
 video import/preview, local editing/export where the browser supports it, storyboard planning,
