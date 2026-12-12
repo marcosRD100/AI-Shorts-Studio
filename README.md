@@ -326,3 +326,10 @@ La web pública ofrece la interfaz y las funciones que se ejecutan dentro del na
 ## Instalación como aplicación web
 
 La interfaz incluye manifiesto PWA, icono y caché ligera del shell para abrir la aplicación instalada y recuperar la interfaz básica sin conexión después de una primera visita. Los archivos de video del usuario y las llamadas al backend no se guardan en esa caché. La edición, los modelos IA y la generación de video no se vuelven offline por instalar la PWA.
+
+
+## Skill reutilizable: productor y estratega de YouTube
+
+Se añadió una Skill de trabajo persistente en `.agents/skills/youtube-growth-producer/SKILL.md` y la especificación operativa en [docs/AUTONOMOUS_CREATOR_WORKFLOW.md](docs/AUTONOMOUS_CREATOR_WORKFLOW.md). Cubre estrategia del canal, nicho, competencia, ideas, guiones, ganchos, miniaturas, descubrimiento de YouTube, producción, monetización, estadísticas y mejora continua. Instruye al agente a aplicar el flujo automáticamente y reutilizar el contexto del canal sin pedir que el usuario repita las instrucciones.
+
+El flujo también contempla investigación proactiva de tendencias públicas: temas, formatos, voces (rasgos de narración), animación, historias y señales de audiencia en YouTube, TikTok, Instagram y fuentes públicas. Las tendencias deben incluir fecha, fuente y evidencia; no se inventan métricas ni se clonan voces. La Skill es una guía de operación reutilizable: **no conecta por sí sola redes sociales, cuentas privadas, APIs, analíticas ni motores de generación**. Esas funciones requieren integraciones oficiales, permisos y pruebas reales. La publicación siempre queda pendiente de aprobación explícita.
