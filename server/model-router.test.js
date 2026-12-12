@@ -41,3 +41,26 @@ test("Claude task validation rejects missing API key before network access", asy
     /entre 1 y 30/
   );
 });
+
+
+import { getGeminiConfig, getGeminiStatus, routeGeminiTask } from "./model-router.js";
+
+test("Gemini is disabled until a local API key is configured", () => {
+  assert.equal(getGeminiConfig({}).provider, "gemini");
+  assert.equal(getGeminiConfig({}).apiKey, "");
+  const status = getGeminiStatus({});
+  assert.equal(status.configured, false);
+  assert.equal(status.available, false);
+  assert.match(status.note, /nivel gratuito/);
+});
+
+test("Gemini validates tasks and missing keys before network access", async () => {
+  await assert.rejects(
+    routeGeminiTask({ messages: [{ role: "user", content: "Hola" }] }, {}),
+    /GEMINI_API_KEY/
+  );
+  await assert.rejects(
+    routeGeminiTask({ messages: [] }, { GEMINI_API_KEY: "test" }),
+    /entre 1 y 30/
+  );
+});
