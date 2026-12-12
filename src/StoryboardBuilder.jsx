@@ -199,7 +199,7 @@ export default function StoryboardBuilder() {
         setComfyProgress("Escena " + (index + 1) + "/" + scenes.length + ": enviando a ComfyUI...");
         const queued = await localApiFetch("/api/providers/comfyui/queue", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ workflow, prompt: scenePrompt })
+          body: JSON.stringify({ workflow, prompt: scenePrompt, seconds: scene.seconds, format })
         });
         const queueData = await queued.json().catch(() => ({}));
         if (!queued.ok) throw new Error(queueData.error || "ComfyUI rechazó la escena " + (index + 1) + ".");
@@ -501,7 +501,7 @@ export default function StoryboardBuilder() {
         <input ref={comfyWorkflowRef} type="file" accept="application/json,.json" hidden onChange={event => { importComfyWorkflow(event.target.files?.[0]); event.target.value = ""; }} />
         <button type="button" className="storyboard-comfy-import" onClick={() => comfyWorkflowRef.current?.click()}>＋ Importar workflow API JSON</button>
         <label className="storyboard-comfy-label">Workflow API JSON
-          <textarea rows="5" value={comfyWorkflowText} onChange={event => setComfyWorkflowText(event.target.value)} placeholder='Pega aquí el JSON API exportado desde ComfyUI. El prompt positivo debe contener {{PROMPT}}.' />
+          <textarea rows="5" value={comfyWorkflowText} onChange={event => setComfyWorkflowText(event.target.value)} placeholder='Usa {{PROMPT}} en el prompt positivo. Opcionales: {{DURATION_SECONDS}}, {{FRAMES}}, {{FPS}}, {{WIDTH}}, {{HEIGHT}} en los nodos de duración/resolución.' />
         </label>
         <div className="storyboard-audio-grid">
           <label> Narración opcional para el video final

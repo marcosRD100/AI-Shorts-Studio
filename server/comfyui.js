@@ -1,11 +1,17 @@
 const PROMPT_MARKER = "{{PROMPT}}";
+const WORKFLOW_PARAMETERS = ["DURATION_SECONDS", "FRAMES", "FPS", "WIDTH", "HEIGHT"];
 
-export function prepareComfyWorkflow(workflow, prompt) {
+export function prepareComfyWorkflow(workflow, prompt, options = {}) {
   if (!workflow || typeof workflow !== "object" || Array.isArray(workflow)) {
     return { ok: false, error: "El workflow debe ser un objeto JSON exportado desde ComfyUI en formato API." };
   }
   if (typeof prompt !== "string" || !prompt.trim()) return { ok: false, error: "Escribe una descripción para generar el clip." };
-  if (prompt.length > 4000) return { ok: false, error: "La descripción no puede superar 4.000 caracteres." };
+  if (prompt.length > 8000) return { ok: false, error: "La descripción no puede superar 8.000 caracteres." };
+  const seconds = Number(options.seconds ?? 8);
+  if (!Number.isFinite(seconds) || seconds < 1 || seconds > 60) return { ok: false, error: "La duración de escena debe estar entre 1 y 60 segundos." };
+  const fps = 30;
+  const { width, height } = getOutputDimensions(options.format);
+  const parameters = { DURATION_SECONDS: seconds, FRAMES: Math.max(1, Math.round(seconds * fps)), FPS: fps, WIDTH: width, HEIGHT: height };
   let serialized;
   try { serialized = JSON.stringify(workflow); } catch { return { ok: false, error: "El workflow no es JSON válido." }; }
   if (serialized.length > 4 * 1024 * 1024) return { ok: false, error: "El workflow supera el límite de 4 MB." };
@@ -14,20 +20,30 @@ export function prepareComfyWorkflow(workflow, prompt) {
     return { ok: false, error: "El workflow API debe contener nodos válidos de ComfyUI." };
   }
   let replaced = 0;
+  let parameterReplacements = 0;
   const visit = value => {
     if (Array.isArray(value)) return value.map(visit);
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, visit(item)]));
-    if (typeof value === "string" && value.includes(PROMPT_MARKER)) {
+    if (typeof value !== "string") return value;
+    let result = value;
+    if (result.includes(PROMPT_MARKER)) {
       replaced += 1;
-      return value.split(PROMPT_MARKER).join(prompt.trim());
+      result = result.split(PROMPT_MARKER).join(prompt.trim());
     }
-    return value;
+    for (const key of WORKFLOW_PARAMETERS) {
+      const marker = "{{" + key + "}}";
+      if (!result.includes(marker)) continue;
+      parameterReplacements += 1;
+      if (result === marker) return parameters[key];
+      result = result.split(marker).join(String(parameters[key]));
+    }
+    return result;
   };
   const prepared = visit(workflow);
   if (!replaced) {
     return { ok: false, error: "No encontré {{PROMPT}} en el workflow. En ComfyUI, coloca ese marcador en el campo de texto positivo del nodo de prompt y vuelve a exportar en formato API." };
   }
-  return { ok: true, workflow: prepared, replacements: replaced };
+  return { ok: true, workflow: prepared, replacements: replaced, parameterReplacements, parameters };
 }
 
 export function flattenComfyOutputs(historyEntry, baseUrl = "http://127.0.0.1:8188") {
@@ -82,7 +98,7 @@ export function buildConcatFilter(audioTracks, durations, width, height) {
     if (!Number.isFinite(duration) || duration <= 0 || duration > 600) {
       throw new Error("Duración de clip no válida.");
     }
-    filters.push(`[${index}:v]scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v${index}]`);
+    filters.push(`[${index}:v:0]setpts=PTS-STARTPTS,scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,trim=duration=${duration.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v${index}]`);
     if (audioTracks[index]) {
       filters.push(`[${index}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=duration=${duration.toFixed(3)},asetpts=PTS-STARTPTS[a${index}]`);
     } else {

@@ -9,7 +9,31 @@ test("replaces the explicit prompt marker in a ComfyUI API workflow", () => {
   }, "A cinematic animated scene");
   assert.equal(result.ok, true);
   assert.equal(result.replacements, 1);
+  assert.equal(result.parameterReplacements, 0);
   assert.equal(result.workflow["1"].inputs.text, "A cinematic animated scene");
+});
+
+test("replaces duration, frame rate and resolution markers with typed workflow values", () => {
+  const result = prepareComfyWorkflow({
+    "1": { class_type: "LTXVEmptyLatentVideo", inputs: {
+      positive: "{{PROMPT}}", length: "{{FRAMES}}", frame_rate: "{{FPS}}",
+      width: "{{WIDTH}}", height: "{{HEIGHT}}", seconds: "{{DURATION_SECONDS}}",
+      note: "Target {{WIDTH}}x{{HEIGHT}} at {{FPS}} fps"
+    } }
+  }, "A continuous cinematic shot", { seconds: 6, format: "16:9" });
+  assert.equal(result.ok, true);
+  assert.equal(result.parameterReplacements, 6);
+  assert.equal(result.workflow["1"].inputs.length, 180);
+  assert.equal(result.workflow["1"].inputs.frame_rate, 30);
+  assert.equal(result.workflow["1"].inputs.width, 1920);
+  assert.equal(result.workflow["1"].inputs.height, 1080);
+  assert.equal(result.workflow["1"].inputs.seconds, 6);
+  assert.equal(result.workflow["1"].inputs.note, "Target 1920x1080 at 30 fps");
+});
+
+test("rejects invalid scene durations for workflow parameters", () => {
+  assert.equal(prepareComfyWorkflow({ "1": { text: "{{PROMPT}}" } }, "clip", { seconds: 0 }).ok, false);
+  assert.equal(prepareComfyWorkflow({ "1": { text: "{{PROMPT}}" } }, "clip", { seconds: 61 }).ok, false);
 });
 
 test("rejects workflows without a prompt marker", () => {
@@ -50,6 +74,8 @@ test("construye montaje con audio y silencio cuando un clip no tiene pista", () 
   const filter = buildConcatFilter([true, false], [4.5, 3], 1080, 1920);
   assert.match(filter, /\[0:a:0\]aresample=48000/);
   assert.match(filter, /anullsrc=r=48000:cl=stereo,atrim=duration=3\.000/);
+  assert.match(filter, /\[0:v:0\]setpts=PTS-STARTPTS/);
+  assert.match(filter, /trim=duration=4\.500,setpts=PTS-STARTPTS/);
   assert.match(filter, /concat=n=2:v=1:a=1\[outv\]\[outa\]/);
 });
 

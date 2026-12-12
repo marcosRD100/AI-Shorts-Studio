@@ -115,7 +115,7 @@ app.get("/api/providers/comfyui/status", async (_req, res) => {
 });
 
 app.post("/api/providers/comfyui/queue", async (req, res) => {
-  const prepared = prepareComfyWorkflow(req.body?.workflow, req.body?.prompt);
+  const prepared = prepareComfyWorkflow(req.body?.workflow, req.body?.prompt, { seconds: req.body?.seconds, format: req.body?.format });
   if (!prepared.ok) return res.status(400).json({ error: prepared.error });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
@@ -138,6 +138,8 @@ app.post("/api/providers/comfyui/queue", async (req, res) => {
       provider: "ComfyUI",
       promptId: data.prompt_id,
       replacements: prepared.replacements,
+      parameterReplacements: prepared.parameterReplacements,
+      parameters: prepared.parameters,
       message: "Trabajo enviado a ComfyUI. Consulta el estado para obtener el archivo cuando termine."
     });
   } catch (error) {
@@ -251,7 +253,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
       const inputArgs = localFiles.flatMap(file => ["-i", file]);
       if (narrationPath) inputArgs.push("-i", narrationPath);
       const args = ["-y", ...inputArgs, "-filter_complex", filters,
-        "-map", "[outv]", "-map", narrationPath ? "[mixed]" : "[outa]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-map", "[outv]", "-map", narrationPath ? "[mixed]" : "[outa]", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", output];
       const child = spawn("ffmpeg", args, { windowsHide: true });
       let stderr = "";
