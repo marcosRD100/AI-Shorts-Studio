@@ -147,7 +147,7 @@ test("genera subtítulos SRT sincronizados y limita tiempos al video", () => {
   assert.match(srt, /00:00:00,000 --> 00:00:02,250/);
   assert.match(srt, /00:00:02,250 --> 00:00:08,000/);
   assert.match(srt, /00:00:08,000 --> 00:00:10,000/);
-  assert.doesNotMatch(srt, /Fuera del video/);
+  assert.match(srt, /00:00:08,000 --> 00:00:10,000\\nFuera del video/);
 });
 
 test("rechaza texto de subtítulos vacío o tiempos inválidos y escapa rutas FFmpeg", () => {
