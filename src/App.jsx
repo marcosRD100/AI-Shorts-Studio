@@ -45,6 +45,20 @@ export default function App() {
   const inputRef = useRef(null);
 
   useEffect(() => {
+    const captureInstall = event => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const clearInstall = () => setInstallPrompt(null);
+    window.addEventListener("beforeinstallprompt", captureInstall);
+    window.addEventListener("appinstalled", clearInstall);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", captureInstall);
+      window.removeEventListener("appinstalled", clearInstall);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!file) { setVideoUrl(""); return; }
     const url = URL.createObjectURL(file);
     setVideoUrl(url);
@@ -242,7 +256,9 @@ export default function App() {
     }
   }
 
-  const canExport = Boolean(file && duration > 0 && end > start && !busy);\n\n  async function installApp() {\n    if (!installPrompt) { setShowInstallHelp(value => !value); return; }\n    installPrompt.prompt();\n    await installPrompt.userChoice;\n    setInstallPrompt(null);\n  }
+  const canExport = Boolean(file && duration > 0 && end > start && !busy);
+
+  async function installApp() {\n    if (!installPrompt) { setShowInstallHelp(value => !value); return; }\n    installPrompt.prompt();\n    await installPrompt.userChoice;\n    setInstallPrompt(null);\n  }
 
   return (
     <main className="app-shell">
