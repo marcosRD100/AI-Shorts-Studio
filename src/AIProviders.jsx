@@ -223,7 +223,16 @@ export default function AIProviders() {
     if (!job?.promptId || job.status !== "running") return undefined;
     let cancelled = false;
     let timer;
+    let attempts = 0;
     const poll = async () => {
+      attempts += 1;
+      if (attempts > 180) {
+        if (!cancelled) {
+          setJob(current => current?.promptId === job.promptId ? { ...current, status: "timeout" } : current);
+          setJobMessage("La comprobación automática llegó a 15 minutos. El trabajo puede seguir en ComfyUI; pulsa «Comprobar ahora» para consultar manualmente.");
+        }
+        return;
+      }
       try {
         const response = await localApiFetch("/api/providers/comfyui/jobs/" + encodeURIComponent(job.promptId));
         const data = await response.json();
@@ -317,7 +326,7 @@ export default function AIProviders() {
         <div className="comfyui-actions">
           <button type="button" onClick={submitComfyJob} disabled={submitting || !workflowText.trim() || !generationPrompt.trim()}>{submitting ? "Enviando..." : "Generar con ComfyUI"}</button>
           <button type="button" className="comfyui-refresh" onClick={refreshComfyJob} disabled={!job?.promptId || job.status === "completed" || job.status === "failed"}>Comprobar ahora</button>
-          {job?.promptId && <small>ID: {job.promptId} · Estado: {job.status === "running" ? "Generando" : job.status === "completed" ? "Completado" : job.status === "failed" ? "Fallido" : "En espera"}</small> }
+          {job?.promptId && <small>ID: {job.promptId} · Estado: {job.status === "running" ? "Generando" : job.status === "completed" ? "Completado" : job.status === "failed" ? "Fallido" : job.status === "timeout" ? "Comprobación pausada" : "En espera"}</small> }
         </div>
         {jobMessage && <p className="comfyui-message" role="status">{jobMessage}</p>}
         {job?.outputs?.length > 0 && <div className="comfyui-outputs">
