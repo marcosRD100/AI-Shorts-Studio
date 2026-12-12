@@ -364,11 +364,10 @@ export default function StoryboardBuilder() {
       const sceneWeights = scenes.map(scene => Math.max(1, Number(scene.seconds) || 1));
       const totalSceneWeight = sceneWeights.reduce((sum, value) => sum + value, 0);
       let wordCursor = 0;
-      let assigned = 0;
       scenes.forEach((scene, sceneIndex) => {
         const count = sceneIndex === scenes.length - 1
           ? words.length - wordCursor
-          : Math.min(words.length - wordCursor, Math.round(words.length * sceneWeights[sceneIndex] / totalSceneWeight));
+          : Math.min(words.length - wordCursor, Math.floor(words.length * sceneWeights[sceneIndex] / totalSceneWeight));
         const chunk = words.slice(wordCursor, wordCursor + Math.max(0, count)).join(" ");
         wordCursor += Math.max(0, count);
         if (!chunk) return;
@@ -382,7 +381,6 @@ export default function StoryboardBuilder() {
           const endRatio = elapsed / totalPhraseWeight;
           entries.push({ sceneIndex, startRatio, endRatio, text: "Narrador: " + line });
         });
-        assigned += count;
       });
     }
     return entries;
