@@ -339,12 +339,8 @@ export default function StoryboardBuilder() {
   }
 
   function buildTimedSubtitles() {
-    let cursor = 0;
     const entries = [];
-    scenes.forEach(scene => {
-      const start = cursor;
-      const length = Math.max(1, Number(scene.seconds) || 1);
-      cursor += length;
+    scenes.forEach((scene, sceneIndex) => {
       const lines = String(scene.dialogue || "").split(/\n+/)
         .flatMap(part => part.match(/[^.!?]+[.!?]?/g) || [])
         .map(line => line.trim()).filter(Boolean);
@@ -353,10 +349,10 @@ export default function StoryboardBuilder() {
       const total = weights.reduce((sum, value) => sum + value, 0);
       let elapsed = 0;
       lines.forEach((line, index) => {
-        const lineStart = start + length * elapsed / total;
+        const startRatio = elapsed / total;
         elapsed += weights[index];
-        const lineEnd = start + length * elapsed / total;
-        entries.push({ start: lineStart, end: lineEnd, text: (scene.speaker ? scene.speaker + ": " : "") + line });
+        const endRatio = elapsed / total;
+        entries.push({ sceneIndex, startRatio, endRatio, text: (scene.speaker ? scene.speaker + ": " : "") + line });
       });
     });
     return entries;
