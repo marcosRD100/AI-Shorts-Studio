@@ -137,6 +137,8 @@ export default function AIProviders() {
   const [localStatus, setLocalStatus] = useState(null);
   const [workflowText, setWorkflowText] = useState("");
   const [generationPrompt, setGenerationPrompt] = useState("");
+  const [generationSeconds, setGenerationSeconds] = useState("8");
+  const [generationFormat, setGenerationFormat] = useState("9:16");
   const [submitting, setSubmitting] = useState(false);
   const [job, setJob] = useState(null);
   const [jobMessage, setJobMessage] = useState("");
@@ -198,7 +200,7 @@ export default function AIProviders() {
     try {
       const response = await localApiFetch("/api/providers/comfyui/queue", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workflow, prompt: generationPrompt })
+        body: JSON.stringify({ workflow, prompt: generationPrompt, seconds: Number(generationSeconds), format: generationFormat })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo enviar el trabajo.");
@@ -317,6 +319,19 @@ export default function AIProviders() {
         <label className="comfyui-label">Descripción del video</label>
         <textarea rows="3" value={generationPrompt} onChange={event => setGenerationPrompt(event.target.value)} placeholder="Ej.: Una animación 3D cinematográfica de un robot explorando una ciudad futurista al atardecer..." />
         <div className="comfyui-workflow-row">
+          <label className="comfyui-label">Duración (1–60 segundos)
+            <input type="number" min="1" max="60" step="1" value={generationSeconds} onChange={event => setGenerationSeconds(event.target.value)} />
+          </label>
+          <label className="comfyui-label">Formato de video
+            <select value={generationFormat} onChange={event => setGenerationFormat(event.target.value)}>
+              <option value="9:16">Vertical 9:16 · Shorts</option>
+              <option value="16:9">Horizontal 16:9 · YouTube</option>
+              <option value="1:1">Cuadrado 1:1</option>
+            </select>
+          </label>
+        </div>
+        <small>Salida objetivo: Full HD a 30 FPS. El workflow debe usar los marcadores de duración, fotogramas y resolución para recibir estos ajustes.</small>
+        <div className="comfyui-workflow-row">
           <label className="comfyui-file">Importar workflow API JSON<input type="file" accept=".json,application/json" onChange={event => importWorkflow(event.target.files?.[0])} /></label>
           <span>{workflowFileName || "Ningún workflow cargado"}</span>
           <a href="/workflows/comfyui-basic-image-api.json" download>Descargar workflow de imagen de ejemplo</a>
@@ -324,7 +339,7 @@ export default function AIProviders() {
         <label className="comfyui-label">Workflow JSON (debe contener el marcador {"{{PROMPT}}"} en el prompt positivo)</label>
         <textarea rows="5" value={workflowText} onChange={event => setWorkflowText(event.target.value)} placeholder="Pega aquí el JSON exportado desde ComfyUI: Workflow → Export (API)." spellCheck="false" />
         <div className="comfyui-actions">
-          <button type="button" onClick={submitComfyJob} disabled={submitting || !workflowText.trim() || !generationPrompt.trim()}>{submitting ? "Enviando..." : "Generar con ComfyUI"}</button>
+          <button type="button" onClick={submitComfyJob} disabled={submitting || !workflowText.trim() || !generationPrompt.trim() || !Number.isInteger(Number(generationSeconds)) || Number(generationSeconds) < 1 || Number(generationSeconds) > 60}>{submitting ? "Enviando..." : "Generar con ComfyUI"}</button>
           <button type="button" className="comfyui-refresh" onClick={refreshComfyJob} disabled={!job?.promptId || job.status === "completed" || job.status === "failed"}>Comprobar ahora</button>
           {job?.promptId && <small>ID: {job.promptId} · Estado: {job.status === "running" ? "Generando" : job.status === "completed" ? "Completado" : job.status === "failed" ? "Fallido" : job.status === "timeout" ? "Comprobación pausada" : "En espera"}</small> }
         </div>
