@@ -3,6 +3,7 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
 import AIProviders from "./AIProviders.jsx";
 import DeveloperTools from "./DeveloperTools.jsx";
+import SystemDiagnostics from "./SystemDiagnostics.jsx";
 import StoryboardBuilder from "./StoryboardBuilder.jsx";
 import AnimatedScenes from "./AnimatedScenes.jsx";
 import CodeRenderStudio from "./CodeRenderStudio.jsx";
@@ -306,6 +307,7 @@ export default function App() {
       <CodeRenderStudio />
       <AnimatedScenes />
       <AIProviders />
+      <SystemDiagnostics />
       <DeveloperTools />
       <StoryboardBuilder />
       <SocialAccounts />
