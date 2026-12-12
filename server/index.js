@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
+import { collectDiagnostics } from "../scripts/doctor.js";
 import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
 import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
 import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations } from "./comfyui.js";
@@ -52,6 +53,20 @@ function composition(data) {
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b15;color:#fff;font-family:Inter,Arial,sans-serif}.stage{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at 75% 20%,#294b73 0%,transparent 45%),linear-gradient(145deg,#090d19,#17253c 55%,#090b12)}.stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 70px,rgba(255,255,255,.025) 71px 73px)}.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:9%;opacity:0;animation:show var(--duration)s ease-in-out var(--delay)s both}.eyebrow{color:#82d8ff;letter-spacing:.24em;font-size:clamp(14px,2vw,25px);font-weight:800}.scene h1{font-size:clamp(44px,8vw,130px);line-height:.98;margin:28px 0;text-wrap:balance;text-shadow:0 8px 40px #0008}.setting{font-size:clamp(22px,3vw,44px);color:#c8eaff}.action{font-size:clamp(20px,2.6vw,38px);line-height:1.35;max-width:90%;color:#e6edf7}blockquote{margin:40px 0 0;padding:20px 28px;border-left:5px solid #71d4ff;background:#ffffff12;font-size:clamp(22px,3vw,42px);line-height:1.3}blockquote small{display:block;margin-top:14px;color:#8edfff;font-size:.55em}.scene-number{position:absolute;bottom:5%;font-size:14px;letter-spacing:.3em;color:#a6b8cf}@keyframes show{0%{opacity:0;transform:translateY(35px) scale(.985)}8%,88%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-20px) scale(1.015)}}
 </style></head><body><main class="stage" data-composition-id="storyboard-render" data-width="${format[0]}" data-height="${format[1]}" data-fps="30" data-duration="${total}">${cards}</main></body></html>`;
 }
+
+app.get("/api/diagnostics", async (_req, res) => {
+  try {
+    const diagnostics = await collectDiagnostics();
+    res.json({
+      ok: diagnostics.node.ok && diagnostics.ffmpeg.ok && diagnostics.ffprobe.ok,
+      diagnostics,
+      gemini: getGeminiStatus(),
+      note: "El diagnóstico comprueba herramientas locales; no genera un video ni instala modelos automáticamente."
+    });
+  } catch (error) {
+    res.status(500).json({ error: clean(error.message || "No se pudo completar el diagnóstico.", 500) });
+  }
+});
 
 app.get("/api/health", (_req, res) => res.json({
   ok: true,
