@@ -152,6 +152,7 @@ export function getOutputDimensions(format) {
 }
 
 
+
 export function buildSrtContent(subtitles, duration) {
   if (!Array.isArray(subtitles) || subtitles.length > 500) throw new Error("La lista de subtítulos no es válida.");
   const total = Number(duration);
@@ -167,17 +168,17 @@ export function buildSrtContent(subtitles, duration) {
   for (const item of subtitles) {
     const start = Number(item?.start);
     const end = Number(item?.end);
-    const text = typeof item?.text === "string" ? item.text.replace(/[\\r\\n]+/g, " ").replace(/-->/g, "→").trim().slice(0, 500) : "";
+    const text = typeof item?.text === "string" ? item.text.replace(/[\r\n]+/g, " ").replace(/-->/g, "→").trim().slice(0, 500) : "";
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || start >= total || !text) continue;
     const boundedEnd = Math.min(end, total);
-    entries.push((entries.length + 1) + "\\n" + stamp(start) + " --> " + stamp(boundedEnd) + "\\n" + text);
+    entries.push((entries.length + 1) + "\n" + stamp(start) + " --> " + stamp(boundedEnd) + "\n" + text);
   }
   if (!entries.length) return "";
-  return entries.join("\\n\\n") + "\\n";
+  return entries.join("\n\n") + "\n";
 }
 
 export function buildSubtitleBurnFilter(srtPath) {
   if (typeof srtPath !== "string" || !srtPath.trim()) throw new Error("Ruta de subtítulos no válida.");
-  const escaped = srtPath.replace(/\\\\/g, "\\\\\\\\").replace(/:/g, "\\\\:").replace(/'/g, "\\\\'");
+  const escaped = srtPath.replace(/\\/g, "\\\\").replace(/:/g, "\\:").replace(/'/g, "\\'");
   return "subtitles=filename='" + escaped + "':force_style='FontName=Arial,FontSize=22,Outline=2,Shadow=1,Alignment=2,MarginV=48'";
 }
