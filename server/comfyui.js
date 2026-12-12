@@ -174,10 +174,11 @@ export function validateFinalVideo(metadata, width, height) {
 
 
 export function getOutputDimensions(format) {
-  const value = String(format || "");
-  if (value.includes("16:9")) return { width: 1920, height: 1080, label: "Full HD horizontal" };
-  if (value.includes("1:1")) return { width: 1080, height: 1080, label: "Full HD cuadrado" };
-  return { width: 1080, height: 1920, label: "Full HD vertical" };
+  const value = String(format || "9:16");
+  if (value === "16:9") return { width: 1920, height: 1080, label: "Full HD horizontal" };
+  if (value === "1:1") return { width: 1080, height: 1080, label: "Full HD cuadrado" };
+  if (value === "9:16") return { width: 1080, height: 1920, label: "Full HD vertical" };
+  throw new Error("Formato de video no válido. Usa 9:16, 16:9 o 1:1.");
 }
 
 
