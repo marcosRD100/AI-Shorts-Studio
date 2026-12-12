@@ -32,7 +32,7 @@ Descarga modelos desde el catálogo de voces de Piper: https://github.com/rhassp
 - Se necesita un modelo independiente por idioma.
 - El audio se genera localmente y se descarga como WAV.
 - No se descarga ningún modelo automáticamente.
-- El WAV todavía no se mezcla automáticamente en el MP4 final.
+- La narración opcional del storyboard sí se mezcla en el MP4 final cuando Piper y el modelo del idioma están configurados. Se usa una sola voz narradora; todavía no hay voces independientes por personaje ni sincronización labial automática.
 
 
 ## Narración en el MP4 final
