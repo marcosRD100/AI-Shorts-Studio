@@ -88,6 +88,21 @@ function makeCity(scene) {
       }
     }
   }
+  const poleMat = new THREE.MeshStandardMaterial({ color: "#263448", metalness: 0.72, roughness: 0.38 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: "#ffe2a3", emissive: "#ffb85c", emissiveIntensity: 2.8, roughness: 0.25 });
+  for (const z of [-12, -31, -50]) {
+    for (const side of [-1, 1]) {
+      const x = side * 5.4;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.11, 5.2, 10), poleMat);
+      pole.position.set(x, 2.6, z); pole.castShadow = true; scene.add(pole);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.09, 0.1), poleMat);
+      arm.position.set(x - side * 0.38, 5.12, z); arm.castShadow = true; scene.add(arm);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.32), lampMat);
+      lamp.position.set(x - side * 0.78, 5.02, z); scene.add(lamp);
+      const glow = new THREE.PointLight("#ffcf86", 18, 15, 2);
+      glow.position.set(x - side * 0.78, 4.85, z); scene.add(glow);
+    }
+  }
 }
 
 
