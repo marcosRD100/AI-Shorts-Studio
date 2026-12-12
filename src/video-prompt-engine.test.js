@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildCinematicScenePrompt } from "./video-prompt-engine.js";
+
+const base = {
+  project: "Corto de prueba", topic: "Una exploradora encuentra una ciudad", style: "3D cinematográfico",
+  styleGuide: "Modelos detallados e iluminación cinematográfica", format: "Vertical 9:16", language: "Español latino", mood: "Misterioso",
+  negativePrompt: "rostros deformados",
+  characters: [{ name: "Luna", appearance: "Cabello negro corto, chaqueta roja", personality: "Valiente", voice: "Clara y serena" }],
+  scenes: [
+    { title: "Llegada", setting: "Entrada de la ciudad al amanecer", action: "Luna camina hacia la puerta y se detiene", camera: "Travelling lento desde atrás", transition: "Corte por movimiento", seconds: 8, speaker: "Luna", dialogue: "¿Qué es este lugar?" },
+    { title: "La puerta", setting: "Frente a la puerta antigua", action: "Luna toca la puerta y esta comienza a abrirse", camera: "Primer plano que retrocede suavemente", transition: "Fundido breve", seconds: 7, speaker: "Luna", dialogue: "Hay alguien aquí." }
+  ]
+};
+
+test("incluye dirección cinematográfica y movimiento temporal", () => {
+  const prompt = buildCinematicScenePrompt({ ...base, sceneIndex: 0 });
+  assert.match(prompt, /CÁMARA Y ÓPTICA/);
+  assert.match(prompt, /ANIMACIÓN Y FÍSICA/);
+  assert.match(prompt, /un único clip continuo/);
+});
+
+test("mantiene identidad del personaje y continuidad con escenas vecinas", () => {
+  const prompt = buildCinematicScenePrompt({ ...base, sceneIndex: 1 });
+  assert.match(prompt, /Cabello negro corto, chaqueta roja/);
+  assert.match(prompt, /CONTINUIDAD DE ENTRADA/);
+  assert.match(prompt, /Llegada/);
+});
+
+test("protege el prompt de controles y limita campos excesivos", () => {
+  const prompt = buildCinematicScenePrompt({ ...base, project: "X".repeat(500), sceneIndex: 0 });
+  assert.ok(prompt.length < 12000);
+  assert.doesNotMatch(prompt, /\u0000/);
+});
