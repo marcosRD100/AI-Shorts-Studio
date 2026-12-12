@@ -75,7 +75,7 @@ test("construye montaje con audio y silencio cuando un clip no tiene pista", () 
   assert.match(filter, /\[0:a:0\]aresample=48000/);
   assert.match(filter, /anullsrc=r=48000:cl=stereo,atrim=duration=3\.000/);
   assert.match(filter, /\[0:v:0\]setpts=PTS-STARTPTS/);
-  assert.match(filter, /trim=duration=4\.500,setpts=PTS-STARTPTS/);
+  assert.match(filter, /flags=lanczos/);\n  assert.match(filter, /tpad=stop_mode=clone:stop_duration=4\.500,trim=duration=4\.500/);\n  assert.match(filter, /trim=duration=4\.500,setpts=PTS-STARTPTS/);
   assert.match(filter, /concat=n=2:v=1:a=1\[outv\]\[outa\]/);
 });
 
