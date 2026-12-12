@@ -210,3 +210,96 @@ export async function collaborateOnTask(input, env = process.env) {
     note: "Son propuestas y revisión de texto. Ningún archivo se modifica automáticamente."
   };
 }
+
+
+// Google Gemini Developer API (free tier where available; no billing is enabled here).
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
+export function getGeminiConfig(env = process.env) {
+  return {
+    provider: "gemini",
+    baseUrl: GEMINI_BASE,
+    apiKey: env.GEMINI_API_KEY || "",
+    model: env.GEMINI_MODEL || "gemini-2.5-flash-lite"
+  };
+}
+
+export function getGeminiStatus(env = process.env) {
+  const config = getGeminiConfig(env);
+  return {
+    provider: "gemini",
+    configured: Boolean(config.apiKey),
+    available: false,
+    model: config.model,
+    note: config.apiKey
+      ? "Clave configurada. La disponibilidad real depende de la cuota gratuita de Google."
+      : "Falta GEMINI_API_KEY. Puedes usar el nivel gratuito de AI Studio; no actives facturación."
+  };
+}
+
+export async function routeGeminiTask(input, env = process.env) {
+  const config = getGeminiConfig(env);
+  if (!config.apiKey) throw new Error("Gemini no está configurado. Añade GEMINI_API_KEY al .env local.");
+  if (!input || typeof input !== "object" || !Array.isArray(input.messages) || input.messages.length < 1 || input.messages.length > 30) {
+    throw new Error("Envía entre 1 y 30 mensajes para Gemini.");
+  }
+  const messages = input.messages.map(message => {
+    if (!message || !["system", "user", "assistant"].includes(message.role) || typeof message.content !== "string" || !message.content.trim() || message.content.length > 12000) {
+      throw new Error("Cada mensaje debe tener un rol válido y texto de hasta 12.000 caracteres.");
+    }
+    return message.role.toUpperCase() + ": " + message.content;
+  });
+  const model = typeof input.model === "string" && /^[a-zA-Z0-9._:-]{1,120}$/.test(input.model) ? input.model : config.model;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000);
+  try {
+    const response = await fetch(config.baseUrl + "/interactions", {
+      method: "POST",
+      headers: { "x-goog-api-key": config.apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, input: messages.join("\n\n") }),
+      signal: controller.signal
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = data?.error?.message || `Gemini API respondió HTTP ${response.status}. Comprueba la cuota gratuita y que la facturación siga desactivada.`;
+      const error = new Error(String(message).slice(0, 700));
+      error.status = response.status;
+      throw error;
+    }
+    const content = typeof data.output_text === "string" ? data.output_text :
+      Array.isArray(data.output) ? data.output.filter(item => item.type === "text").map(item => item.text || "").join("\n") : "";
+    if (!content.trim()) throw new Error("Gemini no devolvió texto en un formato compatible.");
+    return { provider: "gemini", model: data.model || model, content, usage: data.usage || null, requestId: data.id || null };
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("Gemini tardó demasiado en responder.");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function collaborateGeminiTask(input, env = process.env) {
+  if (!input || typeof input.task !== "string" || !input.task.trim() || input.task.length > 10000) {
+    throw new Error("Describe una tarea de colaboración de hasta 10.000 caracteres.");
+  }
+  const proposal = await routeGeminiTask({
+    messages: [
+      { role: "system", content: "Eres un ingeniero senior colaborando en AI Shorts Studio. Propón una solución concreta, segura y comprobable. No afirmes haber ejecutado pruebas que no ejecutaste." },
+      { role: "user", content: input.task }
+    ],
+    model: input.geminiModel
+  }, env);
+  const review = await routeTextTask({
+    messages: [
+      { role: "system", content: "Actúa como revisor independiente. Detecta errores, riesgos, casos límite y pruebas necesarias. Sé concreto y no afirmes haber ejecutado pruebas." },
+      { role: "user", content: "Tarea:\n" + input.task + "\n\nPropuesta de Gemini:\n" + proposal.content }
+    ],
+    model: input.reviewerModel,
+    max_tokens: 1200
+  }, env);
+  return {
+    collaboration: "gemini_then_independent_review",
+    gemini: { provider: proposal.provider, model: proposal.model, content: proposal.content, usage: proposal.usage },
+    review: { provider: review.provider, model: review.model, content: review.content, usage: review.usage },
+    note: "Gemini propone y el modelo revisor critica. La respuesta no modifica archivos ni ejecuta comandos."
+  };
+}
