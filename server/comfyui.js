@@ -150,3 +150,34 @@ export function getOutputDimensions(format) {
   if (value.includes("1:1")) return { width: 1080, height: 1080, label: "Full HD cuadrado" };
   return { width: 1080, height: 1920, label: "Full HD vertical" };
 }
+
+
+export function buildSrtContent(subtitles, duration) {
+  if (!Array.isArray(subtitles) || subtitles.length > 500) throw new Error("La lista de subtítulos no es válida.");
+  const total = Number(duration);
+  if (!Number.isFinite(total) || total <= 0 || total > 600) throw new Error("Duración total no válida para los subtítulos.");
+  const stamp = seconds => {
+    const ms = Math.max(0, Math.round(seconds * 1000));
+    const h = String(Math.floor(ms / 3600000)).padStart(2, "0");
+    const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+    const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+    return h + ":" + m + ":" + s + "," + String(ms % 1000).padStart(3, "0");
+  };
+  const entries = [];
+  for (const item of subtitles) {
+    const start = Number(item?.start);
+    const end = Number(item?.end);
+    const text = typeof item?.text === "string" ? item.text.replace(/[\\r\\n]+/g, " ").replace(/-->/g, "→").trim().slice(0, 500) : "";
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || start >= total || !text) continue;
+    const boundedEnd = Math.min(end, total);
+    entries.push((entries.length + 1) + "\\n" + stamp(start) + " --> " + stamp(boundedEnd) + "\\n" + text);
+  }
+  if (!entries.length) return "";
+  return entries.join("\\n\\n") + "\\n";
+}
+
+export function buildSubtitleBurnFilter(srtPath) {
+  if (typeof srtPath !== "string" || !srtPath.trim()) throw new Error("Ruta de subtítulos no válida.");
+  const escaped = srtPath.replace(/\\\\/g, "\\\\\\\\").replace(/:/g, "\\\\:").replace(/'/g, "\\\\'");
+  return "subtitles=filename='" + escaped + "':force_style='FontName=Arial,FontSize=22,Outline=2,Shadow=1,Alignment=2,MarginV=48'";
+}
