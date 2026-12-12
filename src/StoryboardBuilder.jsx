@@ -355,6 +355,36 @@ export default function StoryboardBuilder() {
         entries.push({ sceneIndex, startRatio, endRatio, text: (scene.speaker ? scene.speaker + ": " : "") + line });
       });
     });
+
+    // Si el creador añadió una narración aparte, también la subtitulamos y la
+    // distribuimos por escenas según su duración, manteniendo el orden del guion.
+    const narrationLines = String(voiceoverText || "").match(/[^.!?]+[.!?]?/g)?.map(line => line.trim()).filter(Boolean) || [];
+    if (narrationLines.length && scenes.length) {
+      const words = narrationLines.join(" ").split(/\s+/).filter(Boolean);
+      const sceneWeights = scenes.map(scene => Math.max(1, Number(scene.seconds) || 1));
+      const totalSceneWeight = sceneWeights.reduce((sum, value) => sum + value, 0);
+      let wordCursor = 0;
+      let assigned = 0;
+      scenes.forEach((scene, sceneIndex) => {
+        const count = sceneIndex === scenes.length - 1
+          ? words.length - wordCursor
+          : Math.min(words.length - wordCursor, Math.round(words.length * sceneWeights[sceneIndex] / totalSceneWeight));
+        const chunk = words.slice(wordCursor, wordCursor + Math.max(0, count)).join(" ");
+        wordCursor += Math.max(0, count);
+        if (!chunk) return;
+        const phrases = chunk.match(/[^.!?]+[.!?]?/g)?.map(line => line.trim()).filter(Boolean) || [chunk];
+        const phraseWeights = phrases.map(line => Math.max(1, line.split(/\s+/).filter(Boolean).length));
+        const totalPhraseWeight = phraseWeights.reduce((sum, value) => sum + value, 0);
+        let elapsed = 0;
+        phrases.forEach((line, index) => {
+          const startRatio = elapsed / totalPhraseWeight;
+          elapsed += phraseWeights[index];
+          const endRatio = elapsed / totalPhraseWeight;
+          entries.push({ sceneIndex, startRatio, endRatio, text: "Narrador: " + line });
+        });
+        assigned += count;
+      });
+    }
     return entries;
   }
 
