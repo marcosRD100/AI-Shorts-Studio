@@ -242,33 +242,45 @@ export async function routeGeminiTask(input, env = process.env) {
   if (!input || typeof input !== "object" || !Array.isArray(input.messages) || input.messages.length < 1 || input.messages.length > 30) {
     throw new Error("Envía entre 1 y 30 mensajes para Gemini.");
   }
-  const messages = input.messages.map(message => {
+  const systemMessages = [];
+  const contents = input.messages.map(message => {
     if (!message || !["system", "user", "assistant"].includes(message.role) || typeof message.content !== "string" || !message.content.trim() || message.content.length > 12000) {
       throw new Error("Cada mensaje debe tener un rol válido y texto de hasta 12.000 caracteres.");
     }
-    return message.role.toUpperCase() + ": " + message.content;
-  });
+    if (message.role === "system") {
+      systemMessages.push(message.content);
+      return null;
+    }
+    return {
+      role: message.role === "assistant" ? "model" : "user",
+      parts: [{ text: message.content }]
+    };
+  }).filter(Boolean);
+  if (!contents.length) throw new Error("Incluye al menos un mensaje de usuario.");
   const model = typeof input.model === "string" && /^[a-zA-Z0-9._:-]{1,120}$/.test(input.model) ? input.model : config.model;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90000);
   try {
-    const response = await fetch(config.baseUrl + "/interactions", {
+    const body = { contents, generationConfig: { maxOutputTokens: 2048 } };
+    if (systemMessages.length) body.systemInstruction = { parts: [{ text: systemMessages.join("\\n\\n") }] };
+    const response = await fetch(config.baseUrl + "/models/" + encodeURIComponent(model) + ":generateContent", {
       method: "POST",
       headers: { "x-goog-api-key": config.apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, input: messages.join("\n\n") }),
+      body: JSON.stringify(body),
       signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const message = data?.error?.message || `Gemini API respondió HTTP ${response.status}. Comprueba la cuota gratuita y que la facturación siga desactivada.`;
+      const message = data?.error?.message || `Gemini API respondió HTTP ${response.status}. Comprueba el acceso al modelo y la cuota gratuita; no actives facturación.`;
       const error = new Error(String(message).slice(0, 700));
       error.status = response.status;
       throw error;
     }
-    const content = typeof data.output_text === "string" ? data.output_text :
-      Array.isArray(data.output) ? data.output.filter(item => item.type === "text").map(item => item.text || "").join("\n") : "";
-    if (!content.trim()) throw new Error("Gemini no devolvió texto en un formato compatible.");
-    return { provider: "gemini", model: data.model || model, content, usage: data.usage || null, requestId: data.id || null };
+    const content = Array.isArray(data.candidates?.[0]?.content?.parts)
+      ? data.candidates[0].content.parts.map(part => part.text || "").join("\\n")
+      : "";
+    if (!content.trim()) throw new Error("Gemini no devolvió texto. Puede que la respuesta se haya bloqueado o que no haya candidatos.");
+    return { provider: "gemini", model, content, usage: data.usageMetadata || null, requestId: response.headers.get("x-request-id") || null };
   } catch (error) {
     if (error.name === "AbortError") throw new Error("Gemini tardó demasiado en responder.");
     throw error;
