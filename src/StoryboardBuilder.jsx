@@ -345,7 +345,7 @@ export default function StoryboardBuilder() {
       const start = cursor;
       const length = Math.max(1, Number(scene.seconds) || 1);
       cursor += length;
-      const lines = String(scene.dialogue || "").split(/\\n+/)
+      const lines = String(scene.dialogue || "").split(/\n+/)
         .flatMap(part => part.match(/[^.!?]+[.!?]?/g) || [])
         .map(line => line.trim()).filter(Boolean);
       if (!lines.length) return;
@@ -662,7 +662,8 @@ export default function StoryboardBuilder() {
           </label>
           <small>La voz se genera con Piper instalado en tu PC. La narración se ajusta a la duración del montaje; el sonido original de los clips baja de volumen para que se entienda mejor.</small>
         </div>
-        <label className="storyboard-subtitle-toggle"><input type="checkbox" checked={includeSubtitles} onChange={event => setIncludeSubtitles(event.target.checked)} /> Incluir subtítulos sincronizados dentro del MP4 (activado por defecto)</label>\n        <div className="storyboard-comfy-actions">
+        <label className="storyboard-subtitle-toggle"><input type="checkbox" checked={includeSubtitles} onChange={event => setIncludeSubtitles(event.target.checked)} /> Incluir subtítulos sincronizados dentro del MP4 (activado por defecto)</label>
+        <div className="storyboard-comfy-actions">
           <button type="button" onClick={generateStoryboardClips} disabled={comfyBusy || !comfyWorkflowText.trim()}>{comfyBusy ? "Generando escenas..." : "✦ Generar clips de todas las escenas"}</button>
           <button type="button" className="storyboard-secondary" onClick={assembleStoryboardClips} disabled={comfyBusy || assemblingClips || !generatedClips.some(output => output.kind === "videos")}>{assemblingClips ? "Uniendo clips..." : "⇩ Unir clips y descargar MP4"}</button>
         </div>
