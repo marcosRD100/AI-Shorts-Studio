@@ -25,3 +25,6 @@ The lead agent must reconcile findings and own the final result. If subagents ar
 
 ## Validation
 Run `npm test` and `npm run build` after code changes. For video jobs, render a short preview, inspect it, and validate final media with FFprobe/FFmpeg when available. Report any checks that could not be run.
+
+## DaVinci Resolve
+When Resolve is installed, use it as an optional final editorial/color/audio/VFX stage. Follow `docs/DAVINCI_RESOLVE_WORKFLOW.md`. First prepare a non-destructive handoff package; only automate Resolve through its local scripting API after detecting the installed version and verifying the connection. Never change an open project or start a render without explicit user approval. Default to the free edition and 1080p30 social delivery. Use proxies and sequential rendering on low-memory systems.

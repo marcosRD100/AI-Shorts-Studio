@@ -73,3 +73,7 @@ For React/code-driven animation, explainers, promos, kinetic typography and data
 When the task is substantial, use focused subagents if the runtime supports them: trend research, script/storyboard, visual motion direction, and video QC. Give each a narrow brief and require evidence or concrete deliverables. The producer remains accountable for synthesis and correctness. If subagents are unavailable, perform the same stages sequentially. Do not claim subagents ran unless they actually ran.
 
 Use Claude Code's root `CLAUDE.md` for Claude-specific persistent guidance; keep `AGENTS.md` as the cross-agent instructions. MCP servers and hooks are optional and must be reviewed/tested before being described as connected or active. Hooks may run local validation only; never silently publish, spend money, upload or transmit user media.
+
+ 
+## DaVinci Resolve finishing integration
+Use `docs/DAVINCI_RESOLVE_WORKFLOW.md` for the handoff contract. Resolve is the optional professional finishing stage for editing, color, Fusion and Fairlight—not a text-to-video model. Prepare organized media, clean audio stems, captions, manifests and a reference master. Prefer the free edition and avoid Studio-only features by default. Resolve automation is opt-in, local-only, and must be tested against the installed version; never claim an import, timeline, script connection or render succeeded without actually verifying it. On 8 GB RAM, use proxies/short drafts and avoid concurrent heavy renders.

@@ -261,3 +261,7 @@ Use a live preview when the chosen renderer supports it (for example, Remotion's
 
 ### Capability boundary
 Remotion/Three.js/CSS/Manim render code-authored visuals; they are not by themselves generative video models. Runway/Kling/Veo or another connected generative model is needed for AI-generated moving footage. Voice generation requires a real local or connected TTS engine. The agent must state which path produced each asset and never imply that code rendering generated photorealistic footage.
+
+ 
+## DaVinci Resolve finishing integration
+Use `docs/DAVINCI_RESOLVE_WORKFLOW.md` for the handoff contract. Resolve is the optional professional finishing stage for editing, color, Fusion and Fairlight—not a text-to-video model. Prepare organized media, clean audio stems, captions, manifests and a reference master. Prefer the free edition and avoid Studio-only features by default. Resolve automation is opt-in, local-only, and must be tested against the installed version; never claim an import, timeline, script connection or render succeeded without actually verifying it. On 8 GB RAM, use proxies/short drafts and avoid concurrent heavy renders.
