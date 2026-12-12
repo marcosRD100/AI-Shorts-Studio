@@ -1,10 +1,25 @@
-export function getWalkPose(timeSeconds) {
+export function getWalkPose(timeSeconds, cadence = 1) {
   const time = Math.max(0, Number(timeSeconds) || 0);
-  const phase = time * 7;
+  const rate = Math.max(0.5, Math.min(1.8, Number(cadence) || 1));
+  const phase = time * 6.4 * rate;
+  const left = Math.sin(phase);
+  const right = Math.sin(phase + Math.PI);
+  const bounce = Math.max(0, Math.sin(phase * 2));
   return {
-    stride: Math.sin(phase),
-    bob: Math.abs(Math.sin(phase * 2)) * 0.035,
-    headNod: Math.sin(phase * 2) * 0.018
+    stride: left,
+    leftStride: left,
+    rightStride: right,
+    leftKnee: Math.max(0, -left) * 0.82,
+    rightKnee: Math.max(0, -right) * 0.82,
+    leftArm: right * 0.34,
+    rightArm: left * 0.34,
+    leftElbow: 0.12 + Math.max(0, left) * 0.2,
+    rightElbow: 0.12 + Math.max(0, right) * 0.2,
+    pelvisSway: Math.sin(phase) * 0.045,
+    torsoCounterLean: -Math.sin(phase) * 0.035,
+    bob: bounce * 0.025,
+    headNod: Math.sin(phase * 2) * 0.012,
+    shoulderRoll: Math.sin(phase) * 0.025
   };
 }
 

@@ -378,18 +378,22 @@ export default function CodeRenderStudio() {
             const rig = character.userData.rig;
             character.position.y = pose.bob;
             character.rotation.y = Math.sin(t * 0.45) * 0.08;
-            rig.torso.rotation.z = Math.sin(t * 3.5) * 0.025;
+            rig.torso.rotation.z = pose.torsoCounterLean;
+            rig.torso.rotation.x = Math.sin(t * 6.4) * 0.012;
             rig.headPivot.rotation.x = pose.headNod;
-            rig.legs.forEach((leg, index) => {
-              const stride = pose.stride * (index === 0 ? 1 : -1);
-              leg.hip.rotation.x = stride * 0.52;
-              leg.knee.rotation.x = Math.max(0, stride) * 0.72;
-            });
-            rig.arms.forEach((arm, index) => {
-              const swing = pose.stride * (index === 0 ? -1 : 1);
-              arm.shoulder.rotation.x = swing * 0.38;
-              arm.elbow.rotation.x = 0.12 + Math.max(0, -swing) * 0.22;
-            });
+            rig.headPivot.rotation.z = -pose.pelvisSway * 0.18;
+            rig.legs[0].hip.rotation.x = pose.leftStride * 0.46;
+            rig.legs[1].hip.rotation.x = pose.rightStride * 0.46;
+            rig.legs[0].hip.rotation.z = pose.pelvisSway;
+            rig.legs[1].hip.rotation.z = pose.pelvisSway;
+            rig.legs[0].knee.rotation.x = pose.leftKnee;
+            rig.legs[1].knee.rotation.x = pose.rightKnee;
+            rig.arms[0].shoulder.rotation.x = pose.leftArm;
+            rig.arms[1].shoulder.rotation.x = pose.rightArm;
+            rig.arms[0].shoulder.rotation.z = -pose.shoulderRoll;
+            rig.arms[1].shoulder.rotation.z = pose.shoulderRoll;
+            rig.arms[0].elbow.rotation.x = pose.leftElbow;
+            rig.arms[1].elbow.rotation.x = pose.rightElbow;
             const desiredCameraX = Math.sin(t * 0.22) * 0.8;
             camera.position.x += (desiredCameraX - camera.position.x) * cameraEase;
             const desiredCameraZ = 10.5 - Math.min(t * 0.12, 1.5);
