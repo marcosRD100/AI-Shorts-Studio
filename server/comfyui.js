@@ -99,6 +99,32 @@ export function validateComfyVideoOutputs(outputs) {
 }
 
 
+export function validateSourceClipMetadata(metadata) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+    return { ok: false, error: "No se pudieron leer los metadatos del clip." };
+  }
+  const streams = Array.isArray(metadata.streams) ? metadata.streams : [];
+  const video = streams.find(stream => stream?.codec_type === "video");
+  const duration = Number(metadata.format?.duration);
+  if (!video || typeof video.codec_name !== "string" || !video.codec_name ||
+      !Number.isInteger(Number(video.width)) || Number(video.width) <= 0 ||
+      !Number.isInteger(Number(video.height)) || Number(video.height) <= 0) {
+    return { ok: false, error: "El archivo seleccionado no contiene una pista de video válida." };
+  }
+  if (!Number.isFinite(duration) || duration <= 0 || duration > 600) {
+    return { ok: false, error: "Duración de clip no válida." };
+  }
+  return {
+    ok: true,
+    duration,
+    hasAudio: streams.some(stream => stream?.codec_type === "audio"),
+    width: Number(video.width),
+    height: Number(video.height),
+    codec: video.codec_name
+  };
+}
+
+
 export function validateClipDurations(durations, maxTotalSeconds = 600) {
   if (!Array.isArray(durations) || durations.length < 1 || durations.length > 30 ||
       !Number.isFinite(maxTotalSeconds) || maxTotalSeconds <= 0 || maxTotalSeconds > 3600) {
