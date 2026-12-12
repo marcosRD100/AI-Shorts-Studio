@@ -38,13 +38,13 @@ The server includes an optional direct Anthropic Messages API adapter and a two-
 ## Google Gemini (free tier)
 1. Open Google AI Studio and create a Gemini API key: https://aistudio.google.com/apikey
 2. Copy `.env.example` to a local `.env` file (never commit `.env`).
-3. Set `GEMINI_API_KEY` in that local file. Keep `GEMINI_MODEL=gemini-2.5-flash-lite` to start with a model listed on Google's free tier.
+3. Set `GEMINI_API_KEY` in that local file. Keep `GEMINI_MODEL=gemini-3.5-flash-lite` to start with a model listed on Google's free tier.
 4. Do not add a payment method or enable billing. Free-tier access has model and rate limits; if the quota is exhausted, wait or stop rather than upgrading.
 5. Start the local server and check `GET /api/models/gemini/status`.
 
 Endpoints:
 - `POST /api/models/gemini`: send `{"messages":[{"role":"user","content":"..."}]}` for a Gemini text task.
 - `POST /api/models/gemini/collaborate`: send `{"task":"..." }`. Gemini drafts a proposal and the separately configured OmniRoute/OpenRouter model reviews it. Both keys stay on the server. This does not modify files automatically.
-- Gemini uses Google's Interactions API. The key is sent from the server only and must never be exposed in frontend code.
+- Gemini uses Google's native generateContent API. The key is sent from the server only and must never be exposed in frontend code.
 
 Important: this makes Gemini available to the local app. It does not connect this ChatGPT conversation directly to Gemini or give Gemini permission to change the GitHub repository. ChatGPT can continue reviewing and editing the repository through the GitHub connection. Free-tier availability and quotas are controlled by Google and can change.
