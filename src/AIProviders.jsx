@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./ai-providers.css";
 import { localApiFetch } from "./runtime.js";
 
@@ -218,6 +218,38 @@ export default function AIProviders() {
       setJobMessage(data.error || (data.status === "completed" ? "Generación terminada. Abre o guarda el resultado." : "El trabajo sigue en proceso. Vuelve a comprobar en un momento."));
     } catch (error) { setJobMessage(error.message || "No se pudo consultar ComfyUI."); }
   }
+
+  useEffect(() => {
+    if (!job?.promptId || job.status !== "running") return undefined;
+    let cancelled = false;
+    let timer;
+    const poll = async () => {
+      try {
+        const response = await localApiFetch("/api/providers/comfyui/jobs/" + encodeURIComponent(job.promptId));
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "No se pudo consultar el trabajo.");
+        if (cancelled) return;
+        setJob(data);
+        if (data.status === "completed") {
+          setJobMessage("Generación terminada. Abre o guarda el resultado.");
+        } else if (data.status === "failed") {
+          setJobMessage(data.error || "ComfyUI no pudo completar la generación.");
+        } else {
+          setJobMessage("ComfyUI está generando. La comprobación se repetirá automáticamente.");
+          timer = setTimeout(poll, 5000);
+        }
+      } catch (error) {
+        if (cancelled) return;
+        setJobMessage((error.message || "No se pudo consultar ComfyUI.") + " Reintentando automáticamente...");
+        timer = setTimeout(poll, 8000);
+      }
+    };
+    timer = setTimeout(poll, 2500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [job?.promptId, job?.status]);
   return (
     <section className="ai-hub panel" id="ai-hub">
       <div className="ai-hub-heading">
@@ -284,8 +316,8 @@ export default function AIProviders() {
         <textarea rows="5" value={workflowText} onChange={event => setWorkflowText(event.target.value)} placeholder="Pega aquí el JSON exportado desde ComfyUI: Workflow → Export (API)." spellCheck="false" />
         <div className="comfyui-actions">
           <button type="button" onClick={submitComfyJob} disabled={submitting || !workflowText.trim() || !generationPrompt.trim()}>{submitting ? "Enviando..." : "Generar con ComfyUI"}</button>
-          <button type="button" className="comfyui-refresh" onClick={refreshComfyJob} disabled={!job?.promptId}>Comprobar resultado</button>
-          {job?.promptId && <small>ID: {job.promptId}</small>}
+          <button type="button" className="comfyui-refresh" onClick={refreshComfyJob} disabled={!job?.promptId || job.status === "completed" || job.status === "failed"}>Comprobar ahora</button>
+          {job?.promptId && <small>ID: {job.promptId} · Estado: {job.status === "running" ? "Generando" : job.status === "completed" ? "Completado" : job.status === "failed" ? "Fallido" : "En espera"}</small> }
         </div>
         {jobMessage && <p className="comfyui-message" role="status">{jobMessage}</p>}
         {job?.outputs?.length > 0 && <div className="comfyui-outputs">
