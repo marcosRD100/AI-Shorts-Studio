@@ -46,6 +46,17 @@ export function prepareComfyWorkflow(workflow, prompt, options = {}) {
   return { ok: true, workflow: prepared, replacements: replaced, parameterReplacements, parameters };
 }
 
+export function getComfyJobState(entry) {
+  const status = entry?.status && typeof entry.status === "object" ? entry.status : {};
+  const failed = String(status.status_str || "").toLowerCase() === "error" ||
+    (Array.isArray(status.messages) && status.messages.some(message =>
+      Array.isArray(message) && String(message[0] || "").toLowerCase() === "execution_error"
+    ));
+  if (failed) return { status: "failed", error: "ComfyUI informó un error al ejecutar el workflow. Revisa la consola de ComfyUI." };
+  if (status.completed === true) return { status: "completed", error: null };
+  return { status: "running", error: null };
+}
+
 export function flattenComfyOutputs(historyEntry, baseUrl = "http://127.0.0.1:8188") {
   const outputs = [];
   const nodes = historyEntry?.outputs && typeof historyEntry.outputs === "object" ? historyEntry.outputs : {};
