@@ -123,3 +123,15 @@ test("selecciona dimensiones Full HD para vertical, horizontal y cuadrado", () =
   assert.deepEqual(getOutputDimensions("16:9"), { width: 1920, height: 1080, label: "Full HD horizontal" });
   assert.deepEqual(getOutputDimensions("1:1"), { width: 1080, height: 1080, label: "Full HD cuadrado" });
 });
+
+test("supports a full 30-scene storyboard through final assembly", () => {
+  const clips = Array.from({ length: 30 }, (_, index) => ({
+    kind: "videos", filename: "clip-" + index + ".mp4", subfolder: "", type: "output"
+  }));
+  assert.equal(validateComfyVideoOutputs(clips).ok, true);
+  assert.equal(validateComfyVideoOutputs([...clips, { ...clips[0], filename: "clip-31.mp4" }]).ok, false);
+  const filter = buildConcatFilter(Array(30).fill(false), Array(30).fill(1), 1080, 1920);
+  assert.match(filter, /concat=n=30:v=1:a=1/);
+  assert.match(buildVoiceoverMixFilter(30, 30), /\[30:a:0\]/);
+  assert.throws(() => buildVoiceoverMixFilter(31, 30), /narración/);
+});

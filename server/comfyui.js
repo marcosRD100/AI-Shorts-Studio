@@ -67,8 +67,8 @@ export function flattenComfyOutputs(historyEntry, baseUrl = "http://127.0.0.1:81
 
 
 export function validateComfyVideoOutputs(outputs) {
-  if (!Array.isArray(outputs) || outputs.length < 1 || outputs.length > 20) {
-    return { ok: false, error: "Selecciona entre 1 y 20 clips de video." };
+  if (!Array.isArray(outputs) || outputs.length < 1 || outputs.length > 30) {
+    return { ok: false, error: "Selecciona entre 1 y 30 clips de video." };
   }
   const safe = [];
   for (const item of outputs) {
@@ -88,7 +88,7 @@ export function validateComfyVideoOutputs(outputs) {
 
 export function buildConcatFilter(audioTracks, durations, width, height) {
   if (!Array.isArray(audioTracks) || !Array.isArray(durations) || audioTracks.length < 1 ||
-      audioTracks.length !== durations.length || audioTracks.length > 20 ||
+      audioTracks.length !== durations.length || audioTracks.length > 30 ||
       ![1080, 1920].includes(width) || ![1080, 1920].includes(height)) {
     throw new Error("Parámetros de montaje no válidos.");
   }
@@ -114,7 +114,7 @@ export function buildConcatFilter(audioTracks, durations, width, height) {
 export function buildVoiceoverMixFilter(inputIndex, duration) {
   const index = Number(inputIndex);
   const seconds = Number(duration);
-  if (!Number.isInteger(index) || index < 1 || index > 20 || !Number.isFinite(seconds) || seconds <= 0 || seconds > 600) {
+  if (!Number.isInteger(index) || index < 1 || index > 30 || !Number.isFinite(seconds) || seconds <= 0 || seconds > 600) {
     throw new Error("Parámetros de narración no válidos.");
   }
   return `[outa]volume=0.28[clipaudio];[${index}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=duration=${seconds.toFixed(3)},asetpts=PTS-STARTPTS[voice];[clipaudio][voice]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[mixed]`;

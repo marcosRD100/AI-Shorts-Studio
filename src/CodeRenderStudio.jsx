@@ -105,9 +105,10 @@ function makeCity(scene) {
     scene.add(building);
     const windowMat = new THREE.MeshBasicMaterial({ color: i % 3 ? "#f2c879" : "#76d7e8" });
     for (let y = 1.3; y < height - 0.5; y += 1.8) {
-      for (let x = -width / 2 + 0.45; x < width / 2; x += 0.8) {
+      for (let zOffset = -depth / 2 + 0.45; zOffset < depth / 2 - 0.2; zOffset += 0.8) {
         const windowMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.42), windowMat);
-        windowMesh.position.set(building.position.x + x, y, building.position.z + depth / 2 + 0.012);
+        windowMesh.position.set(building.position.x - side * (width / 2 + 0.014), y, building.position.z + zOffset);
+        windowMesh.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
         windowMesh.castShadow = false;
         scene.add(windowMesh);
       }
