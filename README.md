@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-5. Abre la dirección local que Vite muestra en la terminal.
+5. Abre la dirección local que Vite muestra en la terminal.\n6. Para revisar si el equipo tiene los componentes de video necesarios, ejecuta `npm run doctor` en otra terminal.\n7. Con `npm run dev:full`, se inician la interfaz y el servidor local; el diagnóstico también queda disponible en `http://127.0.0.1:4174/api/diagnostics`.
 
 Para compilar una versión de producción:
 
