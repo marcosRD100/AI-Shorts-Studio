@@ -4,27 +4,26 @@ export function buildLtxScenePrompt({ project, topic, style, styleGuide, format,
   const scene = scenes[sceneIndex] || {};
   const previous = scenes[sceneIndex - 1];
   const next = scenes[sceneIndex + 1];
-  const words = (value, limit) => clean(value, 1200).split(/\s+/).filter(Boolean).slice(0, limit).join(" ");
+  const words = (value, limit) => clean(value, 1200).split(/\\s+/).filter(Boolean).slice(0, limit).join(" ");
   const characterNotes = characters.slice(0, 3).map((character, index) =>
     (index + 1) + ") " + words(character.name, 4) + ": " + words(character.appearance, 18)
   ).join("; ");
   const parts = [
-    "Duration: " + (Number(scene.seconds) || 8) + " seconds.",
-    words(scene.action || topic, 48),
-    characterNotes ? "Keep these exact character designs throughout: " + words(characterNotes, 38) + "." : "",
-    "Setting: " + words(scene.setting, 20) + ".",
-    "Visual style: " + words(style, 5) + "; " + words(styleGuide, 14) + ".",
-    "Camera: " + words(scene.camera, 12) + ".",
-    "Mood and lighting: " + words(mood, 8) + ".",
-    previous ? "Continue naturally from " + words(previous.title, 6) + ", preserving positions, clothing and props." : "Establish the location and initial character positions clearly.",
-    next ? "End in a pose that connects to " + words(next.title, 6) + "." : "Finish the action naturally with a clear final composition.",
-    scene.dialogue ? words(scene.speaker, 4) + " says: " + words(scene.dialogue, 24) + "." : "",
-    negativePrompt ? "Avoid: " + words(negativePrompt, 12) + "." : "",
-    "One continuous animated shot, coherent motion and stable details; " + words(format, 4) + ", " + words(language, 4) + "."
+    "Project: " + words(project, 8) + ". Story: " + words(topic, 18) + ".",
+    "Duration: " + (Number(scene.seconds) || 8) + " seconds. Scene " + (sceneIndex + 1) + " of " + scenes.length + ".",
+    "Action: " + words(scene.action || topic, 42),
+    "Setting: " + words(scene.setting, 18) + ".",
+    characterNotes ? "Character identity must stay consistent: " + words(characterNotes, 34) + "." : "",
+    "Visual style: " + words(style, 5) + "; " + words(styleGuide, 12) + ".",
+    "Camera: " + words(scene.camera, 10) + ". Mood and lighting: " + words(mood, 7) + ".",
+    previous ? "Continue after " + words(previous.title, 5) + "; preserve screen direction, positions, clothing and props." : "Establish the location and initial character positions clearly.",
+    next ? "End with a pose that connects to " + words(next.title, 5) + "." : "Complete the action with a clear final composition.",
+    scene.dialogue ? words(scene.speaker, 4) + " says: " + words(scene.dialogue, 18) + "." : "",
+    negativePrompt ? "Avoid: " + words(negativePrompt, 10) + "." : "",
+    "One continuous animated shot, visible motion throughout, stable anatomy and coherent physics; " + words(format, 4) + ", " + words(language, 4) + "."
   ].filter(Boolean);
-  return parts.join(" ").split(/\s+/).slice(0, 200).join(" ");
+  return parts.join(" ").split(/\\s+/).slice(0, 200).join(" ");
 }
-
 export function buildCinematicScenePrompt({ project, topic, style, styleGuide, format, language, mood, negativePrompt, characters = [], scenes = [], sceneIndex = 0 }) {
   const scene = scenes[sceneIndex] || {};
   const previous = scenes[sceneIndex - 1];
