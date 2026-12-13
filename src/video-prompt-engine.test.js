@@ -49,7 +49,7 @@ test("LTX prompt includes project context, lighting, negative constraints and ne
   assert.match(prompt, /Story: Una exploradora encuentra una ciudad/);
   assert.match(prompt, /Mood and lighting: Misterioso/);
   assert.match(prompt, /Avoid: rostros deformados/);
-  assert.match(prompt, /ending to connect to La puerta/);
+  assert.match(prompt, /Prepare a final pose that connects to La puerta/);
   assert.ok(prompt.split(/\s+/).length <= 200);
 });
 
