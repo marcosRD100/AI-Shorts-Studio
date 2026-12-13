@@ -58,7 +58,7 @@ export function getComfyJobState(entry) {
     const detail = executionError?.[1] && typeof executionError[1] === "object" ? executionError[1] : {};
     const parts = [];
     if (typeof detail.exception_message === "string" && detail.exception_message.trim()) {
-      parts.push(detail.exception_message.replace(/[\\r\\n\\t]+/g, " ").replace(/\\s{2,}/g, " ").slice(0, 420));
+      parts.push(detail.exception_message.replace(/[\u0000-\u001F]+/g, " ").replace(/\s{2,}/g, " ").slice(0, 420));
     }
     if (typeof detail.node_type === "string" && detail.node_type.trim()) parts.push("Nodo: " + detail.node_type.slice(0, 100));
     if (typeof detail.node_id === "string" || typeof detail.node_id === "number") parts.push("ID: " + String(detail.node_id).slice(0, 40));
