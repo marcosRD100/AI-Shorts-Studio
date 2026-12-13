@@ -69,3 +69,7 @@
 .comfyui-assemble-panel button{justify-self:start;border:0;border-radius:8px;padding:10px 14px;background:#7559d8;color:#fff;font-weight:700;cursor:pointer}
 .comfyui-assemble-panel button:disabled{opacity:.55;cursor:wait}
 @media(max-width:620px){.comfyui-assemble-panel button{width:100%}}
+
+.comfyui-subtitle-toggle{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--text,#eee);line-height:1.4}
+.comfyui-subtitle-toggle input{accent-color:#8b70ef;width:16px;height:16px;flex:0 0 auto}
+.comfyui-assemble-panel small{font-size:11px;line-height:1.45;color:var(--muted,#a1a1aa)}
