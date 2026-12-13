@@ -31,7 +31,7 @@ export function runPiperProcess(binary, args, text, timeoutMs = 90000) {
     };
     const timer = setTimeout(() => {
       child.kill();
-      finish(reject, new Error("Piper superó el límite de ${Math.ceil(timeoutMs / 1000)} segundos y se canceló."));
+      finish(reject, new Error(`Piper superó el límite de ${Math.ceil(timeoutMs / 1000)} segundos y se canceló.`));
     }, timeoutMs);
     child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2500); });
     child.on("error", error => finish(reject, new Error(error.code === "ENOENT"
