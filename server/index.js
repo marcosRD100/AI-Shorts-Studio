@@ -277,11 +277,22 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     const probe = file => new Promise((resolve, reject) => {
       const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels", "-of", "json", file], { windowsHide: true });
       let stdout = "";
+      let stdoutBytes = 0;
+      let outputTooLarge = false;
       let stderr = "";
-      child.stdout.on("data", chunk => { stdout += chunk.toString(); });
+      child.stdout.on("data", chunk => {
+        stdoutBytes += chunk.length;
+        if (stdoutBytes > 1024 * 1024) {
+          outputTooLarge = true;
+          child.kill();
+          return;
+        }
+        stdout += chunk.toString();
+      });
       child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2000); });
       child.on("error", error => reject(new Error(error.code === "ENOENT" ? "No se encontró ffprobe. Instala FFmpeg completo (incluye ffprobe) y agrégalo a PATH." : error.message)));
       child.on("close", code => {
+        if (outputTooLarge) return reject(new Error("FFprobe devolvió demasiados metadatos; se canceló el análisis del clip."));
         if (code !== 0) return reject(new Error(stderr || "No se pudo analizar un clip."));
         try {
           const metadata = JSON.parse(stdout);
