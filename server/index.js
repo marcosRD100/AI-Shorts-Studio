@@ -365,13 +365,37 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
     const finalProbe = await new Promise((resolve, reject) => {
       const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels", "-of", "json", output], { windowsHide: true });
       let stdout = "";
+      let stdoutBytes = 0;
+      let timedOut = false;
+      let outputTooLarge = false;
+      let settled = false;
       let stderr = "";
-      child.stdout.on("data", chunk => { stdout += chunk.toString(); });
+      const timer = setTimeout(() => {
+        timedOut = true;
+        child.kill();
+      }, 20000);
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        callback(value);
+      };
+      child.stdout.on("data", chunk => {
+        stdoutBytes += chunk.length;
+        if (stdoutBytes > 1024 * 1024) {
+          outputTooLarge = true;
+          child.kill();
+          return;
+        }
+        stdout += chunk.toString();
+      });
       child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2000); });
-      child.on("error", error => reject(new Error(error.code === "ENOENT" ? "No se encontró ffprobe para verificar el MP4 final." : error.message)));
+      child.on("error", error => finish(reject, new Error(error.code === "ENOENT" ? "No se encontró ffprobe para verificar el MP4 final." : error.message)));
       child.on("close", code => {
-        if (code !== 0) return reject(new Error(stderr || "No se pudo verificar el MP4 final."));
-        try { resolve(JSON.parse(stdout)); } catch { reject(new Error("ffprobe devolvió metadatos no válidos.")); }
+        if (timedOut) return finish(reject, new Error("FFprobe tardó demasiado en verificar el MP4 final; se canceló después de 20 segundos."));
+        if (outputTooLarge) return finish(reject, new Error("FFprobe devolvió demasiados metadatos al verificar el MP4 final."));
+        if (code !== 0) return finish(reject, new Error(stderr || "No se pudo verificar el MP4 final."));
+        try { finish(resolve, JSON.parse(stdout)); } catch { finish(reject, new Error("ffprobe devolvió metadatos no válidos.")); }
       });
     });
     const quality = validateFinalVideo(finalProbe, width, height);
