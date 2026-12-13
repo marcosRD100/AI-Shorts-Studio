@@ -279,7 +279,19 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
       let stdout = "";
       let stdoutBytes = 0;
       let outputTooLarge = false;
+      let timedOut = false;
+      let settled = false;
       let stderr = "";
+      const timer = setTimeout(() => {
+        timedOut = true;
+        child.kill();
+      }, 20000);
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        callback(value);
+      };
       child.stdout.on("data", chunk => {
         stdoutBytes += chunk.length;
         if (stdoutBytes > 1024 * 1024) {
@@ -290,16 +302,17 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
         stdout += chunk.toString();
       });
       child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2000); });
-      child.on("error", error => reject(new Error(error.code === "ENOENT" ? "No se encontró ffprobe. Instala FFmpeg completo (incluye ffprobe) y agrégalo a PATH." : error.message)));
+      child.on("error", error => finish(reject, new Error(error.code === "ENOENT" ? "No se encontró ffprobe. Instala FFmpeg completo (incluye ffprobe) y agrégalo a PATH." : error.message)));
       child.on("close", code => {
-        if (outputTooLarge) return reject(new Error("FFprobe devolvió demasiados metadatos; se canceló el análisis del clip."));
-        if (code !== 0) return reject(new Error(stderr || "No se pudo analizar un clip."));
+        if (timedOut) return finish(reject, new Error("FFprobe tardó demasiado en analizar el clip; se canceló después de 20 segundos."));
+        if (outputTooLarge) return finish(reject, new Error("FFprobe devolvió demasiados metadatos; se canceló el análisis del clip."));
+        if (code !== 0) return finish(reject, new Error(stderr || "No se pudo analizar un clip."));
         try {
           const metadata = JSON.parse(stdout);
           const checked = validateSourceClipMetadata(metadata);
           if (!checked.ok) throw new Error(checked.error);
-          resolve({ duration: checked.duration, hasAudio: checked.hasAudio });
-        } catch (error) { reject(error); }
+          finish(resolve, { duration: checked.duration, hasAudio: checked.hasAudio });
+        } catch (error) { finish(reject, error); }
       });
     });
     const metadata = [];
