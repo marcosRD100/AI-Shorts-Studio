@@ -1,24 +1,25 @@
 const clean = (value, max = 1200) => String(value ?? "").replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, max);
 
 export function buildLtxScenePrompt({ project, topic, style, styleGuide, format, language, mood, negativePrompt, characters = [], scenes = [], sceneIndex = 0 }) {
-  const scene = scenes[sceneIndex] || {};
-  const previous = scenes[sceneIndex - 1];
-  const next = scenes[sceneIndex + 1];
+  const safeIndex = Number.isInteger(sceneIndex) ? Math.min(Math.max(sceneIndex, 0), Math.max(0, scenes.length - 1)) : 0;
+  const scene = scenes[safeIndex] || {};
+  const previous = scenes[safeIndex - 1];
+  const next = scenes[safeIndex + 1];
   const words = (value, limit) => clean(value, 1200).split(/\\s+/).filter(Boolean).slice(0, limit).join(" ");
   const characterNotes = characters.slice(0, 3).map((character, index) =>
     (index + 1) + ") " + words(character.name, 4) + ": " + words(character.appearance, 18)
   ).join("; ");
   const parts = [
     "Project: " + words(project, 8) + ". Story: " + words(topic, 18) + ".",
-    "Duration: " + (Number(scene.seconds) || 8) + " seconds. Scene " + (sceneIndex + 1) + " of " + scenes.length + ".",
+    "Duration: " + (Number(scene.seconds) || 8) + " seconds. Scene " + (safeIndex + 1) + " of " + scenes.length + ".",
     "Action: " + words(scene.action || topic, 42),
     "Setting: " + words(scene.setting, 18) + ".",
-    characterNotes ? "Character identity must stay consistent: " + words(characterNotes, 34) + "." : "",
+    characterNotes ? "Keep character identity and appearance unchanged: " + words(characterNotes, 34) + "." : "",
     "Visual style: " + words(style, 5) + "; " + words(styleGuide, 12) + ".",
     "Camera: " + words(scene.camera, 10) + ". Mood and lighting: " + words(mood, 7) + ".",
-    previous ? "Continue after " + words(previous.title, 5) + "; preserve screen direction, positions, clothing and props." : "Establish the location and initial character positions clearly.",
-    next ? "End with a pose that connects to " + words(next.title, 5) + "." : "Complete the action with a clear final composition.",
-    scene.dialogue ? words(scene.speaker, 4) + " says: " + words(scene.dialogue, 18) + "." : "",
+    previous ? "Continue after " + words(previous.title, 5) + ": " + words(previous.action, 12) + "; preserve screen direction, positions, clothing and props." : "Establish the location and initial character positions clearly.",
+    next ? "Prepare the ending to connect to " + words(next.title, 5) + " at " + words(next.setting, 8) + "." : "Complete the action with a clear final composition.",
+    scene.dialogue ? "Dialogue, preserve exactly for later dubbing: " + words(scene.speaker, 4) + ": " + words(scene.dialogue, 18) + "." : "",
     negativePrompt ? "Avoid: " + words(negativePrompt, 10) + "." : "",
     "One continuous animated shot, visible motion throughout, stable anatomy and coherent physics; " + words(format, 4) + ", " + words(language, 4) + "."
   ].filter(Boolean);
