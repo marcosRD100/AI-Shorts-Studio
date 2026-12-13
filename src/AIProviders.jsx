@@ -148,6 +148,8 @@ export default function AIProviders() {
   const [voiceStatus, setVoiceStatus] = useState(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState("");
+  const [assembling, setAssembling] = useState(false);
+  const [assemblyMessage, setAssemblyMessage] = useState("");
   async function checkLocalEngines() {
     setChecking(true);
     try {
@@ -209,6 +211,46 @@ export default function AIProviders() {
     } catch (error) { setJobMessage(error.message || "No se pudo conectar con ComfyUI."); }
     finally { setSubmitting(false); }
   }
+  async function assembleComfyVideos() {
+    const videos = (job?.outputs || []).filter(output => output.kind === "videos");
+    if (!videos.length) { setAssemblyMessage("No hay clips de video para montar."); return; }
+    setAssembling(true);
+    setAssemblyMessage("Preparando el MP4 y comprobando su calidad...");
+    try {
+      const response = await localApiFetch("/api/providers/comfyui/assemble", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          outputs: videos.map(({ filename, subfolder, type, kind }) => ({ filename, subfolder, type, kind })),
+          format: generationFormat,
+          voiceoverText: voiceText.trim(),
+          voiceoverLanguage: voiceLanguage
+        })
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "No se pudo montar el MP4.");
+      }
+      const blob = await response.blob();
+      if (!blob.size || !blob.type.includes("video")) throw new Error("El servidor no devolvió un archivo de video válido.");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "ai-shorts-studio-final.mp4";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      const duration = response.headers.get("X-AI-Shorts-Duration");
+      const voice = response.headers.get("X-AI-Shorts-Voiceover");
+      setAssemblyMessage("MP4 verificado y descargado" + (duration ? " · " + duration + " s" : "") + (voice && voice !== "none" ? " · narración " + voice : "") + ". Calidad comprobada por el servidor.");
+    } catch (error) {
+      setAssemblyMessage(error.message || "No se pudo montar el MP4.");
+    } finally {
+      setAssembling(false);
+    }
+  }
+
   async function refreshComfyJob() {
     if (!job?.promptId) return;
     setJobMessage("Consultando el trabajo...");
@@ -309,7 +351,7 @@ export default function AIProviders() {
         <textarea rows="3" maxLength={1500} value={voiceText} onChange={event => setVoiceText(event.target.value)} placeholder="Escribe aquí la narración o el diálogo del personaje..." />
         <div className="piper-actions"><span>{voiceText.length}/1500</span><button type="button" onClick={createVoice} disabled={voiceBusy || !voiceText.trim()}>{voiceBusy ? "Generando..." : "Generar y descargar WAV"}</button></div>
         {voiceMessage && <p className="comfyui-message" role="status">{voiceMessage}</p>}
-        <details className="comfyui-help"><summary>Configurar Piper en Windows</summary><ol><li>Instala Piper desde su repositorio oficial y descarga un modelo ONNX en español y otro en inglés (cada uno con su configuración si la distribución la incluye).</li><li>Configura PIPER_BIN, PIPER_MODEL_ES_PATH y PIPER_MODEL_EN_PATH en el entorno donde arrancas el servidor.</li><li>Reinicia AI Shorts Studio y pulsa «Comprobar Piper» para ver qué idiomas están listos.</li></ol><p>Cada idioma utiliza su propio modelo. Esta función descarga un WAV independiente; todavía no mezcla automáticamente la narración en el MP4 final.</p><a href="https://github.com/rhasspy/piper" target="_blank" rel="noreferrer">Documentación oficial de Piper</a></details>
+        <details className="comfyui-help"><summary>Configurar Piper en Windows</summary><ol><li>Instala Piper desde su repositorio oficial y descarga un modelo ONNX en español y otro en inglés (cada uno con su configuración si la distribución la incluye).</li><li>Configura PIPER_BIN, PIPER_MODEL_ES_PATH y PIPER_MODEL_EN_PATH en el entorno donde arrancas el servidor.</li><li>Reinicia AI Shorts Studio y pulsa «Comprobar Piper» para ver qué idiomas están listos.</li></ol><p>Cada idioma utiliza su propio modelo. Puedes descargar un WAV independiente o escribir la narración y usarla al montar el MP4 final desde los clips de ComfyUI.</p><a href="https://github.com/rhasspy/piper" target="_blank" rel="noreferrer">Documentación oficial de Piper</a></details>
       </div>
       <div className="comfyui-generator">
         <div className="comfyui-generator-heading">
@@ -349,6 +391,12 @@ export default function AIProviders() {
             {output.kind === "videos" || output.kind === "gifs" ? <video controls preload="metadata" src={output.url} /> : output.kind === "images" ? <img loading="lazy" src={output.url} alt={"Resultado " + output.filename} /> : <audio controls preload="metadata" src={output.url} />}
             <a href={output.url} target="_blank" rel="noreferrer">Abrir o guardar · {output.filename}</a>
           </div>)}
+        </div>}
+        {job?.status === "completed" && job.outputs?.some(output => output.kind === "videos") && <div className="comfyui-assemble-panel">
+          <strong>Montar video final MP4</strong>
+          <p>Une los clips de ComfyUI, normaliza el formato y comprueba resolución, H.264, 30 FPS y audio. Si escribes una narración arriba, también la mezcla en el MP4.</p>
+          <button type="button" onClick={assembleComfyVideos} disabled={assembling}>{assembling ? "Montando y verificando..." : "Montar y descargar MP4"}</button>
+          {assemblyMessage && <p className="comfyui-message" role="status">{assemblyMessage}</p>}
         </div>}
         <details className="comfyui-help"><summary>¿Cómo preparo el workflow?</summary>
           <ol>
