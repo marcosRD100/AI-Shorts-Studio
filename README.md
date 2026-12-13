@@ -367,5 +367,5 @@ Verificación automática: GitHub Actions completó correctamente las pruebas y 
 ## Verificación y publicación
 
 - La última ejecución CI completó las pruebas y la compilación correctamente.
-- El flujo de GitHub Pages pudo compilar y subir el artefacto; la publicación se omitió porque GitHub Pages aún no está habilitado en los ajustes del repositorio.
-- Para publicar la interfaz: abre Settings → Pages y selecciona GitHub Actions como fuente. La página publicada será solo el frontend estático; el backend de IA, ComfyUI y FFmpeg seguirán necesitando un servidor aparte.
+- El flujo de GitHub Pages completó correctamente el despliegue del commit `65590b06`. Si la página no aparece al abrirla, revisa Settings → Pages y la URL de publicación que muestra GitHub.
+- GitHub Pages publica solo el frontend estático; el backend de IA, ComfyUI y FFmpeg siguen necesitando un servidor aparte. La publicación web, por sí sola, no habilita la generación de videos.
