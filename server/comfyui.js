@@ -229,7 +229,8 @@ export function getOutputDimensions(format) {
 
 
 export function alignSubtitlesToClipDurations(subtitles, clipDurations) {
-  if (!Array.isArray(subtitles) || !Array.isArray(clipDurations) || clipDurations.length > 30) {
+  if (!Array.isArray(subtitles) || subtitles.length > 500 ||
+      !Array.isArray(clipDurations) || clipDurations.length < 1 || clipDurations.length > 30) {
     throw new Error("No se pudieron alinear los subtítulos con las escenas.");
   }
   const durations = clipDurations.map(Number);
@@ -246,17 +247,17 @@ export function alignSubtitlesToClipDurations(subtitles, clipDurations) {
     const index = Number(item?.sceneIndex);
     const startRatio = Number(item?.startRatio);
     const endRatio = Number(item?.endRatio);
+    const text = typeof item?.text === "string" ? item.text.trim().slice(0, 500) : "";
     if (!Number.isInteger(index) || index < 0 || index >= durations.length ||
         !Number.isFinite(startRatio) || !Number.isFinite(endRatio) ||
-        startRatio < 0 || endRatio > 1 || endRatio <= startRatio) return null;
+        startRatio < 0 || endRatio > 1 || endRatio <= startRatio || !text) return null;
     return {
       start: offsets[index] + durations[index] * startRatio,
       end: offsets[index] + durations[index] * endRatio,
-      text: item.text
+      text
     };
-  }).filter(Boolean);
+  }).filter(Boolean).sort((a, b) => a.start - b.start || a.end - b.end);
 }
-
 export function buildSrtContent(subtitles, duration) {
   if (!Array.isArray(subtitles) || subtitles.length > 500) throw new Error("La lista de subtítulos no es válida.");
   const total = Number(duration);
