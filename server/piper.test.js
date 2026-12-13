@@ -31,7 +31,7 @@ test("Piper process runner completes and sends text without a shell", async () =
 });
 test("Piper process runner stops a process that exceeds its timeout", async () => {
   await assert.rejects(
-    runPiperProcess(execPath, ["-e", "setInterval(() => {}, 1000);"], "texto", 50),
+    runPiperProcess(execPath, ["-e", "setInterval(() => {}, 1000);"], "texto", 100),
     /superó el límite de 1 segundos/
   );
 });
