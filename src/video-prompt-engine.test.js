@@ -49,8 +49,8 @@ test("LTX prompt includes project context, lighting, negative constraints and ne
   assert.match(prompt, /Story: Una exploradora encuentra una ciudad/);
   assert.match(prompt, /Mood and lighting: Misterioso/);
   assert.match(prompt, /Avoid: rostros deformados/);
-  assert.match(prompt, /pose that connects to La puerta/);
-  assert.ok(prompt.split(/\\s+/).length <= 200);
+  assert.match(prompt, /ending to connect to La puerta/);
+  assert.ok(prompt.split(/\s+/).length <= 200);
 });
 
 test("LTX prompt uses neighboring scene action and setting to improve continuity", async () => {
@@ -58,7 +58,7 @@ test("LTX prompt uses neighboring scene action and setting to improve continuity
   const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 1 });
   assert.match(prompt, /Continue after Llegada/);
   assert.match(prompt, /Luna camina hacia la puerta/);
-  assert.match(prompt, /connect to La puerta/);
+  assert.match(prompt, /Complete the action with a clear final composition/);
   assert.match(prompt, /Frente a la puerta antigua/);
   assert.match(prompt, /Dialogue, preserve exactly for later dubbing/);
 });
