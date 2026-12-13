@@ -62,3 +62,10 @@
 .recommended-primary{border-color:rgba(117,89,216,.7);background:rgba(117,89,216,.09)}
 .recommended-stack-warning{margin:13px 0 0;padding-top:12px;border-top:1px solid var(--border,#34394a);font-size:11px;line-height:1.55;color:var(--muted,#a1a1aa)}
 @media(max-width:620px){.recommended-stack{padding:14px}.recommended-stack-heading{display:block}.recommended-stack-heading>span{display:block;margin-top:7px}.recommended-stack-grid{grid-template-columns:1fr}}
+
+.comfyui-assemble-panel{display:grid;gap:9px;padding:14px;border:1px solid rgba(117,89,216,.55);border-radius:11px;background:rgba(117,89,216,.08)}
+.comfyui-assemble-panel strong{font-size:14px}
+.comfyui-assemble-panel p{margin:0;color:var(--muted,#a1a1aa);font-size:12px;line-height:1.5}
+.comfyui-assemble-panel button{justify-self:start;border:0;border-radius:8px;padding:10px 14px;background:#7559d8;color:#fff;font-weight:700;cursor:pointer}
+.comfyui-assemble-panel button:disabled{opacity:.55;cursor:wait}
+@media(max-width:620px){.comfyui-assemble-panel button{width:100%}}
