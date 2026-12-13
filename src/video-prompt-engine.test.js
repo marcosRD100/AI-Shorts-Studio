@@ -53,7 +53,14 @@ test("LTX prompt includes project context, lighting, negative constraints and ne
   assert.ok(prompt.split(/\s+/).length <= 200);
 });
 
-test("LTX prompt includes scene title and requested transition", async () => {\n  const { buildLtxScenePrompt } = await import("./video-prompt-engine.js");\n  const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 0 });\n  assert.match(prompt, /Scene objective: Llegada/);\n  assert.match(prompt, /Transition at the end: Corte por movimiento/);\n});\n\ntest("LTX prompt uses neighboring scene action and setting to improve continuity", async () => {
+test("LTX prompt includes scene title and requested transition", async () => {
+  const { buildLtxScenePrompt } = await import("./video-prompt-engine.js");
+  const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 0 });
+  assert.match(prompt, /Scene objective: Llegada/);
+  assert.match(prompt, /Transition at the end: Corte por movimiento/);
+});
+
+test("LTX prompt uses neighboring scene action and setting to improve continuity", async () => {
   const { buildLtxScenePrompt } = await import("./video-prompt-engine.js");
   const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 1 });
   assert.match(prompt, /Continue after Llegada/);
