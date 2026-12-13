@@ -353,7 +353,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
       if (narrationPath) inputArgs.push("-i", narrationPath);
       const args = ["-y", ...inputArgs, "-filter_complex", filters,
         "-map", subtitlePath ? "[captioned]" : "[outv]", "-map", narrationPath ? "[mixed]" : "[outa]", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", output];
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-fs", String(1024 * 1024 * 1024), output];
       const child = spawn("ffmpeg", args, { windowsHide: true });
       let stderr = "";
       let timedOut = false;
