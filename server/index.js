@@ -12,7 +12,7 @@ import PQueue from "p-queue";
 import { validateStoryboard } from "./validation.js";
 import { collectDiagnostics } from "../scripts/doctor.js";
 import { getRouterStatus, routeTextTask, getClaudeStatus, collaborateOnTask, getGeminiStatus, routeGeminiTask, collaborateGeminiTask } from "./model-router.js";
-import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav } from "./piper.js";
+import { validatePiperRequest, resolvePiperModel, buildPiperArgs, isValidWav, runPiperProcess } from "./piper.js";
 import { prepareComfyWorkflow, flattenComfyOutputs, validateComfyVideoOutputs, buildConcatFilter, buildVoiceoverMixFilter, validateFinalVideo, getOutputDimensions, buildSrtContent, buildSubtitleBurnFilter, alignSubtitlesToClipDurations, validateClipDurations, getComfyJobState, validateSourceClipMetadata } from "./comfyui.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -131,15 +131,7 @@ app.post("/api/providers/piper/synthesize", async (req, res) => {
   const binary = process.env.PIPER_BIN || "piper";
   try {
     await access(modelPath);
-    await new Promise((resolve, reject) => {
-      const child = spawn(binary, buildPiperArgs(modelPath, output), { windowsHide: true, shell: false, stdio: ["pipe", "ignore", "pipe"] });
-      let stderr = "";
-      const timer = setTimeout(() => child.kill(), 90000);
-      child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2500); });
-      child.on("error", error => { clearTimeout(timer); reject(new Error(error.code === "ENOENT" ? "No se encontró Piper. Configura PIPER_BIN si no está en PATH." : error.message)); });
-      child.on("close", code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(stderr || "Piper no pudo generar la voz. Comprueba el modelo y sus archivos de configuración.")); });
-      child.stdin.end(checked.text, "utf8");
-    });
+    await runPiperProcess(binary, buildPiperArgs(modelPath, output), checked.text);
     const info = await stat(output);
     if (!info.size || info.size > 30 * 1024 * 1024) throw new Error("El audio generado está vacío o supera el límite de 30 MB.");
     const wav = await readFile(output);
@@ -330,17 +322,7 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
       const modelPath = resolvePiperModel(narrationRequest.language);
       narrationPath = path.join(tempDir, "narration.wav");
       await access(modelPath);
-      await new Promise((resolve, reject) => {
-        const child = spawn(process.env.PIPER_BIN || "piper", buildPiperArgs(modelPath, narrationPath), {
-          windowsHide: true, shell: false, stdio: ["pipe", "ignore", "pipe"]
-        });
-        let stderr = "";
-        const timer = setTimeout(() => child.kill(), 90000);
-        child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2500); });
-        child.on("error", error => { clearTimeout(timer); reject(new Error(error.code === "ENOENT" ? "No se encontró Piper. Configura PIPER_BIN o instala Piper y agrégalo a PATH." : error.message)); });
-        child.on("close", code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(stderr || "Piper no pudo generar la narración.")); });
-        child.stdin.end(narrationRequest.text, "utf8");
-      });
+      await runPiperProcess(process.env.PIPER_BIN || "piper", buildPiperArgs(modelPath, narrationPath), narrationRequest.text);
       const voiceInfo = await stat(narrationPath);
       if (!voiceInfo.size || voiceInfo.size > 30 * 1024 * 1024 || !isValidWav(await readFile(narrationPath))) {
         throw new Error("Piper no produjo una narración WAV válida o el archivo supera 30 MB.");
