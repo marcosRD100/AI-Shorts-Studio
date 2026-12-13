@@ -54,6 +54,14 @@ test("detecta trabajos de ComfyUI completados, en ejecución y fallidos", () => 
   assert.deepEqual(getComfyJobState({ status: { completed: false, status_str: "running" } }), { status: "running", error: null });
   assert.equal(getComfyJobState({ status: { completed: false, status_str: "error" } }).status, "failed");
   assert.equal(getComfyJobState({ status: { messages: [["execution_error", {}]] } }).status, "failed");
+  assert.equal(getComfyJobState({ status: { messages: [["execution_error", {
+    exception_message: "CUDA out of memory",
+    node_type: "KSampler",
+    node_id: "42"
+  }]] } }).error, "ComfyUI: CUDA out of memory · Nodo: KSampler · ID: 42");
+  assert.ok(getComfyJobState({ status: { messages: [["execution_error", {
+    exception_message: "linea\\nsegunda\\tparte"
+  }]] } }).error.length < 500);
 });
 
 test("extracts only safe ComfyUI output filenames", () => {
