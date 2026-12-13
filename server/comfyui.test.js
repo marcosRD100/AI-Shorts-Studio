@@ -232,6 +232,19 @@ test("alinea subtítulos con la duración real de cada clip, no con segundos est
     { start: 5.5, end: 10, text: "Segunda escena" }
   ]);
   assert.deepEqual(alignSubtitlesToClipDurations([{ sceneIndex: 4, startRatio: 0, endRatio: 1, text: "Fuera" }], [4]), []);
+  assert.deepEqual(alignSubtitlesToClipDurations([
+    { sceneIndex: 1, startRatio: 0.5, endRatio: 1, text: "Después" },
+    { sceneIndex: 0, startRatio: 0, endRatio: 0.5, text: "Antes" }
+  ], [4, 6]), [
+    { start: 0, end: 2, text: "Antes" },
+    { start: 7, end: 10, text: "Después" }
+  ]);
+  assert.deepEqual(alignSubtitlesToClipDurations([
+    { sceneIndex: 0, startRatio: 0, endRatio: 0.5, text: "  " },
+    { sceneIndex: 0, startRatio: 0, endRatio: 0.5, text: "Válido" }
+  ], [4]), [{ start: 0, end: 2, text: "Válido" }]);
+  assert.throws(() => alignSubtitlesToClipDurations([], []), /alinear/);
+  assert.throws(() => alignSubtitlesToClipDurations(Array(501).fill({}), [4]), /alinear/);
 });
 
 
