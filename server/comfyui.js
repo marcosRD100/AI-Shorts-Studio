@@ -273,16 +273,16 @@ export function buildSrtContent(subtitles, duration) {
   for (const item of subtitles) {
     const start = Number(item?.start);
     const end = Number(item?.end);
-    const text = typeof item?.text === "string" ? item.text.replace(/[\\r\\n]+/g, " ").replace(/-->/g, "→").trim().slice(0, 500) : "";
+    const text = typeof item?.text === "string" ? item.text.replace(/[\r\n]+/g, " ").replace(/-->/g, "→").trim().slice(0, 500) : "";
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || start >= total || !text) continue;
     valid.push({ start, end: Math.min(end, total), text });
   }
   valid.sort((a, b) => a.start - b.start || a.end - b.end);
   const entries = valid.map((item, index) =>
-    (index + 1) + "\\n" + stamp(item.start) + " --> " + stamp(item.end) + "\\n" + item.text
+    (index + 1) + "\n" + stamp(item.start) + " --> " + stamp(item.end) + "\n" + item.text
   );
   if (!entries.length) return "";
-  return entries.join("\\n\\n") + "\\n";
+  return entries.join("\n\n") + "\n";
 }
 export function buildSubtitleBurnFilter(srtPath) {
   if (typeof srtPath !== "string" || !srtPath.trim()) throw new Error("Ruta de subtítulos no válida.");
