@@ -12,8 +12,8 @@ export function buildNarrationSubtitles(text, sceneCount) {
   });
   return scenes.flatMap((items, sceneIndex) => items.map((sentence, index) => ({
     sceneIndex,
-    startRatio: 0.08 + 0.84 * index / items.length,
-    endRatio: 0.08 + 0.84 * (index + 1) / items.length,
+    startRatio: Number((0.08 + 0.84 * index / items.length).toFixed(6)),
+    endRatio: Number((0.08 + 0.84 * (index + 1) / items.length).toFixed(6)),
     text: sentence.slice(0, 500)
   })));
 }
