@@ -618,14 +618,14 @@ export default function StoryboardBuilder() {
         </details>}
       </div>
       <div className="storyboard-reference">
-        <div className="storyboard-reference-head"><div><strong>Video de referencia visual</strong><p>Sube el video que quieres tomar como guía. El estudio puede extraer tres fotogramas para que los adjuntes como referencias en un generador compatible.</p></div><button type="button" onClick={() => referenceInputRef.current?.click()}>＋ Subir referencia</button></div>
+        <div className="storyboard-reference-head"><div><strong>Video de referencia visual</strong><p>Sube un video guía y extrae tres fotogramas descargables. Actualmente no se envían automáticamente a ComfyUI: debes incorporarlos manualmente en un workflow que admita imágenes de referencia.</p></div><button type="button" onClick={() => referenceInputRef.current?.click()}>＋ Subir referencia</button></div>
         <input ref={referenceInputRef} type="file" accept="video/*" hidden onChange={event => chooseReferenceVideo(event.target.files?.[0])} />
         {referenceUrl && <div className="storyboard-reference-body">
           <video ref={referencePlayerRef} src={referenceUrl} controls onLoadedMetadata={() => setNotice("Referencia lista: " + referenceVideo?.name)} />
           <div className="storyboard-reference-meta"><span>{referenceVideo?.name}</span><button type="button" disabled={extractingFrames} onClick={extractReferenceFrames}>{extractingFrames ? "Extrayendo..." : "Extraer 3 fotogramas"}</button></div>
           {referenceFrames.length > 0 && <div className="storyboard-reference-frames">{referenceFrames.map((frame, index) => <div key={frame.label}><img src={frame.dataUrl} alt={"Fotograma de referencia: " + frame.label} /><span>{frame.label}</span><button type="button" onClick={() => downloadReferenceFrame(frame, index)}>Descargar JPG</button></div>)}</div>}
         </div>}
-        <small>El video y los fotogramas se procesan en tu navegador. No se envían a un servidor ni se guardan dentro del JSON del proyecto.</small>
+        <small>Privacidad y límite actual: el video y los fotogramas se procesan en tu navegador; no se envían al servidor ni se guardan en el proyecto. Descárgalos y cárgalos manualmente en tu workflow si este admite referencias de imagen.</small>
       </div>
       <div className="storyboard-project-grid">
         <label>Nombre del proyecto<input value={project} onChange={e => setProject(e.target.value)} /></label>
@@ -636,6 +636,7 @@ export default function StoryboardBuilder() {
         <label>Ambiente / tono<input value={mood} onChange={e => setMood(e.target.value)} /></label>
       </div>
       <div className="storyboard-scene-heading"><strong>Personajes y continuidad</strong><button onClick={addCharacter}>＋ Añadir personaje</button></div>
+      <small className="storyboard-character-note">La apariencia, personalidad y voz se añaden a las instrucciones de cada escena. Esto ayuda a orientar al modelo, pero no garantiza que conserve exactamente el mismo rostro; para eso se necesita un workflow/modelo con referencias visuales.</small>
       <div className="storyboard-character-grid">
         {characters.map(character => <article className="storyboard-character" key={character.id}>
           <div className="storyboard-character-top"><strong>{character.name || "Personaje sin nombre"}</strong><button className="remove-scene" disabled={characters.length === 1} onClick={() => setCharacters(current => current.filter(item => item.id !== character.id))}>Eliminar</button></div>
