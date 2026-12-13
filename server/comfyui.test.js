@@ -161,6 +161,22 @@ test("rechaza MP4 sin audio AAC estéreo, con fps inválidos o duración excesiv
 });
 
 
+test("valida metadatos incompletos sin lanzar excepciones", () => {
+  assert.equal(validateFinalVideo(null, 1080, 1920).ok, false);
+  assert.equal(validateFinalVideo([], 1080, 1920).ok, false);
+  assert.equal(validateFinalVideo({ streams: [null] }, 1080, 1920).ok, false);
+  assert.equal(validateFinalVideo({ streams: [null, { codec_type: "video", codec_name: "h264", width: 1080, height: 1920, avg_frame_rate: "30/1" }] }, 1080, 1920).ok, false);
+  assert.equal(validateFinalVideo({ format: { duration: "5" }, streams: [null] }, 1080, 1920).ok, false);
+});
+
+test("acepta fps fraccionarios cercanos a 30 y rechaza audio con formato incorrecto", () => {
+  const video = { codec_type: "video", codec_name: "h264", width: 1920, height: 1080, avg_frame_rate: "30000/1001" };
+  const audio = { codec_type: "audio", codec_name: "aac", sample_rate: "48000", channels: 2 };
+  assert.equal(validateFinalVideo({ format: { duration: "20" }, streams: [video, audio] }, 1920, 1080).ok, true);
+  assert.equal(validateFinalVideo({ format: { duration: "20" }, streams: [video, { ...audio, channels: 1 }] }, 1920, 1080).ok, false);
+  assert.equal(validateFinalVideo({ format: { duration: "20" }, streams: [video, { ...audio, sample_rate: "44100" }] }, 1920, 1080).ok, false);
+});
+
 test("selecciona dimensiones Full HD para vertical, horizontal y cuadrado", () => {
   assert.deepEqual(getOutputDimensions("9:16"), { width: 1080, height: 1920, label: "Full HD vertical" });
   assert.deepEqual(getOutputDimensions("16:9"), { width: 1920, height: 1080, label: "Full HD horizontal" });
