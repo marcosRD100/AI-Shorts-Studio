@@ -19,3 +19,15 @@ test("Piper process runner stops a process that exceeds its timeout", async () =
     /superó el límite de 1 segundos/
   );
 });
+
+test("Piper process runner rejects invalid arguments before spawning", async () => {
+  await assert.rejects(runPiperProcess("", [], "texto"), /configuración.*no es válida/i);
+  await assert.rejects(runPiperProcess(execPath, ["ok"], "texto", 50), /configuración.*no es válida/i);
+  await assert.rejects(runPiperProcess(execPath, [1], "texto"), /configuración.*no es válida/i);
+});
+test("Piper process runner reports a missing executable cleanly", async () => {
+  await assert.rejects(
+    runPiperProcess("__piper_executable_that_does_not_exist__", [], "texto", 2000),
+    /No se encontró Piper/
+  );
+});
