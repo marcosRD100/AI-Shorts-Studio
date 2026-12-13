@@ -433,12 +433,25 @@ app.post("/api/render", async (req, res) => {
         if (settled) return;
         settled = true;
         clearTimeout(timeout);
+        clearInterval(sizeMonitor);
         callback(value);
       };
       const timeout = setTimeout(() => {
         child.kill();
         finish(reject, new Error("El render superó el límite de 20 minutos y se detuvo para evitar dejar el proceso bloqueado."));
       }, 20 * 60 * 1000);
+      const maxOutputBytes = 1024 * 1024 * 1024;
+      const sizeMonitor = setInterval(async () => {
+        try {
+          const current = await stat(output);
+          if (current.size > maxOutputBytes) {
+            child.kill();
+            finish(reject, new Error("El MP4 superó el límite de 1 GB durante el render y el proceso se detuvo."));
+          }
+        } catch {
+          // El archivo todavía puede no existir mientras HyperFrames prepara el render.
+        }
+      }, 2000);
       child.stderr.on("data", chunk => {
         stderr = (stderr + chunk.toString()).slice(-12000);
       });
