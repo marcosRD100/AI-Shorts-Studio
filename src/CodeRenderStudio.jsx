@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { getWalkPose, getCameraSmoothingAlpha, getFrameWaitMs } from "./animation-motion.js";
+import { getWalkPose, getCameraSmoothingAlpha, getFrameWaitMs, getRenderQualityProfile } from "./animation-motion.js";
 import "./code-render-studio.css";
 
 const W = 1080;
 const H = 1920;
+
+function getDeviceQualityProfile() {
+  return getRenderQualityProfile({
+    deviceMemory: typeof navigator !== "undefined" ? navigator.deviceMemory : undefined,
+    hardwareConcurrency: typeof navigator !== "undefined" ? navigator.hardwareConcurrency : undefined
+  });
+}
 
 function makeCharacter() {
   const group = new THREE.Group();
@@ -285,9 +292,10 @@ export default function CodeRenderStudio() {
   const [dialogue, setDialogue] = useState("TAXISTA: ¿A dónde vamos?  PASAJERO: A donde me espera el pasado.");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [status, setStatus] = useState("Elige 2D o 3D y genera tu primera escena mediante código.");
+  const [status, setStatus] = useState("Elige 2D o 3D. El motor ajusta automáticamente los efectos según la memoria y CPU disponibles.");
   const previewRef = useRef(null);
   const stopRef = useRef(false);
+  const qualityProfile = getDeviceQualityProfile();
 
   useEffect(() => () => { stopRef.current = true; }, []);
 
@@ -310,13 +318,11 @@ export default function CodeRenderStudio() {
     try {
       if (mode === "3D") {
         const glCanvas = document.createElement("canvas");
-        renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: qualityProfile.antialias, powerPreference: "default" });
         renderer.setSize(width, height, false);
         renderer.setPixelRatio(1);
-        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.enabled = qualityProfile.shadows;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.shadowMap.autoUpdate = true;
-        renderer.info.autoReset = true;
         renderer.shadowMap.autoUpdate = true;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.08;
@@ -333,8 +339,8 @@ export default function CodeRenderStudio() {
         scene.add(fill);
         const key = new THREE.DirectionalLight("#ffe1b0", 3.2);
         key.position.set(-6, 12, 8);
-        key.castShadow = true;
-        key.shadow.mapSize.set(1024, 1024);
+        key.castShadow = qualityProfile.shadows;
+        key.shadow.mapSize.set(qualityProfile.shadowMapSize, qualityProfile.shadowMapSize);
         key.shadow.camera.near = 1;
         key.shadow.camera.far = 65;
         key.shadow.bias = -0.00015;
@@ -366,7 +372,7 @@ export default function CodeRenderStudio() {
       stream = output.captureStream(30);
       const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
         ? "video/webm;codecs=vp9" : "video/webm";
-      recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 18000000 });
+      recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: qualityProfile.videoBitsPerSecond });
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       const done = new Promise((resolve, reject) => {
@@ -490,7 +496,7 @@ export default function CodeRenderStudio() {
     <section className="code-render-studio panel">
       <div className="panel-heading">
         <div><span className="step">04</span><h2>Generador de animación por código</h2></div>
-        <span className="code-render-tag">2D + 3D</span>
+        <span className="code-render-tag">2D + 3D · {qualityProfile.tier === "balanced" ? "Calidad equilibrada" : "Calidad alta"}</span>
       </div>
       <p className="code-render-intro">Construye una escena con geometría, luces, cámara y movimiento programado. Renderiza los fotogramas en tu navegador y exporta un video.</p>
       <div className="code-render-grid">
@@ -530,7 +536,7 @@ export default function CodeRenderStudio() {
           <span>Vista previa del render</span>
         </div>
       </div>
-      <p className="code-render-note">Incluye escenas procedurales de ciudad y taxi nocturno en 2D/3D, con texto de diálogo/subtítulo editable. El texto es visual: todavía no genera voces habladas, actuación facial, sincronización labial ni escenas fotorrealistas. El render usa la GPU y memoria de tu dispositivo.</p>
+      <p className="code-render-note">Incluye escenas procedurales de ciudad y taxi nocturno en 2D/3D, con texto de diálogo/subtítulo editable. El texto es visual: todavía no genera voces habladas, actuación facial, sincronización labial ni escenas fotorrealistas. El motor adapta antialiasing, sombras y bitrate a las capacidades detectadas del dispositivo para reducir bloqueos en equipos modestos. La resolución de salida se mantiene en Full HD.</p>
     </section>
   );
 }
