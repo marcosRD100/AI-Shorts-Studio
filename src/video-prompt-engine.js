@@ -18,7 +18,7 @@ export function buildLtxScenePrompt({ project, topic, style, styleGuide, format,
     "Visual style: " + words(style, 5) + "; " + words(styleGuide, 12) + ".",
     "Camera: " + words(scene.camera, 10) + ". Mood and lighting: " + words(mood, 7) + ".",
     previous ? "Continue after " + words(previous.title, 5) + ": " + words(previous.action, 12) + "; preserve screen direction, positions, clothing and props." : "Establish the location and initial character positions clearly.",
-    next ? "Prepare the ending to connect to " + words(next.title, 5) + " at " + words(next.setting, 8) + "." : "Complete the action with a clear final composition.",
+    next ? "Prepare a final pose that connects to " + words(next.title, 5) + " at " + words(next.setting, 8) + "." : "Complete the action with a clear final composition.",
     scene.dialogue ? "Dialogue, preserve exactly for later dubbing: " + words(scene.speaker, 4) + ": " + words(scene.dialogue, 18) + "." : "",
     negativePrompt ? "Avoid: " + words(negativePrompt, 10) + "." : "",
     "One continuous animated shot, visible motion throughout, stable anatomy and coherent physics; " + words(format, 4) + ", " + words(language, 4) + "."
