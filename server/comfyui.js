@@ -50,11 +50,25 @@ export function prepareComfyWorkflow(workflow, prompt, options = {}) {
 
 export function getComfyJobState(entry) {
   const status = entry?.status && typeof entry.status === "object" ? entry.status : {};
-  const failed = String(status.status_str || "").toLowerCase() === "error" ||
-    (Array.isArray(status.messages) && status.messages.some(message =>
-      Array.isArray(message) && String(message[0] || "").toLowerCase() === "execution_error"
-    ));
-  if (failed) return { status: "failed", error: "ComfyUI informó un error al ejecutar el workflow. Revisa la consola de ComfyUI." };
+  const executionError = Array.isArray(status.messages)
+    ? status.messages.find(message => Array.isArray(message) && String(message[0] || "").toLowerCase() === "execution_error")
+    : null;
+  const failed = String(status.status_str || "").toLowerCase() === "error" || Boolean(executionError);
+  if (failed) {
+    const detail = executionError?.[1] && typeof executionError[1] === "object" ? executionError[1] : {};
+    const parts = [];
+    if (typeof detail.exception_message === "string" && detail.exception_message.trim()) {
+      parts.push(detail.exception_message.replace(/[\\r\\n\\t]+/g, " ").replace(/\\s{2,}/g, " ").slice(0, 420));
+    }
+    if (typeof detail.node_type === "string" && detail.node_type.trim()) parts.push("Nodo: " + detail.node_type.slice(0, 100));
+    if (typeof detail.node_id === "string" || typeof detail.node_id === "number") parts.push("ID: " + String(detail.node_id).slice(0, 40));
+    return {
+      status: "failed",
+      error: parts.length
+        ? "ComfyUI: " + parts.join(" · ")
+        : "ComfyUI informó un error al ejecutar el workflow. Revisa la consola de ComfyUI."
+    };
+  }
   if (status.completed === true) return { status: "completed", error: null };
   return { status: "running", error: null };
 }
