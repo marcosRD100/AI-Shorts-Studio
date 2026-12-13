@@ -226,7 +226,7 @@ export default function AIProviders() {
           outputs: videos.map(({ filename, subfolder, type, kind }) => ({ filename, subfolder, type, kind })),
           format: generationFormat,
           voiceoverText: voiceText.trim(),
-          voiceoverLanguage: voiceLanguage
+          voiceoverLanguage: voiceLanguage,
           subtitles: includeNarrationSubtitles ? buildNarrationSubtitles(voiceText, videos.length) : []
         })
       });
