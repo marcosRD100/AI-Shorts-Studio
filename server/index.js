@@ -428,12 +428,28 @@ app.post("/api/render", async (req, res) => {
     await new Promise((resolve, reject) => {
       const child = spawn(command, args, { cwd: root, windowsHide: true, shell: process.platform === "win32" });
       let stderr = "";
-      child.stderr.on("data", chunk => { stderr += chunk.toString().slice(-12000); });
-      child.on("error", reject);
-      child.on("close", code => code === 0 ? resolve() : reject(new Error(stderr || `HyperFrames terminó con código ${code}`)));
+      let settled = false;
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        callback(value);
+      };
+      const timeout = setTimeout(() => {
+        child.kill();
+        finish(reject, new Error("El render superó el límite de 20 minutos y se detuvo para evitar dejar el proceso bloqueado."));
+      }, 20 * 60 * 1000);
+      child.stderr.on("data", chunk => {
+        stderr = (stderr + chunk.toString()).slice(-12000);
+      });
+      child.on("error", error => finish(reject, error));
+      child.on("close", code => code === 0
+        ? finish(resolve)
+        : finish(reject, new Error(stderr || `HyperFrames terminó con código ${code}`)));
     });
     const fileInfo = await stat(output);
     if (!fileInfo.size) throw new Error("HyperFrames no generó un MP4 válido.");
+    if (fileInfo.size > 1024 * 1024 * 1024) throw new Error("El MP4 supera el límite de 1 GB permitido para este render.");
     res.download(output, `${clean(data.project || "ai-shorts", 60).replace(/[^a-z0-9-_]/gi, "-")}.mp4`, async () => {
       await rm(output, { force: true }).catch(() => {});
       if (workDir) await rm(workDir, { recursive: true, force: true }).catch(() => {});
