@@ -1,3 +1,5 @@
+import { spawn } from "node:child_process";
+
 export function validatePiperRequest(body) {
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   if (!text) return { ok: false, error: "Escribe el texto que quieres convertir en voz." };
@@ -14,4 +16,31 @@ export function resolvePiperModel(language, env = process.env) {
 export function buildPiperArgs(modelPath, outputPath) { return ["--model", modelPath, "--output_file", outputPath]; }
 export function isValidWav(buffer) {
   return Buffer.isBuffer(buffer) && buffer.length >= 44 && buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WAVE";
+}
+
+export function runPiperProcess(binary, args, text, timeoutMs = 90000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(binary, args, { windowsHide: true, shell: false, stdio: ["pipe", "ignore", "pipe"] });
+    let stderr = "";
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      callback(value);
+    };
+    const timer = setTimeout(() => {
+      child.kill();
+      finish(reject, new Error("Piper superó el límite de 90 segundos y se canceló."));
+    }, timeoutMs);
+    child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-2500); });
+    child.on("error", error => finish(reject, new Error(error.code === "ENOENT"
+      ? "No se encontró Piper. Configura PIPER_BIN o instala Piper y agrégalo a PATH."
+      : error.message)));
+    child.on("close", code => code === 0
+      ? finish(resolve)
+      : finish(reject, new Error(stderr || "Piper no pudo generar la narración. Comprueba el modelo y sus archivos.")));
+    child.stdin.on("error", error => finish(reject, new Error("No se pudo enviar el texto a Piper: " + error.message)));
+    child.stdin.end(text, "utf8");
+  });
 }
