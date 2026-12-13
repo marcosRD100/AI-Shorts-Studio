@@ -194,12 +194,13 @@ export function buildVoiceoverMixFilter(inputIndex, duration) {
 }
 
 export function validateFinalVideo(metadata, width, height) {
-  if (!metadata || ![1080, 1920].includes(width) || ![1080, 1920].includes(height)) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) ||
+      ![1080, 1920].includes(width) || ![1080, 1920].includes(height)) {
     return { ok: false, error: "No se pudo validar el archivo final." };
   }
   const streams = Array.isArray(metadata.streams) ? metadata.streams : [];
-  const video = streams.find(stream => stream.codec_type === "video");
-  const audio = streams.find(stream => stream.codec_type === "audio");
+  const video = streams.find(stream => stream?.codec_type === "video");
+  const audio = streams.find(stream => stream?.codec_type === "audio");
   const duration = Number(metadata.format?.duration);
   const rateParts = String(video?.avg_frame_rate || "").split("/");
   const frameRate = rateParts.length === 2 ? Number(rateParts[0]) / Number(rateParts[1]) : Number(video?.avg_frame_rate);
