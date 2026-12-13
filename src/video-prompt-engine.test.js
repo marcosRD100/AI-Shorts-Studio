@@ -52,3 +52,20 @@ test("LTX prompt includes project context, lighting, negative constraints and ne
   assert.match(prompt, /pose that connects to La puerta/);
   assert.ok(prompt.split(/\\s+/).length <= 200);
 });
+
+test("LTX prompt uses neighboring scene action and setting to improve continuity", async () => {
+  const { buildLtxScenePrompt } = await import("./video-prompt-engine.js");
+  const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 1 });
+  assert.match(prompt, /Continue after Llegada/);
+  assert.match(prompt, /Luna camina hacia la puerta/);
+  assert.match(prompt, /connect to La puerta/);
+  assert.match(prompt, /Frente a la puerta antigua/);
+  assert.match(prompt, /Dialogue, preserve exactly for later dubbing/);
+});
+
+test("LTX prompt safely clamps an invalid scene index", async () => {
+  const { buildLtxScenePrompt } = await import("./video-prompt-engine.js");
+  const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 999 });
+  assert.match(prompt, /Scene 2 of 2/);
+  assert.match(prompt, /Hay alguien aquí/);
+});
