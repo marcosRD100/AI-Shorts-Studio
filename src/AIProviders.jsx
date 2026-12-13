@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "./ai-providers.css";
 import { localApiFetch } from "./runtime.js";
+import { buildNarrationSubtitles } from "./subtitle-timing.js";
 
 const groups = [
   { title: "Video e imagen a video", note: "APIs reales para texto-a-video, imagen-a-video y referencias. Requieren backend y créditos del proveedor.", items: [
@@ -150,6 +151,7 @@ export default function AIProviders() {
   const [voiceMessage, setVoiceMessage] = useState("");
   const [assembling, setAssembling] = useState(false);
   const [assemblyMessage, setAssemblyMessage] = useState("");
+  const [includeNarrationSubtitles, setIncludeNarrationSubtitles] = useState(true);
   async function checkLocalEngines() {
     setChecking(true);
     try {
@@ -225,6 +227,7 @@ export default function AIProviders() {
           format: generationFormat,
           voiceoverText: voiceText.trim(),
           voiceoverLanguage: voiceLanguage
+          subtitles: includeNarrationSubtitles ? buildNarrationSubtitles(voiceText, videos.length) : []
         })
       });
       if (!response.ok) {
@@ -395,6 +398,8 @@ export default function AIProviders() {
         {job?.status === "completed" && job.outputs?.some(output => output.kind === "videos") && <div className="comfyui-assemble-panel">
           <strong>Montar video final MP4</strong>
           <p>Une los clips de ComfyUI, normaliza el formato y comprueba resolución, H.264, 30 FPS y audio. Si escribes una narración arriba, también la mezcla en el MP4.</p>
+          <label className="comfyui-subtitle-toggle"><input type="checkbox" checked={includeNarrationSubtitles} onChange={event => setIncludeNarrationSubtitles(event.target.checked)} /> Añadir subtítulos de la narración (distribuidos por escena)</label>
+          <small>Los subtítulos se calculan desde el texto escrito; no son una transcripción automática del audio.</small>
           <button type="button" onClick={assembleComfyVideos} disabled={assembling}>{assembling ? "Montando y verificando..." : "Montar y descargar MP4"}</button>
           {assemblyMessage && <p className="comfyui-message" role="status">{assemblyMessage}</p>}
         </div>}
