@@ -8,7 +8,23 @@ test("Piper rejects empty and oversized text", () => { assert.equal(validatePipe
 test("Spanish and English resolve to separate configured models", () => { const env={PIPER_MODEL_ES_PATH:"es.onnx",PIPER_MODEL_EN_PATH:"en.onnx"}; assert.equal(resolvePiperModel("es",env),"es.onnx"); assert.equal(resolvePiperModel("en",env),"en.onnx"); });
 test("legacy model path is a Spanish fallback only", () => { const env={PIPER_MODEL_PATH:"legacy.onnx"}; assert.equal(resolvePiperModel("es",env),"legacy.onnx"); assert.equal(resolvePiperModel("en",env),""); });
 test("Piper arguments do not use shell interpolation", () => assert.deepEqual(buildPiperArgs("C:/voices/es.onnx","C:/temp/voice.wav"),["--model","C:/voices/es.onnx","--output_file","C:/temp/voice.wav"]));
-test("WAV validation checks RIFF/WAVE signature", () => { const wav=Buffer.alloc(44); wav.write("RIFF",0,"ascii"); wav.write("WAVE",8,"ascii"); assert.equal(isValidWav(wav),true); assert.equal(isValidWav(Buffer.from("not audio")),false); });
+test("WAV validation checks format and data chunks", () => {
+  const wav = Buffer.alloc(48);
+  wav.write("RIFF", 0, "ascii"); wav.writeUInt32LE(40, 4); wav.write("WAVE", 8, "ascii");
+  wav.write("fmt ", 12, "ascii"); wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(22050, 24); wav.writeUInt32LE(44100, 28);
+  wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write("data", 36, "ascii"); wav.writeUInt32LE(4, 40); wav.writeInt16LE(10, 44);
+  assert.equal(isValidWav(wav), true);
+  assert.equal(isValidWav(Buffer.from("not audio")), false);
+  const truncated = Buffer.from(wav); truncated.writeUInt32LE(500, 16);
+  assert.equal(isValidWav(truncated), false);
+  const empty = Buffer.from(wav); empty.writeUInt32LE(0, 40);
+  assert.equal(isValidWav(empty), false);
+  const invalidRate = Buffer.from(wav); invalidRate.writeUInt32LE(0, 24);
+  assert.equal(isValidWav(invalidRate), false);
+});
 
 test("Piper process runner completes and sends text without a shell", async () => {
   await runPiperProcess(execPath, ["-e", "process.stdin.resume(); process.stdin.on('end', () => process.exit(0));"], "texto de prueba", 2000);
