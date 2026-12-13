@@ -5,7 +5,7 @@ export function buildLtxScenePrompt({ project, topic, style, styleGuide, format,
   const scene = scenes[safeIndex] || {};
   const previous = scenes[safeIndex - 1];
   const next = scenes[safeIndex + 1];
-  const words = (value, limit) => clean(value, 1200).split(/\\s+/).filter(Boolean).slice(0, limit).join(" ");
+  const words = (value, limit) => clean(value, 1200).split(/\s+/).filter(Boolean).slice(0, limit).join(" ");
   const characterNotes = characters.slice(0, 3).map((character, index) =>
     (index + 1) + ") " + words(character.name, 4) + ": " + words(character.appearance, 18)
   ).join("; ");
@@ -23,7 +23,7 @@ export function buildLtxScenePrompt({ project, topic, style, styleGuide, format,
     negativePrompt ? "Avoid: " + words(negativePrompt, 10) + "." : "",
     "One continuous animated shot, visible motion throughout, stable anatomy and coherent physics; " + words(format, 4) + ", " + words(language, 4) + "."
   ].filter(Boolean);
-  return parts.join(" ").split(/\\s+/).slice(0, 200).join(" ");
+  return parts.join(" ").split(/\s+/).slice(0, 200).join(" ");
 }
 export function buildCinematicScenePrompt({ project, topic, style, styleGuide, format, language, mood, negativePrompt, characters = [], scenes = [], sceneIndex = 0 }) {
   const scene = scenes[sceneIndex] || {};
