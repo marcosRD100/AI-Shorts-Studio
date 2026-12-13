@@ -41,3 +41,14 @@ test("LTX prompt is chronological, scene-specific and stays within 200 words", a
   assert.match(prompt, /Travelling lento desde atrás/);
   assert.match(prompt, /Duration: 8 seconds/);
 });
+
+test("LTX prompt includes project context, lighting, negative constraints and next-scene continuity", async () => {
+  const { buildLtxScenePrompt } = await import("./video-prompt-engine.js");
+  const prompt = buildLtxScenePrompt({ ...base, sceneIndex: 0 });
+  assert.match(prompt, /Project: Corto de prueba/);
+  assert.match(prompt, /Story: Una exploradora encuentra una ciudad/);
+  assert.match(prompt, /Mood and lighting: Misterioso/);
+  assert.match(prompt, /Avoid: rostros deformados/);
+  assert.match(prompt, /pose that connects to La puerta/);
+  assert.ok(prompt.split(/\\s+/).length <= 200);
+});
