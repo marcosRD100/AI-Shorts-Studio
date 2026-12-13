@@ -219,6 +219,18 @@ test("genera subtítulos SRT sincronizados y limita tiempos al video", () => {
   assert.ok(sorted.indexOf("Primero") < sorted.indexOf("Segundo"));
 });
 
+test("emite SRT con saltos de línea reales y conserva caracteres españoles", () => {
+  const srt = buildSrtContent([
+    { start: 0, end: 1.25, text: "¡Hola, señor!\r\n¿Cómo estás? --> ¡Bien!" }
+  ], 2);
+  assert.equal(
+    srt,
+    "1\n00:00:00,000 --> 00:00:01,250\n¡Hola, señor! ¿Cómo estás? → ¡Bien!\n"
+  );
+  assert.equal(srt.includes("\\n"), false);
+  assert.equal(srt.endsWith("\n"), true);
+});
+
 test("rechaza texto de subtítulos vacío o tiempos inválidos y escapa rutas FFmpeg", () => {
   assert.equal(buildSrtContent([{ start: -1, end: 2, text: "No" }, { start: 1, end: 1, text: "No" }], 10), "");
   assert.throws(() => buildSrtContent([], 0), /Duración/);
