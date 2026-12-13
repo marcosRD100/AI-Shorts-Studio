@@ -40,6 +40,7 @@ export default function App() {
   const [titlePosition, setTitlePosition] = useState("lower");
   const [outline, setOutline] = useState(true);
   const [exportQuality, setExportQuality] = useState("balanced");
+  const [framing, setFraming] = useState("fill");
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const ffmpegRef = useRef(null);
@@ -124,7 +125,9 @@ export default function App() {
       setStatus(`Exportando MP4 en ${exportQuality === "high" ? "calidad alta" : "calidad equilibrada"} 1080p, formato ${format}. Puede tardar y usar memoria...`);
       const outputWidth = format === "9:16" ? 1080 : 1920;
       const outputHeight = format === "9:16" ? 1920 : 1080;
-      const cropFilter = `scale=${outputWidth}:${outputHeight}:force_original_aspect_ratio=increase,crop=${outputWidth}:${outputHeight},setsar=1`;
+      const cropFilter = framing === "fill"
+        ? `scale=${outputWidth}:${outputHeight}:force_original_aspect_ratio=increase,crop=${outputWidth}:${outputHeight},setsar=1`
+        : `scale=${outputWidth}:${outputHeight}:force_original_aspect_ratio=decrease,pad=${outputWidth}:${outputHeight}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1`;
       const quality = exportQuality === "high"
         ? { crf: "15", preset: "slow" }
         : { crf: "19", preset: "medium" };
@@ -196,7 +199,7 @@ export default function App() {
       ctx.fillStyle = "#08090e";
       ctx.fillRect(0, 0, w, h);
       const vw = source.videoWidth || w, vh = source.videoHeight || h;
-      const scale = Math.max(w / vw, h / vh);
+      const scale = framing === "fill" ? Math.max(w / vw, h / vh) : Math.min(w / vw, h / vh);
       const dw = vw * scale, dh = vh * scale;
       ctx.drawImage(source, (w - dw) / 2, (h - dh) / 2, dw, dh);
       const elapsed = source.currentTime - start;
@@ -297,7 +300,7 @@ export default function App() {
         <div className="preview-panel panel">
           <div className="panel-heading"><div><span className="step">01</span><h2>Vista previa</h2></div><span className="muted">{file ? file.name : "Sin proyecto"}</span></div>
           <div className={`preview-stage ${format === "9:16" ? "portrait" : "landscape"}`}>
-            {videoUrl ? <><video ref={videoRef} src={videoUrl} controls onLoadedMetadata={onMetadata} /><div className={`preview-title ${animation} ${titlePosition}`} style={{ color: textColor, fontSize: `clamp(14px, ${fontSize / 4}px, 28px)`, WebkitTextStroke: outline ? "1px rgba(0,0,0,.8)" : "0" }}>{overlayText}</div>{subtitleText && <div className="preview-subtitle">{subtitleText}</div>}</> : <button className="empty-state" onClick={() => inputRef.current?.click()}><span className="upload-icon">↑</span><strong>Importa tu primer video</strong><small>MP4 · MOV · WEBM (según el navegador)</small><em>El archivo permanece en tu dispositivo</em></button>}
+            {videoUrl ? <><video ref={videoRef} src={videoUrl} controls onLoadedMetadata={onMetadata} style={{ objectFit: framing === "fill" ? "cover" : "contain" }} /><div className={`preview-title ${animation} ${titlePosition}`} style={{ color: textColor, fontSize: `clamp(14px, ${fontSize / 4}px, 28px)`, WebkitTextStroke: outline ? "1px rgba(0,0,0,.8)" : "0" }}>{overlayText}</div>{subtitleText && <div className="preview-subtitle">{subtitleText}</div>}</> : <button className="empty-state" onClick={() => inputRef.current?.click()}><span className="upload-icon">↑</span><strong>Importa tu primer video</strong><small>MP4 · MOV · WEBM (según el navegador)</small><em>El archivo permanece en tu dispositivo</em></button>}
           </div>
           <div className="preview-footer"><span>{file ? `${timeLabel(duration)} de duración` : "Tu vista previa aparecerá aquí"}</span><div className="format-switch"><button className={format === "9:16" ? "selected" : ""} onClick={() => setFormat("9:16")}>9:16 Vertical</button><button className={format === "16:9" ? "selected" : ""} onClick={() => setFormat("16:9")}>16:9 Horizontal</button></div></div>
         </div>
@@ -309,7 +312,8 @@ export default function App() {
           </div>
           <div className="setting-group"><label>TÍTULO ANIMADO</label><input className="text-field" value={overlayText} onChange={e => setOverlayText(e.target.value)} maxLength={90} placeholder="Escribe tu título..." /><input className="text-field" value={subtitleText} onChange={e => setSubtitleText(e.target.value)} maxLength={120} placeholder="Texto secundario o subtítulo..." /><div className="control-row"><select value={animation} onChange={e => setAnimation(e.target.value)}><option value="fade">Aparecer suavemente</option><option value="slide">Deslizar hacia arriba</option><option value="zoom">Zoom de entrada</option><option value="bounce">Rebote</option><option value="typewriter">Máquina de escribir</option><option value="none">Sin animación</option></select><input aria-label="Color del título" type="color" value={textColor} onChange={e => setTextColor(e.target.value)} /></div><div className="control-row"><select aria-label="Posición del título" value={titlePosition} onChange={e => setTitlePosition(e.target.value)}><option value="upper">Arriba</option><option value="center">Centro</option><option value="lower">Abajo</option></select><label className="outline-toggle"><input type="checkbox" checked={outline} onChange={e => setOutline(e.target.checked)} /> Contorno</label></div><label className="range-caption">TAMAÑO DEL TÍTULO · {fontSize}px</label><input className="size-range" type="range" min="28" max="100" value={fontSize} onChange={e => setFontSize(Number(e.target.value))} /></div>
           <div className="setting-group"><label>CALIDAD DE EXPORTACIÓN MP4</label><select className="text-field" value={exportQuality} onChange={event => setExportQuality(event.target.value)} disabled={busy}><option value="balanced">Equilibrada · recomendada para equipos modestos</option><option value="high">Alta · archivo más pesado y render más lento</option></select><div className="quality-fixed"><strong>Full HD 1080p · H.264</strong><small className="muted">{exportQuality === "high" ? "CRF 15 · preset lento · AAC 192 kbps." : "CRF 19 · preset medio · AAC 192 kbps. Reduce memoria y tiempo de exportación."} No inventa detalles que no existan en el video original.</small></div></div>
-          <div className="setting-group"><label>FORMATO DE VIDEO</label><div className="format-card"><span className="format-icon">▯</span><div><strong>{format} · {format === "9:16" ? "Vertical" : "Horizontal"}</strong><small>El render animado adapta el encuadre.</small></div></div></div>
+          <div className="setting-group"><label>ENCUADRE DEL VIDEO</label><select className="text-field" value={framing} onChange={event => setFraming(event.target.value)} disabled={busy}><option value="fill">Rellenar · recorta los bordes</option><option value="fit">Ajustar · conserva toda la imagen</option></select><small className="muted">El mismo encuadre se aplica a la vista previa y a las dos exportaciones.</small></div>
+      <div className="setting-group"><label>FORMATO DE VIDEO</label><div className="format-card"><span className="format-icon">▯</span><div><strong>{format} · {format === "9:16" ? "Vertical" : "Horizontal"}</strong><small>El render animado adapta el encuadre.</small></div></div></div>
           <div className="setting-group"><label>MOTOR DE EXPORTACIÓN</label><div className="engine-card"><span className={engineReady ? "engine-dot ready" : "engine-dot"} /><div><strong>FFmpeg WebAssembly</strong><small>{engineReady ? "Motor cargado" : "Se carga al exportar MP4 · Gratis"}</small></div></div></div>
           <button className="export-button" disabled={!canExport} onClick={exportAnimated}>{busy ? "Renderizando..." : "✦ Exportar video animado (WebM)"}</button>
           <button className="secondary-export" disabled={!canExport} onClick={exportClip}>⇩ Exportar recorte MP4 sin títulos</button>
