@@ -19,6 +19,11 @@ export function isValidWav(buffer) {
 }
 
 export function runPiperProcess(binary, args, text, timeoutMs = 90000) {
+  if (typeof binary !== "string" || !binary.trim() || !Array.isArray(args) ||
+      args.some(argument => typeof argument !== "string") || typeof text !== "string" ||
+      !Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 300000) {
+    return Promise.reject(new Error("La configuración de ejecución de Piper no es válida."));
+  }
   return new Promise((resolve, reject) => {
     const child = spawn(binary, args, { windowsHide: true, shell: false, stdio: ["pipe", "ignore", "pipe"] });
     let stderr = "";
