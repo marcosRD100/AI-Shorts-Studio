@@ -356,12 +356,28 @@ app.post("/api/providers/comfyui/assemble", async (req, res) => {
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", output];
       const child = spawn("ffmpeg", args, { windowsHide: true });
       let stderr = "";
+      let timedOut = false;
+      let settled = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        child.kill();
+      }, 20 * 60 * 1000);
+      const finish = (callback, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        callback(value);
+      };
       child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-6000); });
-      child.on("error", error => reject(new Error(error.code === "ENOENT" ? "No se encontró FFmpeg. Instálalo y asegúrate de que el comando ffmpeg esté en PATH." : error.message)));
-      child.on("close", code => code === 0 ? resolve() : reject(new Error(stderr || "FFmpeg no pudo unir los clips.")));
+      child.on("error", error => finish(reject, new Error(error.code === "ENOENT" ? "No se encontró FFmpeg. Instálalo y asegúrate de que el comando ffmpeg esté en PATH." : error.message)));
+      child.on("close", code => {
+        if (timedOut) return finish(reject, new Error("El montaje tardó más de 20 minutos y se canceló para liberar recursos."));
+        finish(code === 0 ? resolve : reject, code === 0 ? undefined : new Error(stderr || "FFmpeg no pudo unir los clips."));
+      });
     });
     const info = await stat(output);
     if (!info.size) throw new Error("FFmpeg no produjo un MP4 válido.");
+    if (info.size > 1024 * 1024 * 1024) throw new Error("El MP4 final supera el límite de 1 GB.");
     const finalProbe = await new Promise((resolve, reject) => {
       const child = spawn("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-show_entries", "stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate,channels", "-of", "json", output], { windowsHide: true });
       let stdout = "";
