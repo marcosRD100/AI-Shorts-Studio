@@ -35,3 +35,26 @@ export function getFrameWaitMs(elapsedMilliseconds, targetFps = 30) {
   const frameBudget = 1000 / (Number.isFinite(fps) && fps > 0 ? fps : 30);
   return Math.max(0, frameBudget - elapsed);
 }
+
+export function getRenderQualityProfile({ deviceMemory = 8, hardwareConcurrency = 8 } = {}) {
+  const memory = Number(deviceMemory);
+  const cores = Number(hardwareConcurrency);
+  const lowMemory = Number.isFinite(memory) && memory > 0 && memory <= 4;
+  const lowCpu = Number.isFinite(cores) && cores > 0 && cores <= 4;
+  if (lowMemory || lowCpu) {
+    return {
+      tier: "balanced",
+      antialias: false,
+      shadows: false,
+      shadowMapSize: 512,
+      videoBitsPerSecond: 10_000_000
+    };
+  }
+  return {
+    tier: "high",
+    antialias: true,
+    shadows: true,
+    shadowMapSize: 1024,
+    videoBitsPerSecond: 18_000_000
+  };
+}
