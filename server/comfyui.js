@@ -100,9 +100,9 @@ export function validateComfyVideoOutputs(outputs) {
   const safe = [];
   for (const item of outputs) {
     if (!item || item.kind !== "videos" ||
-      typeof item.filename !== "string" || !/^[a-zA-Z0-9._ -]{1,180}$/.test(item.filename) ||
+      typeof item.filename !== "string" || item.filename === "." || item.filename === ".." || !/^[a-zA-Z0-9._ -]{1,180}$/.test(item.filename) ||
       typeof item.subfolder !== "string" || item.subfolder.length > 240 ||
-      item.subfolder.split(/[\\/]/).some(part => part === "..") ||
+      item.subfolder.split(/[\\/]/).some(part => part === ".." || part === ".") ||
       !/^[a-zA-Z0-9._/-]*$/.test(item.subfolder) ||
       (item.type !== "output" && item.type !== "temp")) {
       return { ok: false, error: "La lista contiene un archivo no válido. Solo se aceptan salidas de video de ComfyUI." };
