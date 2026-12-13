@@ -145,6 +145,21 @@ test("rechaza un MP4 que no cumple resolución o códecs finales", () => {
   assert.match(result.error, /control de calidad/);
 });
 
+test("rechaza MP4 sin audio AAC estéreo, con fps inválidos o duración excesiva", () => {
+  const baseVideo = { codec_type: "video", codec_name: "h264", width: 1080, height: 1920, avg_frame_rate: "30/1" };
+  const validAudio = { codec_type: "audio", codec_name: "aac", sample_rate: "48000", channels: 2 };
+  const noAudio = validateFinalVideo({ format: { duration: "5" }, streams: [baseVideo] }, 1080, 1920);
+  assert.equal(noAudio.ok, false);
+  assert.match(noAudio.error, /audioCodec/);
+  const badRate = validateFinalVideo({ format: { duration: "5" }, streams: [{ ...baseVideo, avg_frame_rate: "0/0" }, validAudio] }, 1080, 1920);
+  assert.equal(badRate.ok, false);
+  assert.match(badRate.error, /frameRate/);
+  const tooLong = validateFinalVideo({ format: { duration: "601" }, streams: [baseVideo, validAudio] }, 1080, 1920);
+  assert.equal(tooLong.ok, false);
+  assert.match(tooLong.error, /duration/);
+  assert.equal(validateFinalVideo({ format: { duration: "5" }, streams: [baseVideo, validAudio] }, 1080, 1920).ok, true);
+});
+
 
 test("selecciona dimensiones Full HD para vertical, horizontal y cuadrado", () => {
   assert.deepEqual(getOutputDimensions("9:16"), { width: 1080, height: 1920, label: "Full HD vertical" });
