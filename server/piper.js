@@ -15,7 +15,43 @@ export function resolvePiperModel(language, env = process.env) {
 }
 export function buildPiperArgs(modelPath, outputPath) { return ["--model", modelPath, "--output_file", outputPath]; }
 export function isValidWav(buffer) {
-  return Buffer.isBuffer(buffer) && buffer.length >= 44 && buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WAVE";
+  if (!Buffer.isBuffer(buffer) || buffer.length < 44 ||
+      buffer.subarray(0, 4).toString("ascii") !== "RIFF" ||
+      buffer.subarray(8, 12).toString("ascii") !== "WAVE") return false;
+
+  const declaredSize = buffer.readUInt32LE(4) + 8;
+  if (declaredSize > buffer.length || declaredSize < 44) return false;
+
+  let offset = 12;
+  let hasFormat = false;
+  let hasData = false;
+  while (offset + 8 <= declaredSize) {
+    const chunkId = buffer.toString("ascii", offset, offset + 4);
+    const chunkSize = buffer.readUInt32LE(offset + 4);
+    const chunkStart = offset + 8;
+    const chunkEnd = chunkStart + chunkSize;
+    if (chunkEnd > declaredSize || chunkEnd > buffer.length) return false;
+
+    if (chunkId === "fmt ") {
+      if (chunkSize < 16) return false;
+      const audioFormat = buffer.readUInt16LE(chunkStart);
+      const channels = buffer.readUInt16LE(chunkStart + 2);
+      const sampleRate = buffer.readUInt32LE(chunkStart + 4);
+      const byteRate = buffer.readUInt32LE(chunkStart + 8);
+      const blockAlign = buffer.readUInt16LE(chunkStart + 12);
+      const bitsPerSample = buffer.readUInt16LE(chunkStart + 14);
+      if (![1, 3].includes(audioFormat) || channels < 1 || channels > 8 ||
+          sampleRate < 8000 || sampleRate > 192000 || bitsPerSample < 8 ||
+          bitsPerSample > 64 || blockAlign !== channels * bitsPerSample / 8 ||
+          byteRate !== sampleRate * blockAlign) return false;
+      hasFormat = true;
+    } else if (chunkId === "data") {
+      if (chunkSize === 0) return false;
+      hasData = true;
+    }
+    offset = chunkEnd + (chunkSize % 2);
+  }
+  return hasFormat && hasData && offset <= declaredSize;
 }
 
 export function runPiperProcess(binary, args, text, timeoutMs = 90000) {
