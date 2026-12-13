@@ -84,6 +84,9 @@ test("valida una lista de clips de video para ensamblar", () => {
 test("rechaza rutas inseguras y archivos que no son video", () => {
   assert.equal(validateComfyVideoOutputs([{ kind: "videos", filename: "../secret.mp4", subfolder: "", type: "output" }]).ok, false);
   assert.equal(validateComfyVideoOutputs([{ kind: "images", filename: "frame.png", subfolder: "", type: "output" }]).ok, false);
+  assert.equal(validateComfyVideoOutputs([{ kind: "videos", filename: "..", subfolder: "", type: "output" }]).ok, false);
+  assert.equal(validateComfyVideoOutputs([{ kind: "videos", filename: "clip.mp4", subfolder: "renders/./private", type: "output" }]).ok, false);
+  assert.equal(validateComfyVideoOutputs([{ kind: "videos", filename: "clip.mp4", subfolder: "renders/../private", type: "output" }]).ok, false);
 });
 
 
