@@ -28,3 +28,11 @@ test("limits subtitle count and cue text size", () => {
   assert.ok(cues.length <= 120);
   assert.ok(cues.every(cue => cue.text.length <= 500 && cue.startRatio >= 0 && cue.endRatio <= 1));
 });
+
+test("splits long sentences without losing words", () => {
+  const text = Array.from({ length: 35 }, (_, i) => "palabra" + i).join(" ") + ".";
+  const cues = buildNarrationSubtitles(text, 1);
+  assert.ok(cues.length > 1);
+  assert.equal(cues.map(cue => cue.text).join(" "), text);
+  assert.ok(cues.every(cue => cue.text.split(" ").length <= 12));
+});
