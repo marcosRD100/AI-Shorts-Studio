@@ -1,4 +1,5 @@
 import { runStudioWorkflow } from "./studio-agents.js";
+import { createVideoStoryboard } from "./video-creator.js";
 import express from "express";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile, stat, access, readFile } from "node:fs/promises";
@@ -69,6 +70,14 @@ app.get("/api/diagnostics", async (_req, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: clean(error.message || "No se pudo completar el diagnóstico.", 500) });
+  }
+});
+
+app.post("/api/agents/create-video", async (req, res) => {
+  try { res.json(await createVideoStoryboard(req.body?.prompt)); }
+  catch (error) {
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 400;
+    res.status(status).json({ error: clean(error.message || "No se pudo crear el storyboard.", 800) });
   }
 });
 
