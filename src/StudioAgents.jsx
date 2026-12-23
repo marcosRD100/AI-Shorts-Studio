@@ -8,6 +8,17 @@ export default function StudioAgents() {
   const [results, setResults] = useState([]);
   const [videoUrl, setVideoUrl] = useState("");
   const [storyboard, setStoryboard] = useState(null);
+  const [providerStatus, setProviderStatus] = useState(null);
+
+  useEffect(() => {
+    if (isPublicWeb) return;
+    let active = true;
+    Promise.all([
+      localApiFetch("/api/models/status").then(response => response.json()),
+      localApiFetch("/api/models/gemini/status").then(response => response.json())
+    ]).then(([primary, gemini]) => { if (active) setProviderStatus({ primary, gemini }); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
 
@@ -57,6 +68,7 @@ export default function StudioAgents() {
   return <section className="panel" id="studio-agents">
     <h2>Agentes de producción</h2>
     <p>Equipo de 7 agentes especializados: tendencias, guion, storyboard, dirección, sonido, subtítulos y revisión. El creador genera escenas con 11 movimientos y 5 transiciones, y solicita al motor HyperFrames un MP4 animado. Gemini puede actuar como respaldo si está configurado y el proveedor principal falla. Para clips generativos reales se requiere ComfyUI y modelos compatibles.</p>
+    {providerStatus && <p className="agent-provider-status">Proveedor principal: {providerStatus.primary.provider || "no configurado"} ({providerStatus.primary.available ? "conectado" : "sin conexión"}). Gemini: {providerStatus.gemini.configured ? "clave configurada; cuota por verificar" : "no configurado"}. Ollama local no consume créditos API, pero utiliza la memoria y el procesador del equipo.</p>}
     <label>Idea del video
       <textarea value={prompt} onChange={e => setPrompt(e.target.value)} maxLength={3000} rows={4} placeholder="Ej.: un Short de 45 segundos sobre un misterio del océano, con gancho, narración y final sorprendente..." />
     </label>
@@ -66,7 +78,7 @@ export default function StudioAgents() {
     </div>
     {isPublicWeb && <p>Disponible al ejecutar el servidor local.</p>}
     {error && <p role="alert">{error}</p>}
-    {results.map(item => <article key={item.id}><h3>{item.name}</h3><p style={{whiteSpace:"pre-wrap"}}>{item.content}</p></article>)}
+    {results.map(item => <article key={item.id}><h3>{item.name}</h3><p>{item.provider || "Proveedor"} · {item.model || "Modelo"}{item.fallbackUsed ? " · respaldo Gemini" : ""}</p><p style={{whiteSpace:"pre-wrap"}}>{item.content}</p></article>)}
     {storyboard && <article><h3>Storyboard validado</h3><p>{storyboard.project} · {storyboard.scenes.length} escenas · {storyboard.format}</p><ul>{storyboard.scenes.map((scene, index) => <li key={index}>Escena {index + 1}: {scene.animation || "fade"} · transición {scene.transition || "fade"}</li>)}</ul></article>}
     {videoUrl && <article className="agent-video-result"><h3>Video terminado</h3><video controls playsInline src={videoUrl} style={{width:"100%",maxWidth:360,borderRadius:12}} /><p><a href={videoUrl} download={(storyboard?.project || "ai-shorts-studio").replace(/[^a-z0-9-_]/gi,"-") + ".mp4"}>Descargar MP4</a></p></article>}
   </section>;
