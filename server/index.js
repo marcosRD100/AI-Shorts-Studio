@@ -1,3 +1,4 @@
+import { runStudioWorkflow } from "./studio-agents.js";
 import express from "express";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile, stat, access, readFile } from "node:fs/promises";
@@ -69,6 +70,11 @@ app.get("/api/diagnostics", async (_req, res) => {
   } catch (error) {
     res.status(500).json({ error: clean(error.message || "No se pudo completar el diagnóstico.", 500) });
   }
+});
+
+app.post("/api/agents/workflow", async (req, res) => {
+  try { res.json(await runStudioWorkflow(req.body?.prompt)); }
+  catch (error) { res.status(400).json({ error: String(error.message || "Error de agentes").slice(0, 700) }); }
 });
 
 app.get("/api/health", (_req, res) => res.json({

@@ -1,3 +1,4 @@
+import StudioAgents from "./StudioAgents.jsx";
 import { useMemo, useState } from "react";
 import "./developer-tools.css";
 
@@ -40,6 +41,7 @@ export default function DeveloperTools() {
         <span className="developer-count">{tools.length} herramientas</span>
       </div>
       <p className="developer-intro">Usa agentes de programación para construir funciones, corregir errores, crear componentes y mejorar este repositorio. Son herramientas de desarrollo: no generan el video final por sí solas.</p>
+      <StudioAgents />
       <div className="developer-filters" role="group" aria-label="Filtrar herramientas">
         {["Todas", "Agente", "Editor", "Extensión", "open source"].map(item => <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>)}
       </div>
