@@ -37,7 +37,7 @@ test("preserves bounded visual production directions for each scene", () => {
     soundCue: "Rain and distant traffic"
   }] });
   assert.equal(result.ok, true);
-  assert.equal(result.data.scenes[0].visualPrompt, "A yellow taxi crossing a rainy city, original 2D illustration");
+  assert.equal(result.data.scenes[0].visualPrompt, "A yellow taxi crossing a rainy neon city, original 2D illustration");
   assert.equal(result.data.scenes[0].camera, "Wide shot, slow push-in");
   assert.equal(result.data.scenes[0].lighting, "Blue night with warm headlights");
   assert.equal(result.data.scenes[0].soundCue, "Rain and distant traffic");
