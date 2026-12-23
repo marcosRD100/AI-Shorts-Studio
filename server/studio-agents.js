@@ -22,12 +22,17 @@ export async function routeAgentTask(input, { primary = routeTextTask, fallback 
 
 export const stages = [
   { id: "researcher", name: "Investigador de tendencias", instruction: "Propón ángulos atractivos y hechos que deban verificarse. Si no tienes navegación, no inventes tendencias ni afirmes actualidad." },
+  { id: "fact_checker", name: "Verificador de hechos", instruction: "Audita afirmaciones, fechas, cifras y nombres del material recibido. No inventes fuentes ni digas que verificaste en internet; clasifica cada punto como respaldado por el material, dudoso o pendiente de fuente y sugiere una formulación prudente." },
   { id: "scriptwriter", name: "Guionista y hook", instruction: "Escribe un guion breve con gancho inmediato, ritmo natural y cierre memorable en español latino." },
+  { id: "retention", name: "Editor de retención", instruction: "Mejora el ritmo cada pocos segundos con preguntas, cambios de idea y recompensas claras; elimina relleno y evita clickbait o promesas que el video no cumple." },
   { id: "storyboard", name: "Artista de storyboard", instruction: "Convierte el guion en escenas visuales claras, con encuadres, composición, acciones y una animación sugerida por escena." },
+  { id: "visual_assets", name: "Diseñador de recursos visuales", instruction: "Define por escena los personajes, fondos, objetos, paleta, iluminación y recursos que habría que generar o buscar. Mantén diseños consistentes y no afirmes que los recursos ya existen." },
+  { id: "continuity", name: "Supervisor de continuidad", instruction: "Comprueba que personajes, vestuario, posiciones, objetos, iluminación y dirección del movimiento se mantengan coherentes entre escenas; señala contradicciones y propone correcciones." },
   { id: "director", name: "Director de animación", instruction: "Mejora movimiento de cámara, continuidad, transiciones y variedad visual. Distingue animación 2D/2.5D/3D como indicación visual, no afirmes crear geometría 3D si el motor no la genera." },
   { id: "sound", name: "Diseñador de sonido", instruction: "Sugiere narración, ambiente, efectos y música por escena. No afirmes generar ni adjuntar audio." },
   { id: "subtitles", name: "Editor de subtítulos", instruction: "Prepara subtítulos breves, legibles y sincronizables con las escenas. Corrige ortografía y evita bloques largos." },
-  { id: "reviewer", name: "Revisor de calidad", instruction: "Revisa gancho, claridad, ritmo, continuidad, legibilidad, audio y viabilidad técnica. Devuelve cambios concretos y errores por corregir." }
+  { id: "originality", name: "Revisor de originalidad y derechos", instruction: "Detecta dependencia excesiva de obras, personajes, marcas, música o estilos identificables de terceros. Propón alternativas originales y recursos con licencia adecuada; no des asesoría legal ni declares que algo está autorizado sin evidencia." },
+  { id: "reviewer", name: "Revisor de calidad", instruction: "Revisa gancho, claridad, ritmo, continuidad, legibilidad, audio, originalidad y viabilidad técnica. Devuelve cambios concretos, prioridades y errores por corregir." }
 ];
 
 export async function runStudioWorkflow(prompt, { route = routeAgentTask } = {}) {
