@@ -13,7 +13,7 @@ export function validateStoryboard(input) {
     if (!Number.isFinite(seconds) || seconds < 1 || seconds > 60) return { ok: false, error: "Cada escena debe durar entre 1 y 60 segundos." };
     total += seconds;
     const field = (value, max, fallback = "") => typeof value === "string" ? value.trim().slice(0, max) : fallback;
-    scenes.push({ title: field(scene.title, 120, "Escena " + (i + 1)), setting: field(scene.setting, 300), action: field(scene.action, 500), dialogue: field(scene.dialogue, 400), speaker: field(scene.speaker, 80, "Narrador"), animation: animations.includes(scene.animation) ? scene.animation : "fade", transition: transitions.includes(scene.transition) ? scene.transition : "fade", seconds });
+    scenes.push({ title: field(scene.title, 120, "Escena " + (i + 1)), setting: field(scene.setting, 300), action: field(scene.action, 500), visualPrompt: field(scene.visualPrompt, 900), camera: field(scene.camera, 180), lighting: field(scene.lighting, 180), soundCue: field(scene.soundCue, 180), dialogue: field(scene.dialogue, 400), speaker: field(scene.speaker, 80, "Narrador"), animation: animations.includes(scene.animation) ? scene.animation : "fade", transition: transitions.includes(scene.transition) ? scene.transition : "fade", seconds });
   }
   if (total > 180) return { ok: false, error: "El proyecto no puede superar 180 segundos." };
   const formats = ["Vertical 9:16", "Horizontal 16:9", "Cuadrado 1:1"];
