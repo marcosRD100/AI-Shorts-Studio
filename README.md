@@ -1,4 +1,4 @@
-> **Estado real de esta rama:** el renderizador de storyboard tiene 11 presets de movimiento y 5 transiciones, además de un equipo de siete agentes especializados. Los agentes pueden usar el proveedor principal configurado y recurrir a Gemini si se ha configurado una clave y el principal falla. También se admite Ollama local mediante API compatible con OpenAI, sin créditos de nube; los modelos locales consumen recursos del equipo. La generación de clips visuales con IA requiere instalar y configurar ComfyUI y sus modelos. La ejecución de CI y el render completo deben comprobarse antes de considerar esta rama lista.
+> **Estado real de esta rama:** el renderizador de storyboard tiene 11 presets de movimiento y 5 transiciones, además de un equipo de doce agentes especializados. Los agentes pueden usar el proveedor principal configurado y recurrir a Gemini si se ha configurado una clave y el principal falla. También se admite Ollama local mediante API compatible con OpenAI, sin créditos de nube; los modelos locales consumen recursos del equipo. La generación de clips visuales con IA requiere instalar y configurar ComfyUI y sus modelos. La ejecución de CI y el render completo deben comprobarse antes de considerar esta rama lista.
 >
 > **Próximas piezas pendientes:** generador real con proveedor de video conectado, línea de tiempo multipista completa, transcripción automática del audio (ASR), voces separadas por personaje y lip-sync, backend remoto seguro si se quiere usar desde el teléfono, y pruebas visuales/audio de videos exportados. Los subtítulos del diálogo escrito ya se sincronizan con la duración real de cada clip.
 >
@@ -140,6 +140,10 @@ El objetivo de producto incluye estilos 2D y 3D, personajes consistentes, guione
 
 **Estado:** estos requisitos están documentados, pero todavía no son funciones activas. La generación real necesita backend, adaptadores de proveedores y pruebas de extremo a extremo.
 
+
+## Equipo de 12 agentes especializados
+
+El flujo secuencial coordina investigación de tendencias (sin fingir navegación), verificación de hechos, guion y gancho, retención, storyboard, planificación de recursos visuales, continuidad, dirección de animación, diseño de sonido, subtítulos, revisión de originalidad/derechos y control final de calidad. Cada agente recibe el trabajo anterior y entrega recomendaciones concretas. La verificación no sustituye fuentes externas: marca afirmaciones pendientes cuando no hay navegación o evidencia. El número de agentes aumenta la especialización, pero también consume más llamadas y tokens del proveedor configurado.
 
 ## Mejoras de calidad y producción
 
