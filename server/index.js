@@ -58,7 +58,7 @@ function composition(data) {
   const title = escapeHtml(clean(data.project || "AI Shorts Studio", 100));
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b15;color:#fff;font-family:Inter,Arial,sans-serif}.stage{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at 75% 20%,#294b73 0%,transparent 45%),linear-gradient(145deg,#090d19,#17253c 55%,#090b12)}.stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 70px,rgba(255,255,255,.025) 71px 73px)}.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:9%;opacity:0;animation:show var(--duration)s ease-in-out var(--delay)s both;will-change:transform,opacity;overflow:hidden}
-.scene:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:linear-gradient(110deg,transparent 30%,#fff 50%,transparent 70%);transform:translateX(-130%);animation:light-sweep var(--duration)s ease-in-out var(--delay)s both}
+.scene:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:#080b15;animation:overlay-fade .55s ease var(--delay)s both}.scene:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:linear-gradient(110deg,transparent 30%,#fff 50%,transparent 70%);transform:translateX(-130%);animation:light-sweep var(--duration)s ease-in-out var(--delay)s both}
 .scene>*{position:relative;z-index:1}
 .anim-zoom-in{animation:zoom-in var(--duration)s ease-in-out var(--delay)s both}
 .anim-zoom-out{animation:zoom-out var(--duration)s ease-in-out var(--delay)s both}
@@ -70,10 +70,10 @@ function composition(data) {
 .anim-glitch{animation:glitch-in var(--duration)s steps(1,end) var(--delay)s both}
 .anim-ken-burns{animation:ken-burns var(--duration)s ease-in-out var(--delay)s both}
 .anim-parallax{animation:parallax var(--duration)s ease-in-out var(--delay)s both}
-.transition-cut{animation-duration:var(--duration);animation-timing-function:steps(1,end)}
-.transition-wipe-left{clip-path:inset(0 100% 0 0);animation:wipe-left var(--duration)s ease var(--delay)s both}
-.transition-wipe-right{clip-path:inset(0 0 0 100%);animation:wipe-right var(--duration)s ease var(--delay)s both}
-.transition-zoom{animation:zoom-in var(--duration)s ease var(--delay)s both}
+.transition-cut:before{display:none}
+.transition-wipe-left:before{animation:wipe-overlay-left .7s ease var(--delay)s both}
+.transition-wipe-right:before{animation:wipe-overlay-right .7s ease var(--delay)s both}
+.transition-zoom:before{animation:zoom-overlay .7s ease var(--delay)s both}
 @keyframes zoom-in{0%{opacity:0;transform:scale(.72)}10%,88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
 @keyframes zoom-out{0%{opacity:0;transform:scale(1.3)}10%,88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.92)}}
 @keyframes slide-left{0%{opacity:0;transform:translateX(12%)}10%,88%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-8%)}}
@@ -84,8 +84,10 @@ function composition(data) {
 @keyframes glitch-in{0%,8%{opacity:0;transform:translate(8px,-3px) skewX(8deg);filter:hue-rotate(90deg)}9%,12%{opacity:1;transform:translate(-5px,2px);filter:hue-rotate(-60deg)}13%,88%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-12px)}}
 @keyframes ken-burns{0%{opacity:0;transform:scale(1)}10%,88%{opacity:1;transform:scale(1.12) translate(-1%, -1%)}100%{opacity:0;transform:scale(1.18) translate(-2%,-2%)}}
 @keyframes parallax{0%{opacity:0;transform:translate3d(0,24px,0) scale(.96)}10%,88%{opacity:1;transform:translate3d(0,0,0) scale(1.04)}100%{opacity:0;transform:translate3d(0,-18px,0) scale(1.1)}}
-@keyframes wipe-left{0%{opacity:1;clip-path:inset(0 100% 0 0)}10%,88%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0}}
-@keyframes wipe-right{0%{opacity:1;clip-path:inset(0 0 0 100%)}10%,88%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:0}}
+@keyframes overlay-fade{0%{opacity:1}100%{opacity:0}}
+@keyframes wipe-overlay-left{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes wipe-overlay-right{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+@keyframes zoom-overlay{0%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1)}}
 @keyframes light-sweep{0%,25%{transform:translateX(-130%)}65%,100%{transform:translateX(130%)}}.eyebrow{color:#82d8ff;letter-spacing:.24em;font-size:clamp(14px,2vw,25px);font-weight:800}.scene h1{font-size:clamp(44px,8vw,130px);line-height:.98;margin:28px 0;text-wrap:balance;text-shadow:0 8px 40px #0008}.setting{font-size:clamp(22px,3vw,44px);color:#c8eaff}.action{font-size:clamp(20px,2.6vw,38px);line-height:1.35;max-width:90%;color:#e6edf7}blockquote{margin:40px 0 0;padding:20px 28px;border-left:5px solid #71d4ff;background:#ffffff12;font-size:clamp(22px,3vw,42px);line-height:1.3}blockquote small{display:block;margin-top:14px;color:#8edfff;font-size:.55em}.scene-number{position:absolute;bottom:5%;font-size:14px;letter-spacing:.3em;color:#a6b8cf}@keyframes show{0%{opacity:0;transform:translateY(35px) scale(.985)}8%,88%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-20px) scale(1.015)}}
 </style></head><body><main class="stage" data-composition-id="storyboard-render" data-width="${format[0]}" data-height="${format[1]}" data-fps="30" data-duration="${total}">${cards}</main></body></html>`;
 }
