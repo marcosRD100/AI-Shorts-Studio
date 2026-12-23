@@ -41,18 +41,22 @@ function composition(data) {
     const title = escapeHtml(clean(scene.title || `Escena ${index + 1}`, 120));
     const setting = escapeHtml(clean(scene.setting, 300));
     const action = escapeHtml(clean(scene.action, 500));
+    const visualPrompt = escapeHtml(clean(scene.visualPrompt, 900));
+    const camera = escapeHtml(clean(scene.camera, 180));
+    const lighting = escapeHtml(clean(scene.lighting, 180));
+    const soundCue = escapeHtml(clean(scene.soundCue, 180));
     const dialogue = escapeHtml(clean(scene.dialogue, 400));
     const speaker = escapeHtml(clean(scene.speaker, 80));
     const animation = ["fade","zoom-in","zoom-out","slide-left","slide-right","slide-up","bounce","rotate","glitch","ken-burns","parallax"].includes(scene.animation) ? scene.animation : "fade";
     const transition = ["fade","cut","wipe-left","wipe-right","zoom"].includes(scene.transition) ? scene.transition : "fade";
     const seconds = Math.max(1, Math.min(60, Number(scene.seconds) || 5));
-    return { title, setting, action, dialogue, speaker, animation, transition, seconds };
+    return { title, setting, action, visualPrompt, camera, lighting, soundCue, dialogue, speaker, animation, transition, seconds };
   });
   const total = scenes.reduce((sum, scene) => sum + scene.seconds, 0);
   const cards = scenes.map((scene, index) => {
     const start = scenes.slice(0, index).reduce((sum, item) => sum + item.seconds, 0);
     const delay = scenes.slice(0, index).reduce((sum, item) => sum + item.seconds, 0);
-    return `<section class="scene anim-${scene.animation} transition-${scene.transition}" style="--start:${start}s;--duration:${scene.seconds}s;--delay:${delay}s"><div class="eyebrow">ESCENA ${index + 1} / ${scenes.length}</div><h1>${scene.title}</h1><p class="setting">${scene.setting}</p><p class="action">${scene.action}</p><blockquote>${scene.dialogue ? `“${scene.dialogue}”` : ""}<small>${scene.speaker}</small></blockquote><span class="scene-number">AI SHORTS STUDIO</span></section>`;
+    return `<section class="scene anim-${scene.animation} transition-${scene.transition}" style="--start:${start}s;--duration:${scene.seconds}s;--delay:${delay}s"><div class="eyebrow">ESCENA ${index + 1} / ${scenes.length}</div><h1>${scene.title}</h1><p class="setting">${scene.setting}</p><p class="action">${scene.action}</p>${scene.visualPrompt ? `<aside class="visual-direction"><b>DIRECCIÓN VISUAL</b><span>${scene.visualPrompt}</span>${scene.camera ? `<small>CÁMARA · ${scene.camera}</small>` : ""}${scene.lighting ? `<small>LUZ · ${scene.lighting}</small>` : ""}${scene.soundCue ? `<small>SONIDO · ${scene.soundCue}</small>` : ""}</aside>` : ""}<blockquote>${scene.dialogue ? `“${scene.dialogue}”` : ""}<small>${scene.speaker}</small></blockquote><span class="scene-number">AI SHORTS STUDIO</span></section>`;
   }).join("\n");
   const format = String(data.format || "").includes("16:9") ? [1920,1080] : String(data.format || "").includes("1:1") ? [1080,1080] : [1080,1920];
   const title = escapeHtml(clean(data.project || "AI Shorts Studio", 100));
@@ -88,7 +92,7 @@ function composition(data) {
 @keyframes wipe-overlay-left{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
 @keyframes wipe-overlay-right{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
 @keyframes zoom-overlay{0%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1)}}
-@keyframes light-sweep{0%,25%{transform:translateX(-130%)}65%,100%{transform:translateX(130%)}}.eyebrow{color:#82d8ff;letter-spacing:.24em;font-size:clamp(14px,2vw,25px);font-weight:800}.scene h1{font-size:clamp(44px,8vw,130px);line-height:.98;margin:28px 0;text-wrap:balance;text-shadow:0 8px 40px #0008}.setting{font-size:clamp(22px,3vw,44px);color:#c8eaff}.action{font-size:clamp(20px,2.6vw,38px);line-height:1.35;max-width:90%;color:#e6edf7}blockquote{margin:40px 0 0;padding:20px 28px;border-left:5px solid #71d4ff;background:#ffffff12;font-size:clamp(22px,3vw,42px);line-height:1.3}blockquote small{display:block;margin-top:14px;color:#8edfff;font-size:.55em}.scene-number{position:absolute;bottom:5%;font-size:14px;letter-spacing:.3em;color:#a6b8cf}@keyframes show{0%{opacity:0;transform:translateY(35px) scale(.985)}8%,88%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-20px) scale(1.015)}}
+@keyframes light-sweep{0%,25%{transform:translateX(-130%)}65%,100%{transform:translateX(130%)}}.eyebrow{color:#82d8ff;letter-spacing:.24em;font-size:clamp(14px,2vw,25px);font-weight:800}.scene h1{font-size:clamp(44px,8vw,130px);line-height:.98;margin:28px 0;text-wrap:balance;text-shadow:0 8px 40px #0008}.setting{font-size:clamp(22px,3vw,44px);color:#c8eaff}.action{font-size:clamp(20px,2.6vw,38px);line-height:1.35;max-width:90%;color:#e6edf7}.visual-direction{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding:14px 18px;max-width:92%;border:1px solid #82d8ff55;border-radius:14px;background:#07111dcc;font-size:clamp(13px,1.6vw,21px);line-height:1.3;color:#d9edff}.visual-direction b{font-size:.72em;letter-spacing:.16em;color:#82d8ff}.visual-direction small{font-size:.75em;color:#9bb8d3}blockquote{margin:40px 0 0;padding:20px 28px;border-left:5px solid #71d4ff;background:#ffffff12;font-size:clamp(22px,3vw,42px);line-height:1.3}blockquote small{display:block;margin-top:14px;color:#8edfff;font-size:.55em}.scene-number{position:absolute;bottom:5%;font-size:14px;letter-spacing:.3em;color:#a6b8cf}@keyframes show{0%{opacity:0;transform:translateY(35px) scale(.985)}8%,88%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-20px) scale(1.015)}}
 </style></head><body><main class="stage" data-composition-id="storyboard-render" data-width="${format[0]}" data-height="${format[1]}" data-fps="30" data-duration="${total}">${cards}</main></body></html>`;
 }
 
