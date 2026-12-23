@@ -67,7 +67,7 @@ export default function StudioAgents() {
 
   return <section className="panel" id="studio-agents">
     <h2>Agentes de producción</h2>
-    <p>Equipo de 7 agentes especializados: tendencias, guion, storyboard, dirección, sonido, subtítulos y revisión. El creador genera escenas con 11 movimientos y 5 transiciones, y solicita al motor HyperFrames un MP4 animado. Gemini puede actuar como respaldo si está configurado y el proveedor principal falla. Para clips generativos reales se requiere ComfyUI y modelos compatibles.</p>
+    <p>Equipo de 12 agentes especializados: investigación, verificación de hechos, guion, retención, storyboard, recursos visuales, continuidad, dirección de animación, sonido, subtítulos, originalidad y revisión. El creador genera escenas con 11 movimientos y 5 transiciones, y solicita al motor HyperFrames un MP4 animado. Gemini puede actuar como respaldo si está configurado y el proveedor principal falla. Para clips generativos reales se requiere ComfyUI y modelos compatibles.</p>
     {providerStatus && <p className="agent-provider-status">Proveedor principal: {providerStatus.primary.provider || "no configurado"} ({providerStatus.primary.available ? "conectado" : "sin conexión"}). Gemini: {providerStatus.gemini.configured ? "clave configurada; cuota por verificar" : "no configurado"}. Ollama local no consume créditos API, pero utiliza la memoria y el procesador del equipo.</p>}
     <label>Idea del video
       <textarea value={prompt} onChange={e => setPrompt(e.target.value)} maxLength={3000} rows={4} placeholder="Ej.: un Short de 45 segundos sobre un misterio del océano, con gancho, narración y final sorprendente..." />
