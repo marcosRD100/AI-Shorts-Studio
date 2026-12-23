@@ -1,4 +1,4 @@
-import { routeTextTask } from "./model-router.js";
+import { routeAgentTask } from "./studio-agents.js";
 import { validateStoryboard } from "./validation.js";
 
 function parseStoryboard(content) {
@@ -14,7 +14,7 @@ function parseStoryboard(content) {
   return checked.data;
 }
 
-export async function createVideoStoryboard(prompt, { route = routeTextTask } = {}) {
+export async function createVideoStoryboard(prompt, { route = routeAgentTask } = {}) {
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 3000) {
     throw new Error("Describe el video en un máximo de 3.000 caracteres.");
   }
