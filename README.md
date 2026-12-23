@@ -1,4 +1,4 @@
-> **Estado real del proyecto (12 dic 2026):** La compilación y las pruebas automáticas pasan en GitHub Actions. El módulo de escenas 2D/3D crea animaciones procedurales; el storyboard puede enviar workflows configurados a una instalación local de ComfyUI y ensamblar clips con FFmpeg/Piper. La integración Gemini requiere una clave local y el servidor activo. **No** hay todavía generación de video IA lista para usar sin configurar un proveedor/modelo, ni una colaboración autónoma real entre varios agentes. GitHub Pages requiere activación manual en Settings > Pages; además aloja solo la interfaz estática, no el backend local ni ComfyUI.
+> **Estado real de esta rama:** el renderizador de storyboard tiene 11 presets de movimiento y 5 transiciones, además de un equipo de siete agentes especializados. Los agentes pueden usar el proveedor principal configurado y recurrir a Gemini si se ha configurado una clave y el principal falla. También se admite Ollama local mediante API compatible con OpenAI, sin créditos de nube; los modelos locales consumen recursos del equipo. La generación de clips visuales con IA requiere instalar y configurar ComfyUI y sus modelos. La ejecución de CI y el render completo deben comprobarse antes de considerar esta rama lista.
 >
 > **Próximas piezas pendientes:** generador real con proveedor de video conectado, línea de tiempo multipista completa, transcripción automática del audio (ASR), voces separadas por personaje y lip-sync, backend remoto seguro si se quiere usar desde el teléfono, y pruebas visuales/audio de videos exportados. Los subtítulos del diálogo escrito ya se sincronizan con la duración real de cada clip.
 >
@@ -369,3 +369,18 @@ Verificación automática: GitHub Actions completó correctamente las pruebas y 
 - La última ejecución CI completó las pruebas y la compilación correctamente.
 - El flujo de GitHub Pages completó correctamente el despliegue del commit `65590b06`. Si la página no aparece al abrirla, revisa Settings → Pages y la URL de publicación que muestra GitHub.
 - GitHub Pages publica solo el frontend estático; el backend de IA, ComfyUI y FFmpeg siguen necesitando un servidor aparte. La publicación web, por sí sola, no habilita la generación de videos.
+
+
+## Agentes, animaciones y proveedores de modelos
+
+El flujo de producción incluye siete roles secuenciales: investigador de tendencias (sin navegación web automática), guionista, artista de storyboard, director de animación, diseñador de sonido, editor de subtítulos y revisor de calidad. El agente creador de videos genera el storyboard y lo envía al renderizador local.
+
+El renderizador de storyboard acepta estas animaciones: fade, zoom-in, zoom-out, slide-left, slide-right, slide-up, bounce, rotate, glitch, ken-burns y parallax. También acepta transiciones fade, cut, wipe-left, wipe-right y zoom. Parallax es un efecto de profundidad 2.5D simulado en una composición de capas; no es una escena 3D generada por un modelo.
+
+### Cómo obtener capacidad de IA sin pagar por cada llamada
+
+- **Ollama local:** ejecuta modelos en tu propio PC sin créditos API. En equipos con 8 GB de RAM conviene un modelo pequeño cuantizado; será más lento y tendrá menos capacidad que los modelos grandes.
+- **Gemini API:** el nivel gratuito de Google AI Studio puede servir como proveedor de respaldo, sujeto a límites de cuota y disponibilidad del modelo.
+- **OmniRoute / OpenRouter:** pueden enrutar modelos compatibles; la disponibilidad gratuita y los costos dependen de cada modelo y proveedor.
+
+La aplicación no puede fabricar ni transferir tokens de API. No hay bypass de cuotas ni uso ilimitado garantizado. Las claves permanecen en el archivo `.env` local del servidor y nunca deben ponerse en el frontend ni subirse a GitHub. Para empezar con Ollama: instala Ollama, descarga un modelo pequeño como `qwen2.5:1.5b`, configura `MODEL_ROUTER_PROVIDER=ollama` y ejecuta el servidor local.
