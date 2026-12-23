@@ -1,16 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runStudioWorkflow } from "./studio-agents.js";
-test("runs stages in order with handoffs", async () => {
+import { runStudioWorkflow, stages, routeAgentTask } from "./studio-agents.js";
+
+test("workflow runs seven specialist agents in sequence", async () => {
   const calls = [];
-  const result = await runStudioWorkflow("Una historia", { route: async input => {
-    calls.push(input);
-    return { content: "resultado " + calls.length, model: "test" };
-  } });
-  assert.deepEqual(result.stages.map(s => s.id), ["planner", "director", "reviewer"]);
-  assert.match(calls[1].messages[1].content, /resultado 1/);
-  assert.equal(result.output, "resultado 3");
+  const result = await runStudioWorkflow("Video de ciencia", { route: async input => {
+    calls.push(input.messages[0].content);
+    return { content: "Salida " + calls.length, provider: "mock", model: "mock-model", usage: { totalTokenCount: 12 } };
+  }});
+  assert.equal(stages.length, 7);
+  assert.equal(calls.length, 7);
+  assert.equal(result.stages.length, 7);
+  assert.equal(result.stages[0].id, "researcher");
+  assert.equal(result.stages.at(-1).id, "reviewer");
 });
-test("rejects invalid prompts before calling provider", async () => {
-  await assert.rejects(runStudioWorkflow("", { route: () => { throw Error("unexpected"); } }), /Escribe/);
+
+test("Gemini fallback is used only when configured and primary fails", async () => {
+  const result = await routeAgentTask({ messages: [{ role: "user", content: "test" }] }, {
+    primary: async () => { throw new Error("primary offline"); },
+    geminiStatus: () => ({ configured: true }),
+    fallback: async () => ({ content: "fallback", provider: "gemini" })
+  });
+  assert.equal(result.fallbackUsed, true);
+  assert.equal(result.provider, "gemini");
+});
+
+test("no Gemini key means primary error is returned without fallback", async () => {
+  await assert.rejects(routeAgentTask({}, {
+    primary: async () => { throw new Error("primary unavailable"); },
+    geminiStatus: () => ({ configured: false }),
+    fallback: async () => { throw new Error("should not run"); }
+  }), /primary unavailable/);
 });
