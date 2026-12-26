@@ -4,7 +4,7 @@ import { getModelRouterConfig, routeTextTask } from "./model-router.js";
 
 test("defaults to local OmniRoute and blocks non-local gateway URLs", () => {
   assert.equal(getModelRouterConfig({}).provider, "omniroute");
-  assert.throws(() => getModelRouterConfig({ OMNIROUTE_BASE_URL: "https://example.com/v1" }), /HTTP local/);
+  assert.throws(() => getModelRouterConfig({ OMNIROUTE_BASE_URL: "https://example.com/v1" }), /proveedores locales deben usar HTTP/);
 });
 
 test("selects OpenRouter configuration without exposing its key", () => {

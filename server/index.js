@@ -1,3 +1,5 @@
+import { runStudioWorkflow } from "./studio-agents.js";
+import { createVideoStoryboard } from "./video-creator.js";
 import express from "express";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile, stat, access, readFile } from "node:fs/promises";
@@ -39,21 +41,58 @@ function composition(data) {
     const title = escapeHtml(clean(scene.title || `Escena ${index + 1}`, 120));
     const setting = escapeHtml(clean(scene.setting, 300));
     const action = escapeHtml(clean(scene.action, 500));
+    const visualPrompt = escapeHtml(clean(scene.visualPrompt, 900));
+    const camera = escapeHtml(clean(scene.camera, 180));
+    const lighting = escapeHtml(clean(scene.lighting, 180));
+    const soundCue = escapeHtml(clean(scene.soundCue, 180));
     const dialogue = escapeHtml(clean(scene.dialogue, 400));
     const speaker = escapeHtml(clean(scene.speaker, 80));
+    const animation = ["fade","zoom-in","zoom-out","slide-left","slide-right","slide-up","bounce","rotate","glitch","ken-burns","parallax"].includes(scene.animation) ? scene.animation : "fade";
+    const transition = ["fade","cut","wipe-left","wipe-right","zoom"].includes(scene.transition) ? scene.transition : "fade";
     const seconds = Math.max(1, Math.min(60, Number(scene.seconds) || 5));
-    return { title, setting, action, dialogue, speaker, seconds };
+    return { title, setting, action, visualPrompt, camera, lighting, soundCue, dialogue, speaker, animation, transition, seconds };
   });
   const total = scenes.reduce((sum, scene) => sum + scene.seconds, 0);
   const cards = scenes.map((scene, index) => {
     const start = scenes.slice(0, index).reduce((sum, item) => sum + item.seconds, 0);
     const delay = scenes.slice(0, index).reduce((sum, item) => sum + item.seconds, 0);
-    return `<section class="scene" style="--start:${start}s;--duration:${scene.seconds}s;--delay:${delay}s"><div class="eyebrow">ESCENA ${index + 1} / ${scenes.length}</div><h1>${scene.title}</h1><p class="setting">${scene.setting}</p><p class="action">${scene.action}</p><blockquote>${scene.dialogue ? `“${scene.dialogue}”` : ""}<small>${scene.speaker}</small></blockquote><span class="scene-number">AI SHORTS STUDIO</span></section>`;
+    return `<section class="scene anim-${scene.animation} transition-${scene.transition}" style="--start:${start}s;--duration:${scene.seconds}s;--delay:${delay}s"><div class="eyebrow">ESCENA ${index + 1} / ${scenes.length}</div><h1>${scene.title}</h1><p class="setting">${scene.setting}</p><p class="action">${scene.action}</p>${scene.visualPrompt ? `<aside class="visual-direction"><b>DIRECCIÓN VISUAL</b><span>${scene.visualPrompt}</span>${scene.camera ? `<small>CÁMARA · ${scene.camera}</small>` : ""}${scene.lighting ? `<small>LUZ · ${scene.lighting}</small>` : ""}${scene.soundCue ? `<small>SONIDO · ${scene.soundCue}</small>` : ""}</aside>` : ""}<blockquote>${scene.dialogue ? `“${scene.dialogue}”` : ""}<small>${scene.speaker}</small></blockquote><span class="scene-number">AI SHORTS STUDIO</span></section>`;
   }).join("\n");
   const format = String(data.format || "").includes("16:9") ? [1920,1080] : String(data.format || "").includes("1:1") ? [1080,1080] : [1080,1920];
   const title = escapeHtml(clean(data.project || "AI Shorts Studio", 100));
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b15;color:#fff;font-family:Inter,Arial,sans-serif}.stage{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at 75% 20%,#294b73 0%,transparent 45%),linear-gradient(145deg,#090d19,#17253c 55%,#090b12)}.stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 70px,rgba(255,255,255,.025) 71px 73px)}.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:9%;opacity:0;animation:show var(--duration)s ease-in-out var(--delay)s both}.eyebrow{color:#82d8ff;letter-spacing:.24em;font-size:clamp(14px,2vw,25px);font-weight:800}.scene h1{font-size:clamp(44px,8vw,130px);line-height:.98;margin:28px 0;text-wrap:balance;text-shadow:0 8px 40px #0008}.setting{font-size:clamp(22px,3vw,44px);color:#c8eaff}.action{font-size:clamp(20px,2.6vw,38px);line-height:1.35;max-width:90%;color:#e6edf7}blockquote{margin:40px 0 0;padding:20px 28px;border-left:5px solid #71d4ff;background:#ffffff12;font-size:clamp(22px,3vw,42px);line-height:1.3}blockquote small{display:block;margin-top:14px;color:#8edfff;font-size:.55em}.scene-number{position:absolute;bottom:5%;font-size:14px;letter-spacing:.3em;color:#a6b8cf}@keyframes show{0%{opacity:0;transform:translateY(35px) scale(.985)}8%,88%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-20px) scale(1.015)}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b15;color:#fff;font-family:Inter,Arial,sans-serif}.stage{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at 75% 20%,#294b73 0%,transparent 45%),linear-gradient(145deg,#090d19,#17253c 55%,#090b12)}.stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 70px,rgba(255,255,255,.025) 71px 73px)}.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:9%;opacity:0;animation:show var(--duration)s ease-in-out var(--delay)s both;will-change:transform,opacity;overflow:hidden}
+.scene:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:#080b15;animation:overlay-fade .55s ease var(--delay)s both}.scene:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:linear-gradient(110deg,transparent 30%,#fff 50%,transparent 70%);transform:translateX(-130%);animation:light-sweep var(--duration)s ease-in-out var(--delay)s both}
+.scene>*{position:relative;z-index:1}
+.anim-zoom-in{animation:zoom-in var(--duration)s ease-in-out var(--delay)s both}
+.anim-zoom-out{animation:zoom-out var(--duration)s ease-in-out var(--delay)s both}
+.anim-slide-left{animation:slide-left var(--duration)s cubic-bezier(.2,.8,.2,1) var(--delay)s both}
+.anim-slide-right{animation:slide-right var(--duration)s cubic-bezier(.2,.8,.2,1) var(--delay)s both}
+.anim-slide-up{animation:slide-up var(--duration)s cubic-bezier(.2,.8,.2,1) var(--delay)s both}
+.anim-bounce{animation:bounce-in var(--duration)s ease var(--delay)s both}
+.anim-rotate{animation:rotate-in var(--duration)s ease var(--delay)s both}
+.anim-glitch{animation:glitch-in var(--duration)s steps(1,end) var(--delay)s both}
+.anim-ken-burns{animation:ken-burns var(--duration)s ease-in-out var(--delay)s both}
+.anim-parallax{animation:parallax var(--duration)s ease-in-out var(--delay)s both}
+.transition-cut:before{display:none}
+.transition-wipe-left:before{animation:wipe-overlay-left .7s ease var(--delay)s both}
+.transition-wipe-right:before{animation:wipe-overlay-right .7s ease var(--delay)s both}
+.transition-zoom:before{animation:zoom-overlay .7s ease var(--delay)s both}
+@keyframes zoom-in{0%{opacity:0;transform:scale(.72)}10%,88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes zoom-out{0%{opacity:0;transform:scale(1.3)}10%,88%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.92)}}
+@keyframes slide-left{0%{opacity:0;transform:translateX(12%)}10%,88%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-8%)}}
+@keyframes slide-right{0%{opacity:0;transform:translateX(-12%)}10%,88%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(8%)}}
+@keyframes slide-up{0%{opacity:0;transform:translateY(18%)}10%,88%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-8%)}}
+@keyframes bounce-in{0%{opacity:0;transform:translateY(70px) scale(.85)}12%{opacity:1;transform:translateY(-14px) scale(1.03)}20%,88%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-24px)}}
+@keyframes rotate-in{0%{opacity:0;transform:rotate(-5deg) scale(.8)}12%,88%{opacity:1;transform:rotate(0) scale(1)}100%{opacity:0;transform:rotate(2deg) scale(1.05)}}
+@keyframes glitch-in{0%,8%{opacity:0;transform:translate(8px,-3px) skewX(8deg);filter:hue-rotate(90deg)}9%,12%{opacity:1;transform:translate(-5px,2px);filter:hue-rotate(-60deg)}13%,88%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-12px)}}
+@keyframes ken-burns{0%{opacity:0;transform:scale(1)}10%,88%{opacity:1;transform:scale(1.12) translate(-1%, -1%)}100%{opacity:0;transform:scale(1.18) translate(-2%,-2%)}}
+@keyframes parallax{0%{opacity:0;transform:translate3d(0,24px,0) scale(.96)}10%,88%{opacity:1;transform:translate3d(0,0,0) scale(1.04)}100%{opacity:0;transform:translate3d(0,-18px,0) scale(1.1)}}
+@keyframes overlay-fade{0%{opacity:1}100%{opacity:0}}
+@keyframes wipe-overlay-left{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes wipe-overlay-right{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+@keyframes zoom-overlay{0%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1)}}
+@keyframes light-sweep{0%,25%{transform:translateX(-130%)}65%,100%{transform:translateX(130%)}}.eyebrow{color:#82d8ff;letter-spacing:.24em;font-size:clamp(14px,2vw,25px);font-weight:800}.scene h1{font-size:clamp(44px,8vw,130px);line-height:.98;margin:28px 0;text-wrap:balance;text-shadow:0 8px 40px #0008}.setting{font-size:clamp(22px,3vw,44px);color:#c8eaff}.action{font-size:clamp(20px,2.6vw,38px);line-height:1.35;max-width:90%;color:#e6edf7}.visual-direction{display:flex;flex-direction:column;gap:8px;margin-top:18px;padding:14px 18px;max-width:92%;border:1px solid #82d8ff55;border-radius:14px;background:#07111dcc;font-size:clamp(13px,1.6vw,21px);line-height:1.3;color:#d9edff}.visual-direction b{font-size:.72em;letter-spacing:.16em;color:#82d8ff}.visual-direction small{font-size:.75em;color:#9bb8d3}blockquote{margin:40px 0 0;padding:20px 28px;border-left:5px solid #71d4ff;background:#ffffff12;font-size:clamp(22px,3vw,42px);line-height:1.3}blockquote small{display:block;margin-top:14px;color:#8edfff;font-size:.55em}.scene-number{position:absolute;bottom:5%;font-size:14px;letter-spacing:.3em;color:#a6b8cf}@keyframes show{0%{opacity:0;transform:translateY(35px) scale(.985)}8%,88%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-20px) scale(1.015)}}
 </style></head><body><main class="stage" data-composition-id="storyboard-render" data-width="${format[0]}" data-height="${format[1]}" data-fps="30" data-duration="${total}">${cards}</main></body></html>`;
 }
 
@@ -69,6 +108,19 @@ app.get("/api/diagnostics", async (_req, res) => {
   } catch (error) {
     res.status(500).json({ error: clean(error.message || "No se pudo completar el diagnóstico.", 500) });
   }
+});
+
+app.post("/api/agents/create-video", async (req, res) => {
+  try { res.json(await createVideoStoryboard(req.body?.prompt)); }
+  catch (error) {
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 400;
+    res.status(status).json({ error: clean(error.message || "No se pudo crear el storyboard.", 800) });
+  }
+});
+
+app.post("/api/agents/workflow", async (req, res) => {
+  try { res.json(await runStudioWorkflow(req.body?.prompt)); }
+  catch (error) { res.status(400).json({ error: String(error.message || "Error de agentes").slice(0, 700) }); }
 });
 
 app.get("/api/health", (_req, res) => res.json({

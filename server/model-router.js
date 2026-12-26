@@ -7,14 +7,15 @@ function safeBaseUrl(value) {
   try { url = new URL(raw); } catch { throw new Error("OMNIROUTE_BASE_URL no es una URL válida."); }
   const localHost = ["127.0.0.1", "localhost", "::1"].includes(url.hostname);
   if (url.protocol !== "http:" || !localHost || url.username || url.password) {
-    throw new Error("Por seguridad, OmniRoute debe usar HTTP local (localhost/127.0.0.1).");
+    throw new Error("Por seguridad, los proveedores locales deben usar HTTP en localhost/127.0.0.1.");
   }
   return raw;
 }
 
 export function getModelRouterConfig(env = process.env) {
   const provider = String(env.MODEL_ROUTER_PROVIDER || "omniroute").toLowerCase();
-  if (!["omniroute", "openrouter"].includes(provider)) throw new Error("MODEL_ROUTER_PROVIDER debe ser omniroute u openrouter.");
+  if (!["omniroute", "openrouter", "ollama"].includes(provider)) throw new Error("MODEL_ROUTER_PROVIDER debe ser omniroute, openrouter u ollama.");
+  if (provider === "ollama") return { provider, baseUrl: safeBaseUrl(env.OLLAMA_BASE_URL || "http://127.0.0.1:11434/v1"), apiKey: env.OLLAMA_API_KEY || "ollama-local", model: env.OLLAMA_MODEL || "qwen2.5:1.5b" };
   if (provider === "openrouter") return {
     provider, baseUrl: OPENROUTER_BASE, apiKey: env.OPENROUTER_API_KEY || "",
     model: env.OPENROUTER_MODEL || "openrouter/auto"
